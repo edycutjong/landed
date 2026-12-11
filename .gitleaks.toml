@@ -1,0 +1,13 @@
+# gitleaks config: default rules + one narrow allowlist.
+# seed/*.json holds PUBLIC data only: wallet addresses, token mints and splitKey = sha256("landed-k2-split-v1:" + public
+# address) — the generic-api-key rule matches the words "splitKey"/"token" next to a long hex or base58 string.
+# Scoped to those two fields in seed/*.json; every other file keeps the full default rules.
+[extend]
+useDefault = true
+
+[[allowlists]]
+condition = "AND"
+description = "public seed data: split-order hashes and token mints"
+paths = ['''^seed/[a-z-]+\.json$''']
+regexTarget = "match"
+regexes = ['''^"?(splitKey|token)"\s*:\s*"[0-9A-Za-z]{32,64}"''']
