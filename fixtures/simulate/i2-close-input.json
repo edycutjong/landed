@@ -1,0 +1,167 @@
+{
+  "name": "i2-close-input",
+  "recorded_at": "2026-12-11T23:40:54.019Z",
+  "source": "scripts/sell-cli.ts simulate-only run: mainnet simulateTransaction (sigVerify:false, replaceRecentBlockhash:true) of a real Jupiter /swap-instructions payload, pre-state read by getMultipleAccountsInfo just before; nothing signed or sent",
+  "network": "solana-mainnet",
+  "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+  "input": {
+    "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+    "account": "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi",
+    "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "amount_in": "94874565"
+  },
+  "output": {
+    "mint": "So11111111111111111111111111111111111111112",
+    "wrapAndUnwrapSol": false
+  },
+  "quote": {
+    "inAmount": "94874565",
+    "outAmount": "1956",
+    "otherAmountThreshold": "1917",
+    "slippageBps": 200,
+    "platformFee": null,
+    "routeLabels": [
+      "Raydium CP"
+    ]
+  },
+  "tx_bytes": 447,
+  "closes_input": true,
+  "simulation": {
+    "err": null,
+    "unitsConsumed": 31429,
+    "slot": 480390227,
+    "logs_tail": [
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 91 of 8225 compute units",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 31159 of 38665 compute units",
+      "Program return: JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 pAcAAAAAAAA=",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 120 of 7506 compute units",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success"
+    ]
+  },
+  "expect": {
+    "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+    "inputMint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+    "maxDebit": "94874565",
+    "outputMint": "So11111111111111111111111111111111111111112",
+    "minOut": "1917",
+    "feeLamports": "5000",
+    "closesInput": "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi"
+  },
+  "i2": {
+    "ok": true,
+    "violations": [],
+    "debited": "94874565",
+    "received": "1956",
+    "minOut": "1917",
+    "feeLamports": "5000",
+    "lamportDelta": "-3044",
+    "rent": {
+      "locked": "0",
+      "returned": "2039280",
+      "created": [],
+      "closed": [
+        "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi"
+      ]
+    }
+  },
+  "snapshot": {
+    "addresses": [
+      "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+      "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi",
+      "A4WyLCFZfgsFY7qkLAgtTrd2ZsttxZrci7VDzzyL4rN1",
+      "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3",
+      "DyB7yuKqcSEEqY1MccMUCdyBb6cBKWrMQcTFXU348EjU",
+      "41U7B8k1renpnQmnGXDqA5m6YvLPteJvDn3LDn35bTdi",
+      "9X5TNx1EoC2zFdXqWUwCvS2BR1RKFfs2BpmMgkFVwH9"
+    ],
+    "pre": {
+      "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV": {
+        "lamports": "1088609413"
+      },
+      "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi": {
+        "lamports": "2039280",
+        "token": {
+          "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+          "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+          "amount": "94874565",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "A4WyLCFZfgsFY7qkLAgtTrd2ZsttxZrci7VDzzyL4rN1": {
+        "lamports": "21811386741",
+        "token": {
+          "mint": "So11111111111111111111111111111111111111112",
+          "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+          "amount": "21809347461",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3": {
+        "lamports": "5324400"
+      },
+      "DyB7yuKqcSEEqY1MccMUCdyBb6cBKWrMQcTFXU348EjU": {
+        "lamports": "2039280",
+        "token": {
+          "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+          "owner": "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+          "amount": "8875618930829831",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "41U7B8k1renpnQmnGXDqA5m6YvLPteJvDn3LDn35bTdi": {
+        "lamports": "183503851815",
+        "token": {
+          "mint": "So11111111111111111111111111111111111111112",
+          "owner": "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+          "amount": "183503097340",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "9X5TNx1EoC2zFdXqWUwCvS2BR1RKFfs2BpmMgkFVwH9": {
+        "lamports": "29252880"
+      }
+    },
+    "post": {
+      "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV": {
+        "lamports": "1090643693"
+      },
+      "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi": null,
+      "A4WyLCFZfgsFY7qkLAgtTrd2ZsttxZrci7VDzzyL4rN1": {
+        "lamports": "21811388697",
+        "token": {
+          "mint": "So11111111111111111111111111111111111111112",
+          "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+          "amount": "21809349417",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3": {
+        "lamports": "5324400"
+      },
+      "DyB7yuKqcSEEqY1MccMUCdyBb6cBKWrMQcTFXU348EjU": {
+        "lamports": "2039280",
+        "token": {
+          "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+          "owner": "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+          "amount": "8875619025704396",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "41U7B8k1renpnQmnGXDqA5m6YvLPteJvDn3LDn35bTdi": {
+        "lamports": "183503849859",
+        "token": {
+          "mint": "So11111111111111111111111111111111111111112",
+          "owner": "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+          "amount": "183503095384",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      },
+      "9X5TNx1EoC2zFdXqWUwCvS2BR1RKFfs2BpmMgkFVwH9": {
+        "lamports": "29252880"
+      }
+    }
+  }
+}

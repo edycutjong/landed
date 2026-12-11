@@ -1,0 +1,181 @@
+{
+  "kind": "sell",
+  "label": "adhoc",
+  "mode": "simulate",
+  "startedAt": "2026-12-11T23:40:49.276Z",
+  "plan": null,
+  "selection": [],
+  "gate": null,
+  "prediction": {
+    "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+    "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+    "symbol": "CAT",
+    "holding": {
+      "account": "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi",
+      "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "amountRaw": "94874565",
+      "decimals": 6,
+      "accounts": 1
+    },
+    "fraction": 1,
+    "amountInRaw": "94874565",
+    "coingecko": {
+      "fetchStartedAt": "2026-12-11T23:40:49.901Z",
+      "fetchedAt": "2026-12-11T23:40:51.493Z",
+      "priceUsd": 0.000001183458582,
+      "solPriceUsd": 56.9381124395,
+      "outPriceUsd": 56.9381124395,
+      "poolsSeen": 23
+    },
+    "appraisal": {
+      "bucket": null,
+      "classVerdict": "valid",
+      "dexClass": "cpmm",
+      "haircut": -0.0005657599954749237,
+      "claimUsd": 0.00011228011816276685,
+      "usd": 0.00011234364176191053,
+      "netUsd": 0,
+      "eligible": false,
+      "excludedReason": "dust",
+      "outputLabel": "SOL",
+      "outputMint": "So11111111111111111111111111111111111111112",
+      "basisHaircut": -0.000565770670555299,
+      "routeBadge": "model only",
+      "stale": false
+    },
+    "pool": {
+      "address": "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3",
+      "dex": "raydium",
+      "dexClass": "cpmm",
+      "feePct": 0.25,
+      "feeSource": "onchain",
+      "baseReserve": 8875618930.82983,
+      "quoteReserve": 183.50309734,
+      "reserveUsd": 21023.7121,
+      "spotQuotePerBase": 2.068741411e-8,
+      "lastTradeAt": 1797031137
+    },
+    "predictedOutRaw": "1957",
+    "predictedOutUi": 0.000001957802620236577,
+    "outDecimals": 9,
+    "route": {
+      "outRaw": "1956",
+      "minOutRaw": "1917",
+      "slippageBps": 200,
+      "pools": [
+        "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3"
+      ],
+      "labels": [
+        "Raydium CP"
+      ],
+      "usesModelPool": true,
+      "modelVsRoutePct": 0.051,
+      "contextSlot": 480390220,
+      "fetchedAt": "2026-12-11T23:40:52.831Z"
+    },
+    "vault": {
+      "status": "ok",
+      "layout": "raydium cpmm",
+      "slot": 480390220,
+      "reserves": {
+        "So11111111111111111111111111111111111111112": "183367525680",
+        "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse": "8868771968393838"
+      },
+      "vaults": {
+        "So11111111111111111111111111111111111111112": "41U7B8k1renpnQmnGXDqA5m6YvLPteJvDn3LDn35bTdi",
+        "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse": "DyB7yuKqcSEEqY1MccMUCdyBb6cBKWrMQcTFXU348EjU"
+      },
+      "predictedOutRaw": "1956",
+      "vsGatedPct": -0.051
+    }
+  },
+  "quoteRaw": {
+    "inputMint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+    "inAmount": "94874565",
+    "outputMint": "So11111111111111111111111111111111111111112",
+    "outAmount": "1956",
+    "otherAmountThreshold": "1917",
+    "swapMode": "ExactIn",
+    "slippageBps": 200,
+    "platformFee": null,
+    "priceImpactPct": "0",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3",
+          "label": "Raydium CP",
+          "inputMint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "94874565",
+          "outAmount": "1956",
+          "updateContextSlot": "480384084"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 480390220,
+    "timeTaken": 0.000034415,
+    "swapUsdValue": "0.000111700778933720256",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "AxPuePyTfJx3eMDtmtCMi3X3pAto2V74VeSJ9SCKgmY3": "1956",
+        "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "Not used RG: FullLiquidIntermediate, contains ALT: true"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0
+  },
+  "build": {
+    "wrapAndUnwrapSol": false,
+    "closesInput": true,
+    "closeSkipped": null,
+    "txBytes": 447,
+    "writableAccounts": 7,
+    "lookupTables": [
+      "FrPG3XxuVaHkv5VJVcwVDaWAte9bxdi2c8GBxsYw87RZ"
+    ],
+    "noFeeAccount": true
+  },
+  "simulation": {
+    "ok": true,
+    "err": null,
+    "unitsConsumed": 31429,
+    "slot": 480390227,
+    "feeLamports": "5000",
+    "logsTail": [
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 91 of 8225 compute units",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 31159 of 38665 compute units",
+      "Program return: JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 pAcAAAAAAAA=",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 120 of 7506 compute units",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success"
+    ],
+    "at": "2026-12-11T23:40:54.018Z"
+  },
+  "i2": {
+    "ok": true,
+    "violations": [],
+    "debited": "94874565",
+    "received": "1956",
+    "minOut": "1917",
+    "feeLamports": "5000",
+    "lamportDelta": "-3044",
+    "rent": {
+      "locked": "0",
+      "returned": "2039280",
+      "created": [],
+      "closed": [
+        "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi"
+      ]
+    },
+    "simulatedReceivedUi": 0.000001956,
+    "simulatedVsPredictedPct": -0.051
+  }
+}

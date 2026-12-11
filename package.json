@@ -16,7 +16,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "record": "tsx scripts/record.ts",
-    "appraise": "tsx scripts/appraise.ts"
+    "appraise": "tsx scripts/appraise.ts",
+    "sell": "tsx scripts/sell-cli.ts",
+    "reclaim": "tsx scripts/reclaim-cli.ts",
+    "receipt": "tsx scripts/receipt.ts"
   },
   "dependencies": {
     "@coingecko/coingecko-typescript": "^9.1.0",
