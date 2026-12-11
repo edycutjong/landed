@@ -11,3 +11,13 @@ description = "public seed data: split-order hashes and token mints"
 paths = ['''^seed/[a-z-]+\.json$''']
 regexTarget = "match"
 regexes = ['''^"?(splitKey|token)"\s*:\s*"[0-9A-Za-z]{32,64}"''']
+
+# Solana route / transaction records (sell-cli, reclaim-cli, receipts, recorded mainnet fixtures) carry PUBLIC on-chain
+# addresses under Jupiter's and the RPC's own field names "ammKey" (a pool) and "accountKey" (an account in a
+# transaction). Scoped to those two fields, base58 only, in these JSON paths; everything else keeps the default rules.
+[[allowlists]]
+condition = "AND"
+description = "public Solana addresses in route and transaction records"
+paths = ['''^(bench/(sell|reclaim)-sim|receipts|fixtures/(tx|simulate|vaults))/[A-Za-z0-9._-]+\.json$''']
+regexTarget = "match"
+regexes = ['''^"?(ammKey|accountKey)"\s*:\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"''']

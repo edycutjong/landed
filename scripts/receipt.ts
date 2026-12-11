@@ -2,7 +2,7 @@
 // check and the Sell sheet use (lib/received.ts): the signer's output-token delta, a same-transaction wSOL
 // wrap/unwrap reconstructed, ATA rent and the network fee beside it, never inside it.
 //
-//   npx tsx scripts/receipt.ts <signature> --prediction receipts/<file>.prediction.json     (a sell-cli prediction)
+//   npx tsx scripts/receipt.ts <signature> --prediction receipts/<file>.plan.json     (a sell-cli prediction)
 //   npx tsx scripts/receipt.ts <signature> --out-mint <mint>                                (any swap; no prediction)
 //   npx tsx scripts/receipt.ts <signature> --kind reclaim                                    (a Reclaim batch)
 //   options: --owner <wallet> (default: the fee payer) · --out <dir> (default receipts/) · --print (write nothing)
@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { rpcConnection } from "../lib/pool-fee-rpc";
 import { buildReceipt } from "../lib/receipt";
-import { OUT_DECIMALS } from "../lib/sell-prediction";
+import { OUT_DECIMALS } from "../lib/sell-appraisal";
 import { getTokensMulti } from "../lib/cg";
 import { repoRoot } from "../lib/keyfile";
 import { WSOL_MINT } from "../lib/mints";
@@ -65,7 +65,7 @@ async function main() {
     return;
   }
   const dir = args.values.get("out") ?? join(root, "receipts");
-  const file = pf ? resolve(pf).replace(/\.prediction\.json$/, ".receipt.json") : join(dir, `${kind}-${sig.slice(0, 8)}.receipt.json`);
+  const file = pf ? resolve(pf).replace(/\.plan\.json$/, ".receipt.json") : join(dir, `${kind}-${sig.slice(0, 8)}.receipt.json`);
   writeOut(file, out);
   console.log(
     `${kind} ${sig}\n  landed ${r.landedOutUi} (${r.landedOut} raw ${outMint === WSOL_MINT ? "lamports" : ""}) · fee ${r.networkFeeLamports} lamports · net ATA rent ${r.ataRentLamports}` +

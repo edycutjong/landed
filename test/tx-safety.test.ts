@@ -8,7 +8,7 @@ import { snapshotFromJson, received, total, snapshotFromConfirmed, type Snapshot
 import { checkI2, maxFeeLamports, assertSafeToSign, defaultWrapAndUnwrap, buildCloseTxs, txBytes, TX_MAX_BYTES, RECLAIM_BATCH_MAX, type I2Expect } from "../lib/build-tx";
 import { buildReceipt, K3_TOLERANCE } from "../lib/receipt";
 import { assertNoPlatformFee } from "../lib/jupiter";
-import { sizeRaw } from "../lib/sell-prediction";
+import { sizeRaw } from "../lib/sell-appraisal";
 import { USDC_MINT, WSOL_MINT } from "../lib/mints";
 
 const load = (name: string) => {

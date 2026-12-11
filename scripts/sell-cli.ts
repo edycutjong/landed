@@ -23,7 +23,7 @@ import { join } from "node:path";
 import { PublicKey, type Keypair } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { rpcConnection } from "../lib/pool-fee-rpc";
-import { predictSell, readHolding, type SellPrediction } from "../lib/sell-prediction";
+import { predictSell, readHolding, type SellPrediction } from "../lib/sell-appraisal";
 import { swapInstructions, quote as jupQuote, JupiterError } from "../lib/jupiter";
 import { buildSwapTx, simulateWithSnapshot, checkI2, assertSafeToSign, defaultWrapAndUnwrap, type I2Expect } from "../lib/build-tx";
 import { snapshotToJson } from "../lib/received";
@@ -195,7 +195,7 @@ async function main() {
     prediction: { ...pred, quote: undefined },
     quoteRaw: pred.quote,
   };
-  writeOut(base + ".prediction.json", record);
+  writeOut(base + ".plan.json", record);
 
   // ---- build + simulate + I2 ----
   const ata = getAssociatedTokenAddressSync(new PublicKey(mint), new PublicKey(owner), false, new PublicKey(pred.holding.program)).toBase58();
@@ -228,13 +228,13 @@ async function main() {
   };
   record.simulation = { ok: sim.ok, err: sim.err, unitsConsumed: sim.unitsConsumed, slot: sim.slot, feeLamports: sim.feeLamports.toString(), logsTail: sim.logsTail, at: new Date().toISOString() };
   record.i2 = { ...i2, simulatedReceivedUi, simulatedVsPredictedPct: +((Number(i2.received) / Number(pred.predictedOutRaw) - 1) * 100).toFixed(3) };
-  writeOut(base + ".prediction.json", record);
+  writeOut(base + ".plan.json", record);
   console.log(
     `\n  built: ${built.bytes} B · close input ${built.closesInput ? "appended" : built.closeSkipped ?? "no"} · wrapAndUnwrapSol ${wrapAndUnwrapSol}` +
       `\n  simulated: ${sim.ok ? "OK" : "FAILED " + JSON.stringify(sim.err)} · ${sim.unitsConsumed} CU · fee ${sim.feeLamports} lamports · slot ${sim.slot}` +
       `\n  I2 ${i2.ok ? "PASS" : "FAIL"}: debited ${i2.debited} ≤ ${pred.amountInRaw} · received ${i2.received} raw (= ${simulatedReceivedUi} ${a.outputLabel}) ≥ min ${i2.minOut} · rent locked ${i2.rent.locked} / returned ${i2.rent.returned}` +
       (i2.violations.length ? `\n    ${i2.violations.join("\n    ")}` : "") +
-      `\n  record: ${base.slice(root.length + 1)}.prediction.json`,
+      `\n  record: ${base.slice(root.length + 1)}.plan.json`,
   );
 
   const fixture = args.values.get("record-fixture");
@@ -262,8 +262,8 @@ async function main() {
   if (preregister) {
     if (!i2.ok || !sim.ok) fail("not pre-registered: the simulation or I2 failed, so this Sell would be refused", 2);
     try {
-      const h = gitCommit(base + ".prediction.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} pre-registered before signing in the app (CoinGecko ${pred.coingecko.fetchedAt})`);
-      console.log(`\n  PRE-REGISTERED and committed: ${h}. Now sign the same Sell (${pred.amountInRaw} raw ${pred.symbol}) in the app within a minute, then run:\n  npx tsx scripts/receipt.ts <signature> --prediction ${base.slice(root.length + 1)}.prediction.json`);
+      const h = gitCommit(base + ".plan.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} pre-registered before signing in the app (CoinGecko ${pred.coingecko.fetchedAt})`);
+      console.log(`\n  PRE-REGISTERED and committed: ${h}. Now sign the same Sell (${pred.amountInRaw} raw ${pred.symbol}) in the app within a minute, then run:\n  npx tsx scripts/receipt.ts <signature> --prediction ${base.slice(root.length + 1)}.plan.json`);
     } catch (e) {
       fail(`could not commit the prediction (${(e as Error).message.split("\n")[0]})`);
     }
@@ -282,7 +282,7 @@ async function main() {
   }
   if (!args.flags.has("no-commit")) {
     try {
-      const h = gitCommit(base + ".prediction.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} predicted before sending (CoinGecko ${pred.coingecko.fetchedAt})`);
+      const h = gitCommit(base + ".plan.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} predicted before sending (CoinGecko ${pred.coingecko.fetchedAt})`);
       console.log(`  prediction committed: ${h}`);
     } catch (e) {
       fail(`could not commit the prediction before sending (${(e as Error).message.split("\n")[0]}); fix git or pass --no-commit`);
@@ -302,7 +302,7 @@ async function main() {
     tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
     if (!tx) await new Promise((r) => setTimeout(r, 1500));
   }
-  if (!tx) fail(`sent ${sig} but the transaction is not readable yet; run: npx tsx scripts/receipt.ts ${sig} --prediction ${base.slice(root.length + 1)}.prediction.json`);
+  if (!tx) fail(`sent ${sig} but the transaction is not readable yet; run: npx tsx scripts/receipt.ts ${sig} --prediction ${base.slice(root.length + 1)}.plan.json`);
   const receipt = buildReceipt(tx as never, {
     kind: "sell",
     outMint: a.outputMint,
@@ -315,7 +315,7 @@ async function main() {
     outPriceUsd: pred.coingecko.outPriceUsd,
     priceFetchedAt: pred.coingecko.fetchedAt,
   });
-  const rfile = writeOut(base + ".receipt.json", { ...receipt, prediction: `${base.slice(root.length + 1)}.prediction.json` });
+  const rfile = writeOut(base + ".receipt.json", { ...receipt, prediction: `${base.slice(root.length + 1)}.plan.json` });
   console.log(
     `\n  LANDED ${receipt.landedOutUi} ${a.outputLabel} (${receipt.landedOut} raw) · predicted ${pred.predictedOutRaw} · Δ ${receipt.deltaPct}% · vs route ${receipt.routeDeltaPct}%` +
       (receipt.k3 ? `\n  K3 ${receipt.k3.pass ? "PASS" : "FAIL"} (|Δ| ≤ ${receipt.k3.tolerancePct}%)` : "") +
