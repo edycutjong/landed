@@ -81,6 +81,7 @@ export type ExcludedReason =
   | "model-invalid" // deepest eligible pool's DEX class failed K1b
   | "route-only" // no CoinGecko pool, but a route exists
   | "route-disagrees" // model vs route differ by > 10% at full size
+  | "pool-above-price" // the model pool's own price (after fee) is > 10% above CoinGecko's: depth not trusted (K1b tuning)
   | "not-appraised" // no pool data and no route check
   | "other-quote" // only pools quoted in another token
   | "dust" // net < $1
@@ -172,7 +173,7 @@ export interface SlipSummary {
   buckets: { sellable: Line; thin: Line; stuck: Line };
   dust: { n: number; claimUsd: number; netUsd: number };
   excluded: Record<Exclude<ExcludedReason, "dust" | "stuck" | "beyond-cap">, Line>;
-  couldNotPrice: Line; // sum of the not-in-strike categories (unresolved, model-invalid, route-only, route-disagrees, not-appraised, other-quote)
+  couldNotPrice: Line; // sum of the not-in-strike categories (unresolved, model-invalid, route-only, route-disagrees, pool-above-price, not-appraised, other-quote)
   beyondCap: number;
   /** CoinGecko holdings past the balances paging cap (never fetched): counted as "not scanned". */
   notScanned: number;

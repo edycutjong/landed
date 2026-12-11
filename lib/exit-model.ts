@@ -13,6 +13,12 @@ export const THIN_MAX_HAIRCUT = 0.9;
 export const DUST_USD = 1;
 export const ROUTE_DISAGREE = 0.1;
 export const STALE_SECONDS = 7 * 86_400;
+/**
+ * K1b tuning (probe wallets only, before the freeze): a pool whose own price, after its fee, is more than 10% ABOVE
+ * CoinGecko's price (basis haircut < −10%) is not trusted as depth. On the probe rows every large over-prediction had
+ * this shape (stale or out-of-range pools the route did not use); docs/MODEL.md has the before/after.
+ */
+export const POOL_ABOVE_PRICE = -0.1;
 
 /** CoinGecko's fee unit is a percent: "0.05" → 0.0005. */
 export const feeFraction = (pct: number): number => pct / 100;
@@ -224,6 +230,7 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   const side = o.side;
   const out = outputAssetFor(side.outMint);
   if (!out) return { ...a, excludedReason: "other-quote" };
+  if (basisHaircut(side, pos.priceUsd) < POOL_ABOVE_PRICE) return { ...a, excludedReason: "pool-above-price", spotUsd: spotUsd(side), basisHaircut: basisHaircut(side, pos.priceUsd) };
   const delta = pos.balance * fraction;
   const outAmt = outTokens(delta, side);
   const outFull = outTokens(pos.balance, side);

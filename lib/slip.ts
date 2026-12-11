@@ -33,6 +33,7 @@ export function summarize(apps: Appraisal[], extras: SlipExtras): SlipSummary {
       "model-invalid": line(),
       "route-only": line(),
       "route-disagrees": line(),
+      "pool-above-price": line(),
       "not-appraised": line(),
       "other-quote": line(),
     },

@@ -147,6 +147,29 @@ describe("spot-anchored constant product (O1)", () => {
   });
 });
 
+describe("pool above CoinGecko's price (K1b tuning, POOL_ABOVE_PRICE = −10%)", () => {
+  const at = (spotUsd: number) => pool({ spotQuotePerBase: spotUsd / 100, spotBasePerQuote: 100 / spotUsd });
+  it("a pool whose price after fee is > 10% above CoinGecko's is excluded, never stamped", () => {
+    // spot $0.0125 vs CoinGecko $0.01: basis = 1 − 0.9975·1.25 = −24.7%
+    const a = appraise(position({ pools: [at(0.0125)] }), ctx());
+    expect(a.excludedReason).toBe("pool-above-price");
+    expect(a.eligible).toBe(false);
+    expect(a.netUsd).toBe(0);
+    expect(a.basisHaircut!).toBeLessThan(-0.1);
+  });
+  it("up to 10% above stays in the stamp (boundary: basis −9.7% at spot +10%)", () => {
+    const a = appraise(position({ pools: [at(0.011)] }), ctx());
+    expect(a.excludedReason).toBeUndefined();
+    expect(a.eligible).toBe(true);
+    expect(a.basisHaircut!).toBeCloseTo(1 - 0.9975 * 1.1, 9);
+  });
+  it("a pool BELOW CoinGecko's price is never excluded by this rule (that is the haircut the slip exists to show)", () => {
+    const a = appraise(position({ pools: [at(0.005)] }), ctx());
+    expect(a.excludedReason).toBeUndefined();
+    expect(a.haircut!).toBeGreaterThan(0.5);
+  });
+});
+
 describe("exit assets (O7) and identity by mint (I6)", () => {
   it.each([
     ["native SOL", NATIVE_SOL],
