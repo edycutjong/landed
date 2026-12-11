@@ -1,96 +1,27 @@
 {
  "date": "2026-12-11",
+ "version": "v2",
  "role": "K2 holdout — never used in K1b or tuning",
  "wallets": [
   {
-   "address": "MriyaNN8TMp6qRWjfr723PK7xgQK7yCt7Kg2v2PQu7X",
-   "via": "DMxxP9w7DxdutYd1rGA8BYkvp2adNt6HzyCiSBsiTjHR",
-   "totalHoldings": 249,
-   "rowsFetched": 249,
-   "belowThin": 177,
-   "complete": true,
-   "splitKey": "12a6e5f95b3592c0ad978147daf6ab617f67bddd11b95231812e6097fcaa483e"
-  },
-  {
-   "address": "3inid2emN1AWogqHpinVDPGsrPyX6aaKJ3hQ53GCmBY3",
-   "via": "7gjWKuKQ7cK9Xdd8fQzj954h43roTRfNxcSVFyCkTBxe",
-   "totalHoldings": 60,
-   "rowsFetched": 60,
-   "belowThin": 31,
-   "complete": true,
-   "splitKey": "198bc8d7d72b91cff6a879f84aea66ee0e5acaaab5b578fb3e47410b7588d777"
-  },
-  {
-   "address": "MRiYA4oN3158fCV8evhuCofrDzbHyYvYnGZUDJvoCsa",
-   "via": "DMxxP9w7DxdutYd1rGA8BYkvp2adNt6HzyCiSBsiTjHR",
-   "totalHoldings": 373,
-   "rowsFetched": 373,
-   "belowThin": 240,
-   "complete": true,
-   "splitKey": "1e2d7deccd3c08126fe0bca180afee03b29ba6e3f07c4efc1d53a128612af957"
-  },
-  {
-   "address": "F3LoK93XWUy1Z9gJkqxNsXXZB2SVE329axDAVuCJB3v3",
-   "via": "BNBFSapir38t95MMB8V5BZQtMWZk1fAdmXjDsh4ZXk1X",
-   "totalHoldings": 51,
-   "rowsFetched": 51,
-   "belowThin": 34,
-   "complete": true,
-   "splitKey": "26ba1689ab711844b28754ff753d01848088a19e81e78647578096e76e2ed6f9"
-  },
-  {
-   "address": "2fWyMU2S5ZJMwq9Ay2bwvnfRfiugkJbjWZ8WqKMtD8my",
-   "via": "5TzGQbJTkKmcM4n5FaJCmsBhEK86y4vsXepT2ycZAias",
-   "totalHoldings": 1241,
-   "rowsFetched": 1000,
-   "belowThin": 822,
-   "complete": false,
-   "splitKey": "2fb8800d82ee7d7abb1d67acffed6789c6fe88285214b71e57be2bbafb4df2e5"
-  },
-  {
-   "address": "DjMDzaaQQyWNqmqQfcrBn7cKDcHNSeKqEYwBsghCAW4Q",
-   "via": "DSvKRdifSYGeqk2vn6H9R6MAY9CuJpMBBqmatindpump",
-   "totalHoldings": 91,
-   "rowsFetched": 91,
-   "belowThin": 58,
-   "complete": true,
-   "splitKey": "354d6bf8aef7de6990997f19a6e9e776b23b42eeff73b50f8926887fbd99a2af"
-  },
-  {
-   "address": "CpqMFccoYWMahfp8Mb5jz76yGX1pp6Hdr1dWnUbg3XzK",
-   "via": "G7Y2CMsSdV5nrNXZPa8jQqroGPaCK3VV8sApJ5QnzuvU",
-   "totalHoldings": 52,
-   "rowsFetched": 52,
-   "belowThin": 30,
-   "complete": true,
-   "splitKey": "36dadf8009807586d7e519d78845ca654d3dcb7860104fd47897b700fd7ebbf1"
-  },
-  {
-   "address": "6iBhdZVfXkCnhUQzcu1paVTuHmp9NuvxoGaQwimC8q6U",
-   "via": "HoCbncunCxTEoD78hRbH19ojLRYii1Y656foxvKTpump",
-   "totalHoldings": 44,
-   "rowsFetched": 44,
-   "belowThin": 34,
-   "complete": true,
-   "splitKey": "489e51ab28814454ba23d594c35647dc973074f7143a20fcd1e67845bd6632e7"
-  },
-  {
-   "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
-   "via": "93ew6KrBKyMEGgzh78AdFBFtSPNyvXcC3Fn7iX5r28F9",
-   "totalHoldings": 122,
-   "rowsFetched": 122,
-   "belowThin": 74,
-   "complete": true,
-   "splitKey": "541a042bcccc5ab5d7bc68e8196687d5b8cb4980e21b3f2b3ff462af908453a7"
-  },
-  {
-   "address": "EF8TfqzVn6LuzZUCWgnLwcW2vijJu3ycXTtsH11dMxfT",
-   "via": "93ew6KrBKyMEGgzh78AdFBFtSPNyvXcC3Fn7iX5r28F9",
-   "totalHoldings": 106,
-   "rowsFetched": 106,
+   "address": "37VSxo5MzWymxUZExMQqqs2hKYzajEWgESDGL65BzRWv",
+   "via": "ExZS1zbG7qopJvA87efQDysHrnJxyjzt8FgVyiLijZwM",
+   "totalHoldings": 126,
+   "rowsFetched": 126,
    "belowThin": 94,
+   "value5": 74,
    "complete": true,
-   "splitKey": "5825f0f44dde43481f5c9335624f64b8d147a33e6046dcc00132a10051fef208"
+   "splitKey": "3086da54f3b1b46f36beb4cccf67a31c20461fefbaf2622ccc3f2202fa455c83"
+  },
+  {
+   "address": "4fKvuTKTAee6GRv8mabH7j81m67R6V9cjv1qx6Ay15su",
+   "via": "4t1xhKJd6oFGr98oWJoxYjLU74eFe7xiYSRDoX18pump",
+   "totalHoldings": 243,
+   "rowsFetched": 243,
+   "belowThin": 201,
+   "value5": 208,
+   "complete": true,
+   "splitKey": "4e94f00815060b294a7e9e6f0f878f26a5c873987133b2b3d778d224c8deb2df"
   },
   {
    "address": "61zL6bXggckHyyPxP13Xi9hUEBFD3SfL1enx1dE5hhfT",
@@ -98,6 +29,7 @@
    "totalHoldings": 143,
    "rowsFetched": 143,
    "belowThin": 105,
+   "value5": 33,
    "complete": true,
    "splitKey": "5f0b65c7c2e33d558d2c091a14365599562cbc92b7a7de18d3673eb461105905"
   },
@@ -107,17 +39,9 @@
    "totalHoldings": 786,
    "rowsFetched": 786,
    "belowThin": 600,
+   "value5": 276,
    "complete": true,
    "splitKey": "6db444c9616b0d846f0e9375e2eab70161fece7575c3f6b4e4c786662143077a"
-  },
-  {
-   "address": "pXGQ6J2ziRCvmYSLTT55FASf2jSHeCD6gju5xka31yV",
-   "via": "E6kV5wzCJj4eMk9BK118UmiiCxX2Ja2G5exUFcAMpump",
-   "totalHoldings": 298,
-   "rowsFetched": 298,
-   "belowThin": 260,
-   "complete": true,
-   "splitKey": "702297b62060b02a068dff69a91d90d720d38c85bf6aeb5eb918bc0824d5d82a"
   },
   {
    "address": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
@@ -125,17 +49,109 @@
    "totalHoldings": 1093,
    "rowsFetched": 1000,
    "belowThin": 884,
+   "value5": 228,
    "complete": false,
    "splitKey": "7155091dd911f76eb3147ea03f654056bee03e125a6eb95d21c27034f3af3528"
   },
   {
-   "address": "9EwQoN74Hzw747EM7wB3WtvgAdRGH1czaPtbqZj1qDj4",
-   "via": "DMxxP9w7DxdutYd1rGA8BYkvp2adNt6HzyCiSBsiTjHR",
-   "totalHoldings": 58,
-   "rowsFetched": 58,
-   "belowThin": 37,
+   "address": "6JKsihiTDLf5aHUY9YgX359J2y7hdFHpoyj2JVXTkjfD",
+   "via": "2c8TQe4TUf2doRXd3yQ1XEn7zhT1vWw1y41SXz6G4j7S",
+   "totalHoldings": 126,
+   "rowsFetched": 126,
+   "belowThin": 93,
+   "value5": 41,
    "complete": true,
-   "splitKey": "7fc6a5f410a3982ff7cc205a49870fc989db125896a958810dcb3fb3bb98c547"
+   "splitKey": "7e5683d5eb248eb9e4c71334525a382474793e5c467fdad1650ea187e6764bee"
+  },
+  {
+   "address": "EPJKvidniLWzd32gAj4Dmo8cndNhEpWzA18d7QACbcfp",
+   "via": "DVZrNS9fctrrDmhZUZAu6p63xU6d9cqYxRRhJbtJ4z8G",
+   "totalHoldings": 314,
+   "rowsFetched": 314,
+   "belowThin": 183,
+   "value5": 74,
+   "complete": true,
+   "splitKey": "8f4a054eab47037277a0bd554342454eab3d1907550ff5ce751b00efb158df77"
+  },
+  {
+   "address": "7UAtsYVMnj4HCcG8v5QzQ31kCnjXfhc17Sp6MbYyz5c4",
+   "via": "CsFmVTCV7NtDxaGjk6qhGAAcGFscS5Q9JLNsWVStpump",
+   "totalHoldings": 457,
+   "rowsFetched": 457,
+   "belowThin": 257,
+   "value5": 222,
+   "complete": true,
+   "splitKey": "92dc7c1c9015ee9d5153569ed8dbadb08b03807a05daf235f0536abd16aa87d6"
+  },
+  {
+   "address": "j1opmdubY84LUeidrPCsSGskTCYmeJVzds1UWm6nngb",
+   "via": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "totalHoldings": 1005,
+   "rowsFetched": 1000,
+   "belowThin": 602,
+   "value5": 143,
+   "complete": false,
+   "splitKey": "9e038cbf07f1f1a49d26bae015e2911b0e074c68cb7dbbad7809686d47dd5194"
+  },
+  {
+   "address": "BXq2xEHQ4ad31CwbXQvfFVDch3QYoL2GyKp6gTsZLgcm",
+   "via": "UHaVCzi4ZsGrzHhAFbokkXfaugfYbkdVME8XYaR7eKu",
+   "totalHoldings": 51,
+   "rowsFetched": 51,
+   "belowThin": 42,
+   "value5": 46,
+   "complete": true,
+   "splitKey": "a597a1c656371a55b5d95f7221a3420630385e158c5bdbdff66813c242ddcd3e"
+  },
+  {
+   "address": "4suNYdgLYL1CfP6sdsVe8zJEQ9ZBiPcZtFrKzNiWRWS1",
+   "via": "ExZS1zbG7qopJvA87efQDysHrnJxyjzt8FgVyiLijZwM",
+   "totalHoldings": 224,
+   "rowsFetched": 224,
+   "belowThin": 130,
+   "value5": 83,
+   "complete": true,
+   "splitKey": "a9f6ccc458d61d9324ddb215f798828d4ebd91ac4c51daacad4900849d16af9f"
+  },
+  {
+   "address": "9pAGsc5QaKC9oR2p47GqAe4fdofut8uqFgRrYeBWR3sh",
+   "via": "ExZS1zbG7qopJvA87efQDysHrnJxyjzt8FgVyiLijZwM",
+   "totalHoldings": 535,
+   "rowsFetched": 535,
+   "belowThin": 441,
+   "value5": 182,
+   "complete": true,
+   "splitKey": "d854982599e70e3b813288915c445fcd7f372ea06472b718333934af70a6222c"
+  },
+  {
+   "address": "CJn2KF3BTtYwd1owmhycA3Ym8AHwMc6uN4cR7UP6UnAh",
+   "via": "piJgLh8axY1Q5bsgovRB3Nr4aVbHSHmpCbsTLahpump",
+   "totalHoldings": 95,
+   "rowsFetched": 95,
+   "belowThin": 66,
+   "value5": 21,
+   "complete": true,
+   "splitKey": "e16f5425965ba8ef22ca8079d78bb801140563561730960801970a941db02e08"
+  },
+  {
+   "address": "ERuysDxYnHLmAuBxCsrpn3wakFNSs9S8VxYZn8ZgJVjt",
+   "via": "Eu8qFQrtyRdTLmjn42vnuVCY26fsZPSbkbyVo31t4xFJ",
+   "totalHoldings": 78,
+   "rowsFetched": 78,
+   "belowThin": 52,
+   "value5": 43,
+   "complete": true,
+   "splitKey": "e6f6a094e08d7bb19ec623fb30184176495d8fd387ad1bff995c2b137aeeaf8f"
+  },
+  {
+   "address": "2T46y49hhfZ5878bmCVamEAZC59QmMDcKcqXx2WgaRXg",
+   "via": "3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump",
+   "totalHoldings": 79,
+   "rowsFetched": 79,
+   "belowThin": 67,
+   "value5": 53,
+   "complete": true,
+   "splitKey": "f066e39003635427db5d4faf43d93487aa49ea90f81463b8b9dc2078d371a72b"
   }
  ]
 }

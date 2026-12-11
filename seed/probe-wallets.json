@@ -1,5 +1,6 @@
 {
  "date": "2026-12-11",
+ "version": "v2",
  "role": "K1b probe + tuning — never in K2",
  "wallets": [
   {
@@ -9,7 +10,8 @@
    "rowsFetched": 355,
    "belowThin": 243,
    "complete": true,
-   "splitKey": "2cee7c9635c9bd214de04d242c85144edc382cb3d65948ad7cf49067e6e4b7da"
+   "splitKey": "2cee7c9635c9bd214de04d242c85144edc382cb3d65948ad7cf49067e6e4b7da",
+   "seed": "v1"
   },
   {
    "address": "BXo1pNY3JUQkRKXGkgbkWvcEf52fKo3jWSo413w9Gdvu",
@@ -18,7 +20,8 @@
    "rowsFetched": 63,
    "belowThin": 41,
    "complete": true,
-   "splitKey": "80fdeb47bf0b0c75c20235bbbc51433143394da9e2d8ac19caa240fd32b22a9f"
+   "splitKey": "80fdeb47bf0b0c75c20235bbbc51433143394da9e2d8ac19caa240fd32b22a9f",
+   "seed": "v1"
   },
   {
    "address": "CS42TKpwbnSc823HHVBBPUcgdtLCEDanZM6U5ATSSWqm",
@@ -27,7 +30,8 @@
    "rowsFetched": 76,
    "belowThin": 53,
    "complete": true,
-   "splitKey": "854cf7771452015903d3a1b65f7a2490d96853ff7b99d1b59f855e941651f546"
+   "splitKey": "854cf7771452015903d3a1b65f7a2490d96853ff7b99d1b59f855e941651f546",
+   "seed": "v1"
   },
   {
    "address": "3HDzUaVgjDGn2s17jhrNQbArCXvKgztMG7r3JLCo3KgH",
@@ -36,7 +40,8 @@
    "rowsFetched": 176,
    "belowThin": 113,
    "complete": true,
-   "splitKey": "8bf044af722938bb51135010d887d35f64806597ee52dd9663446138c4f5edf3"
+   "splitKey": "8bf044af722938bb51135010d887d35f64806597ee52dd9663446138c4f5edf3",
+   "seed": "v1"
   },
   {
    "address": "F1aeaWYLWG5tn7NxGq7jCUWctTwFgtjuTCVm5WSvesMm",
@@ -45,7 +50,8 @@
    "rowsFetched": 834,
    "belowThin": 604,
    "complete": true,
-   "splitKey": "9afb447740fbfbf26a6c4ac120c454559af490433703b88930e525d507b25f83"
+   "splitKey": "9afb447740fbfbf26a6c4ac120c454559af490433703b88930e525d507b25f83",
+   "seed": "v1"
   },
   {
    "address": "GqSdnnUBsUpZXn4uZ53f7oWJehDnXGx51thf33enyGJp",
@@ -54,7 +60,8 @@
    "rowsFetched": 59,
    "belowThin": 47,
    "complete": true,
-   "splitKey": "9cc5734c3ff4464f788505dc9052c365951bdfca4c58da8e16934c781c83a76e"
+   "splitKey": "9cc5734c3ff4464f788505dc9052c365951bdfca4c58da8e16934c781c83a76e",
+   "seed": "v1"
   },
   {
    "address": "DYVsZm6F4e4m1WaXC1JQE3tkRkfDDQu2K1xHhJB27vJy",
@@ -63,7 +70,8 @@
    "rowsFetched": 100,
    "belowThin": 79,
    "complete": true,
-   "splitKey": "b4067535aa5b962c3f21337811aa75a9edddfcd2474b8f579220f13b74894b59"
+   "splitKey": "b4067535aa5b962c3f21337811aa75a9edddfcd2474b8f579220f13b74894b59",
+   "seed": "v1"
   },
   {
    "address": "HXqa8hmYcCKHm3QHrpFLANayqBaFQDJi66zFAU8oqWjW",
@@ -72,7 +80,8 @@
    "rowsFetched": 250,
    "belowThin": 224,
    "complete": true,
-   "splitKey": "ba8d6c582d8a5f468f0b910b7dbd1ab8339777d6e5c8b62fac52430410beaa16"
+   "splitKey": "ba8d6c582d8a5f468f0b910b7dbd1ab8339777d6e5c8b62fac52430410beaa16",
+   "seed": "v1"
   },
   {
    "address": "3hqxkVcnMvWGFAbbDh1BmiGt1aZwBBeFK5HiuKjaM4EH",
@@ -81,7 +90,8 @@
    "rowsFetched": 84,
    "belowThin": 75,
    "complete": true,
-   "splitKey": "bd54935842b0ab5fd8826366cb4526525ca6fad459509caaaa4f8db31b21cf28"
+   "splitKey": "bd54935842b0ab5fd8826366cb4526525ca6fad459509caaaa4f8db31b21cf28",
+   "seed": "v1"
   },
   {
    "address": "6SrdrhTjrR4KxHBedH2N6V3BxRU1V9Du8aUunhkm4kFW",
@@ -90,7 +100,8 @@
    "rowsFetched": 52,
    "belowThin": 40,
    "complete": true,
-   "splitKey": "c125f1fbc6356e368f2a90ce9f7684b15c95f83b4ae5a762d5c68522a952e6da"
+   "splitKey": "c125f1fbc6356e368f2a90ce9f7684b15c95f83b4ae5a762d5c68522a952e6da",
+   "seed": "v1"
   },
   {
    "address": "4jb4N8ASr1EvL3An4mdQEvAFuLo9tdbM7eVXzLY8ftS9",
@@ -99,7 +110,8 @@
    "rowsFetched": 47,
    "belowThin": 38,
    "complete": true,
-   "splitKey": "c53f205619fd31b847689190a726c9f4c64a86a452327bebec7531e4bbd7570c"
+   "splitKey": "c53f205619fd31b847689190a726c9f4c64a86a452327bebec7531e4bbd7570c",
+   "seed": "v1"
   },
   {
    "address": "8LFDYPEWEnvytVWMnSZK48j6P2wCzGyWYkwjk5fDKHF5",
@@ -108,7 +120,8 @@
    "rowsFetched": 120,
    "belowThin": 62,
    "complete": true,
-   "splitKey": "c7fb9deae72a65b66496abf0d76080cafee12422ddfc5fa50dbeddf6ff2a4521"
+   "splitKey": "c7fb9deae72a65b66496abf0d76080cafee12422ddfc5fa50dbeddf6ff2a4521",
+   "seed": "v1"
   },
   {
    "address": "CwHFgfaUd4AiQqc9cGZF6gjnuWQnayDHp7dEam5DAtXf",
@@ -117,7 +130,8 @@
    "rowsFetched": 1000,
    "belowThin": 867,
    "complete": false,
-   "splitKey": "ce6344b444fb7a4427b06d1bfe9927fa0809b347e62a8865250e88e367a01470"
+   "splitKey": "ce6344b444fb7a4427b06d1bfe9927fa0809b347e62a8865250e88e367a01470",
+   "seed": "v1"
   },
   {
    "address": "3bxWw2RwHphDXaKfNq2sqobdbwyxmnQNQqn7DettdNvX",
@@ -126,7 +140,8 @@
    "rowsFetched": 264,
    "belowThin": 183,
    "complete": true,
-   "splitKey": "ce7850d78d7c57fc2f42daef9552b17fa83cb30a5c5a77dff75cf7906bb90b6e"
+   "splitKey": "ce7850d78d7c57fc2f42daef9552b17fa83cb30a5c5a77dff75cf7906bb90b6e",
+   "seed": "v1"
   },
   {
    "address": "Gygj9QQby4j2jryqyqBHvLP7ctv2SaANgh4sCb69BUpA",
@@ -135,7 +150,8 @@
    "rowsFetched": 112,
    "belowThin": 71,
    "complete": true,
-   "splitKey": "d26ad92d4c087d07bf13524015abf6ef3243da7fb35440f2351cd04a9024dd06"
+   "splitKey": "d26ad92d4c087d07bf13524015abf6ef3243da7fb35440f2351cd04a9024dd06",
+   "seed": "v1"
   },
   {
    "address": "64KbQXFqqKcx6SJ14UkhrwEGmio9LeFLMW7192LhxVzw",
@@ -144,7 +160,8 @@
    "rowsFetched": 64,
    "belowThin": 33,
    "complete": true,
-   "splitKey": "d299cb0fcf5ecca85f21819985454d9829afcc0c92be03dc0b0b5b6c59bfd2af"
+   "splitKey": "d299cb0fcf5ecca85f21819985454d9829afcc0c92be03dc0b0b5b6c59bfd2af",
+   "seed": "v1"
   },
   {
    "address": "7CYQcwLEMLvEiPBfCBEMP9UVJKNoHyV12wDoFtgcEvAx",
@@ -153,7 +170,8 @@
    "rowsFetched": 150,
    "belowThin": 87,
    "complete": true,
-   "splitKey": "d3ab6794278c4384bade44cb1cbbd4cea3bf5607ac96a3fa0baf63809cd8c6cb"
+   "splitKey": "d3ab6794278c4384bade44cb1cbbd4cea3bf5607ac96a3fa0baf63809cd8c6cb",
+   "seed": "v1"
   },
   {
    "address": "7ff7Sg5bHUAE1NAztYrXjB1ej96SgXQonqFx5hWG958d",
@@ -162,7 +180,8 @@
    "rowsFetched": 139,
    "belowThin": 123,
    "complete": true,
-   "splitKey": "db45e8e55876f5a57b8c385e768457aaff5d877b441d1145500bc07e2506e256"
+   "splitKey": "db45e8e55876f5a57b8c385e768457aaff5d877b441d1145500bc07e2506e256",
+   "seed": "v1"
   },
   {
    "address": "9zpfw6WBLLwoRWQfxapCoD7wGbkZQbS1ptTy71uFExum",
@@ -171,7 +190,8 @@
    "rowsFetched": 53,
    "belowThin": 46,
    "complete": true,
-   "splitKey": "de10e2a8400d4bb93b91c84ccddb514729e81414d36a680d45539598b67f24bf"
+   "splitKey": "de10e2a8400d4bb93b91c84ccddb514729e81414d36a680d45539598b67f24bf",
+   "seed": "v1"
   },
   {
    "address": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
@@ -180,7 +200,19 @@
    "rowsFetched": 71,
    "belowThin": 64,
    "complete": true,
-   "splitKey": "dec23726a650dc4bd76f9a2330710d89f04bf010e6b260f41328d0d062b0c9e4"
+   "splitKey": "dec23726a650dc4bd76f9a2330710d89f04bf010e6b260f41328d0d062b0c9e4",
+   "seed": "v1"
+  },
+  {
+   "address": "HkT28HJu8RQwrrGN3N9TJDGXigEZgHtmhTatXVncvn9",
+   "via": "GFRxeCdpomjJaYQEuwPDAPghyBD3H9zqnWY2HJPjpump",
+   "totalHoldings": 53,
+   "rowsFetched": 53,
+   "belowThin": 41,
+   "value5": 34,
+   "complete": true,
+   "splitKey": "f50a05a3a1db4b9f1b352d4b2ccaad2547123faa22ffca4468c1cfeecea676b2",
+   "seed": "v2"
   }
  ]
 }

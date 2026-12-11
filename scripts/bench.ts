@@ -28,6 +28,8 @@ const K1B = { minRows: 15, maxMedianAbs: 0.25, maxMedianSigned: 0.1, perClassPer
 const K2 = { target: 200, passShare: 0.8, agreeWithin: 0.1, claimFloorUsd: 5, perWalletCap: 40, thinShare: 0.02, thinMax: 50, thinMin: 30 };
 
 const date = new Date().toISOString().slice(0, 10);
+const tagAt = process.argv.indexOf("--tag");
+const TAG = tagAt > 0 ? `-${process.argv[tagAt + 1]}` : "";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const median = (xs: number[]) => quantile(xs, 0.5);
 const r4 = (x: number | null | undefined) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 1e4) / 1e4);
@@ -262,7 +264,7 @@ async function probe() {
   const wallets = (JSON.parse(readFileSync("seed/probe-wallets.json", "utf8")).wallets as { address: string }[]).map((w) => w.address).sort();
   const usageBefore = await getKeyUsage().catch(() => null);
   const mark = meterSnapshot().calls;
-  const rowsFile = `bench/k1b-rows-${date}.jsonl`;
+  const rowsFile = `bench/k1b-rows-${date}${TAG}.jsonl`;
   writeFileSync(rowsFile, "");
   const rows: Row[] = [];
   const perWallet: { wallet: string; positions: number; picked: number; calls: number; error?: string }[] = [];
@@ -334,9 +336,9 @@ async function probe() {
     perWallet,
     rowsFile,
   };
-  writeFileSync(`bench/k1b-${date}.json`, JSON.stringify(out, null, 1) + "\n");
+  writeFileSync(`bench/k1b-${date}${TAG}.json`, JSON.stringify(out, null, 1) + "\n");
   console.log("verdicts", verdicts);
-  console.log(`wrote bench/k1b-${date}.json + ${rowsFile}`);
+  console.log(`wrote bench/k1b-${date}${TAG}.json + ${rowsFile}`);
 }
 
 // ---------- freeze ----------
@@ -557,7 +559,7 @@ const count = (xs: string[]) => xs.reduce<Record<string, number>>((m, x) => ((m[
 
 const mode = process.argv[2];
 if (/bench\.ts$/.test(process.argv[1] ?? ""))
-(mode === "--probe" ? probe() : mode === "--freeze" ? Promise.resolve(freeze(process.argv[3] ?? `bench/k1b-${date}.json`)) : mode === "--k2" ? k2() : Promise.reject(new Error("usage: bench.ts --probe | --freeze [k1b.json] | --k2"))).catch((e) => {
+(mode === "--probe" ? probe() : mode === "--freeze" ? Promise.resolve(freeze(process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : `bench/k1b-${date}${TAG}.json`)) : mode === "--k2" ? k2() : Promise.reject(new Error("usage: bench.ts --probe | --freeze [k1b.json] | --k2"))).catch((e) => {
   console.error(e);
   process.exit(1);
 });

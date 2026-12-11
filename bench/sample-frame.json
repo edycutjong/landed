@@ -1,7 +1,9 @@
 {
+ "version": "v2",
+ "revision": "v2 adds: ≥ 20 non-exit holdings with value_usd ≥ $5 (CoinGecko field), 3 queries × up to 60 tokens; v1 (bench/sample-frame-v1.json) could hold at most 162 qualifying positions in its holdout, so 200 was unreachable. Changed before any K2 run and before the config freeze.",
  "date": "2026-12-11",
- "startedAt": "2026-12-11T21:53:05.610Z",
- "method": "megafilter (fixed queries below, pages 1-3, first 30 new base tokens each) → top_traders (traders=50, sort=token_balance_desc, token_balance > 0) → RPC pre-screen ≥ 30 Token+Token-2022 accounts → CoinGecko balances: total_holdings ≥ 40 and ≥ half with total_reserve_in_usd < $100,000. No model output used.",
+ "startedAt": "2026-12-11T22:09:04.043Z",
+ "method": "megafilter (fixed queries below, pages 1-5, first 60 new base tokens each) → top_traders (traders=50, sort=token_balance_desc, token_balance > 0) → RPC pre-screen ≥ 30 Token+Token-2022 accounts → CoinGecko balances: total_holdings ≥ 40, ≥ half with total_reserve_in_usd < $100,000, and ≥ 20 non-exit holdings with value_usd ≥ $5. No model output used.",
  "queries": [
   {
    "name": "thin-old",
@@ -11,6 +13,18 @@
     "reserve_in_usd_min": 300,
     "reserve_in_usd_max": 20000,
     "tx_count_max": 20,
+    "tx_count_duration": "24h",
+    "sort": "reserve_in_usd_asc"
+   }
+  },
+  {
+   "name": "thin-mid",
+   "query": {
+    "networks": "solana",
+    "pool_created_hour_min": 720,
+    "reserve_in_usd_min": 20000,
+    "reserve_in_usd_max": 100000,
+    "tx_count_max": 100,
     "tx_count_duration": "24h",
     "sort": "reserve_in_usd_asc"
    }
@@ -28,36 +42,37 @@
    }
   }
  ],
- "split": "ordered by sha256(\"landed-k2-split-v1:\" + address); wallets seen in B0/B1 tuning are probe-only; first 15 others → holdout, next 20 → probe",
+ "split": "ordered by sha256(\"landed-k2-split-v1:\" + address); wallets seen in B0/B1 tuning or in v1's probe list are probe-only; first 15 others → holdout, next 15 → new probe wallets (appended to v1's probe list)",
  "counts": {
-  "tokens": 60,
-  "candidates": 247,
-  "checked": 217,
-  "qualified": 35,
+  "tokens": 180,
+  "candidates": 931,
+  "checked": 910,
+  "qualified": 16,
   "holdout": 15,
-  "probe": 20
+  "probeNew": 1,
+  "probeV1": 20
  },
- "coingeckoCalls": 357,
+ "coingeckoCalls": 1487,
  "keyUsage": {
   "before": {
    "plan": "Other",
    "rate_limit_request_per_minute": 500,
    "monthly_call_credit": 500000,
-   "current_total_monthly_calls": 8734,
-   "current_remaining_monthly_calls": 491266,
+   "current_total_monthly_calls": 9712,
+   "current_remaining_monthly_calls": 490284,
    "api_key_rate_limit_request_per_minute": 500,
    "api_key_monthly_call_credit": 500000,
-   "api_key_current_total_monthly_calls": 8734
+   "api_key_current_total_monthly_calls": 9716
   },
   "after": {
    "plan": "Other",
    "rate_limit_request_per_minute": 500,
    "monthly_call_credit": 500000,
-   "current_total_monthly_calls": 9363,
-   "current_remaining_monthly_calls": 490637,
+   "current_total_monthly_calls": 12389,
+   "current_remaining_monthly_calls": 487611,
    "api_key_rate_limit_request_per_minute": 500,
    "api_key_monthly_call_credit": 500000,
-   "api_key_current_total_monthly_calls": 9363
+   "api_key_current_total_monthly_calls": 12389
   }
  },
  "tokens": [
@@ -74,10 +89,22 @@
    "dex": "meteora"
   },
   {
+   "mint": "FLYZuFHSo9a2gtLYX3PddRnEKEDzDyXmrbmJz7FJU3AW",
+   "via": "thin-old",
+   "pool": "8wsh5PY6edM8VKAr3MkEcBk52Z9ZkhPKCYtUGhG1FyQU",
+   "dex": "orca"
+  },
+  {
    "mint": "93ew6KrBKyMEGgzh78AdFBFtSPNyvXcC3Fn7iX5r28F9",
    "via": "thin-old",
    "pool": "5aFpoA5xQt8nU6Qq27Nvx8U798aQPb5ZwrPEQBngdvfm",
    "dex": "meteora-damm-v2"
+  },
+  {
+   "mint": "8grCp2nmC1ntG55Gy52bayJpjRsYEcuT3QMsce2LVku6",
+   "via": "thin-old",
+   "pool": "C61Y2bDxydKGrxUDMR4PfwxbDN7vsYdJ4MbnooCkMQoJ",
+   "dex": "raydium"
   },
   {
    "mint": "G7nQQT6XfMAB1xehuZLfe11x2478FYUCAi4txwrMVETR",
@@ -146,12 +173,6 @@
    "dex": "raydium"
   },
   {
-   "mint": "D47qupXSMxxFqhZGf3v4LNqQmNwhoYav5CShBNKr6vgr",
-   "via": "thin-old",
-   "pool": "9w3ktEWF91svtdfM4m76h7HueVQYKab4n78JodJq9EfK",
-   "dex": "pumpswap"
-  },
-  {
    "mint": "3s8x7TNPPcLiHGXNqg78b77uGyNqNKg5AyZm55Ftpump",
    "via": "thin-old",
    "pool": "HWNAwmXRTCk87uetApHv7qXFh2v5pBL5uE7rTi9Jb81Q",
@@ -182,6 +203,12 @@
    "dex": "raydium"
   },
   {
+   "mint": "D47qupXSMxxFqhZGf3v4LNqQmNwhoYav5CShBNKr6vgr",
+   "via": "thin-old",
+   "pool": "9w3ktEWF91svtdfM4m76h7HueVQYKab4n78JodJq9EfK",
+   "dex": "pumpswap"
+  },
+  {
    "mint": "BNBFSapir38t95MMB8V5BZQtMWZk1fAdmXjDsh4ZXk1X",
    "via": "thin-old",
    "pool": "3KgsF8QLe2CLug8UiVkHTb9WYqcXgfzWUMzotdQN1tWz",
@@ -204,12 +231,6 @@
    "via": "thin-old",
    "pool": "C8Hdrj2tM5JkbXdQJRK2H5cyMSACZXzz69gy5KTJCjPX",
    "dex": "pump-fun"
-  },
-  {
-   "mint": "5TzGQbJTkKmcM4n5FaJCmsBhEK86y4vsXepT2ycZAias",
-   "via": "thin-old",
-   "pool": "8gmsLCbf4vgEp1wnqyYAKMJrgV7bxwxn5nHtfRbaBDnD",
-   "dex": "raydium-clmm"
   },
   {
    "mint": "9HXewqNjkHz22AKds3JUzFBNguzhoH4cJ4h1EksZyPGH",
@@ -236,10 +257,544 @@
    "dex": "raydium-clmm"
   },
   {
+   "mint": "5TzGQbJTkKmcM4n5FaJCmsBhEK86y4vsXepT2ycZAias",
+   "via": "thin-old",
+   "pool": "8gmsLCbf4vgEp1wnqyYAKMJrgV7bxwxn5nHtfRbaBDnD",
+   "dex": "raydium-clmm"
+  },
+  {
    "mint": "Bhu2wBWxfWkRJ6pFn5NodnEvMCqj9DLfCU5qMvt7pump",
    "via": "thin-old",
    "pool": "3FKtJEs2pxbFNQiqU2meRzr565yg2cCMU46HvMuAPHN3",
    "dex": "raydium-clmm"
+  },
+  {
+   "mint": "BAezfVmia8UYLt4rst6PCU4dvL2i2qHzqn4wGhytpNJW",
+   "via": "thin-old",
+   "pool": "cBGaECmsFgwyoXXHZFsmHY2kNFNXaRX5pvatn1eXFGu",
+   "dex": "raydium"
+  },
+  {
+   "mint": "DyQqJJir6Y685wxECbPkmtveJjgxYcxyry1H2ToCb6vx",
+   "via": "thin-old",
+   "pool": "4NRjYbjc8ZaUkEyJ3Q12uHxtBsuVHqdam5qHCxLFVtRc",
+   "dex": "meteora-damm-v2"
+  },
+  {
+   "mint": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "via": "thin-old",
+   "pool": "yrLy8sXTEWxDNavKwkSrsbptdeRNbFzMg11Ry5gnyjW",
+   "dex": "meteora-damm-v2"
+  },
+  {
+   "mint": "4c5e4Y7wNpfZ41SiSqWUvCzkpfxN152utAUtKoHHjups",
+   "via": "thin-old",
+   "pool": "3GJdQcx86BmuBHP25HjZVQkXgnqBqsbeQh2wXS8za1Jh",
+   "dex": "meteora-damm-v2"
+  },
+  {
+   "mint": "Cm6RVNyDFL75oDgRwspn3mHLQ2W7kNsNMwWCKB6FtJiP",
+   "via": "thin-old",
+   "pool": "Bkz4fD7aKa7Usoqu8MKifBMVTW3QX92K8dPafW33zAY2",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "A1tz2tpZMZVRLB5kaeYt7msnD5BLdEq73pYdV8mepump",
+   "via": "thin-old",
+   "pool": "HuBj822br4VjZHCixYWCzsmP53RJdnq4sBqyYeHZufTk",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "CsFmVTCV7NtDxaGjk6qhGAAcGFscS5Q9JLNsWVStpump",
+   "via": "thin-old",
+   "pool": "N9BMCTsmZ1m5DbwRXDU83jrYZNqagAG7LiwEYGmtzPX",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "2J3bk8DZDQhVXC8Tipr9Wo9qxn7Gz2LhE1vWWTuDpump",
+   "via": "thin-old",
+   "pool": "GLn73hhUNd6DpywaghvWx3EDrb7esybtupowNf5yr1NP",
+   "dex": "fluxbeam"
+  },
+  {
+   "mint": "DnVJ4tJC8feBGkZGzDbULHupntzZ3Pqs2T6BEZdCpump",
+   "via": "thin-old",
+   "pool": "8CrWEJMCh1RkukBy1TrKQ3tVfh2osGRDdN9MYChtb3zh",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "DpBzjtgGLF7QA9Ug3eUVGbnqa6j3jvYBn1XuQuktvfhm",
+   "via": "thin-old",
+   "pool": "EtVq5rW98YwHQik1iUKVBtdWYvKQ5Fn75L8VSQK82R4z",
+   "dex": "orca"
+  },
+  {
+   "mint": "DnQhkyY9iWhhnK56zkinpVBrAwcotLqxQL6NcoRZ1k5F",
+   "via": "thin-old",
+   "pool": "DKHHaBfPq6pWMNUZb1SU8rtMXDLQXiS1yBABUFLJMz1B",
+   "dex": "meteora"
+  },
+  {
+   "mint": "FTRk6qHeoNvPHKpsPGbiVbpuRytVWfAd6jYsQFGypump",
+   "via": "thin-old",
+   "pool": "CcYoZebiJcUnUK5sUPxopaCbT6Dpj5wq2bJSmRgVKP4r",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "A67HjztXRem1vcBDiFDi5mJrAzENfQg7kx4Lv8YWmoon",
+   "via": "thin-old",
+   "pool": "7GVpevQBmrudU7wjcJVyqqBmEgX2FN968RfdLtRqRSLM",
+   "dex": "raydium"
+  },
+  {
+   "mint": "2qEb9Ai7uErRxsjWnT6MaoYXajXf8KjGGhQEsG24jPxc",
+   "via": "thin-old",
+   "pool": "HCsjDdtdhY2g3obPpb79fEiShyHZ1W6yxrVZcQFftTRP",
+   "dex": "raydium"
+  },
+  {
+   "mint": "HxDKZG7UoQwFdNukTRqNgA7j6JMJnL6iNo78f3SSpump",
+   "via": "thin-old",
+   "pool": "4d9uW2Yfd9CePnVcMFNimRhVFGBzVMSMjFJKy5LMp4um",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "FcT91jAbf4TbceFqUTZ6fLL55hjSammaEVfs5paNmoon",
+   "via": "thin-old",
+   "pool": "67aGyqYQ3K4YKep4HYdgD124yDNXDU9bZmYLkTmCNGcb",
+   "dex": "raydium-clmm"
+  },
+  {
+   "mint": "FcTnF3RDMFdFy1r5hfFVnzjZo84GcJQc4TvHe7ZNpump",
+   "via": "thin-old",
+   "pool": "6us8MvMPXeBF18bx4VmXfwBsuoQ3CRdomk1Bw76GjG4T",
+   "dex": "fluxbeam"
+  },
+  {
+   "mint": "EPmjgpuMykdfBZfi679pU8rvRp8ebAur9cMPCkytpump",
+   "via": "thin-old",
+   "pool": "2Q6tMYfzhmyMqpSpgLXodXT35EqCcByyDM73jbAgi5C5",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "5iMM5XasPxjSsjVxj5LtZLpwjRXY8V5zMhFjURbFpump",
+   "via": "thin-old",
+   "pool": "BU73RzuwhpWboV8DAkguQebMKy1xyiu4A7ZFDGnKch5Q",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "nosXBVoaCTtYdLvKY6Csb4AC8JCdQKKAaWYtx2ZMoo7",
+   "via": "thin-old",
+   "pool": "4JDEc7nf7h1SpcG9fcR5ZfyYSvDhnKmwkjc12k85ea9r",
+   "dex": "orca"
+  },
+  {
+   "mint": "2JNdVmHaGHMxmNeF4bmY3n6RwtyezkoAToaFdqT2Xkfv",
+   "via": "thin-old",
+   "pool": "6nbZhneYmXD4vhtuW8BnSwms9pj67ym5EiW63vd9AvyH",
+   "dex": "raydium-clmm"
+  },
+  {
+   "mint": "C3ThkjAMEpjsEGfeBGEXuqYhqPDZJ3f77yBMMjxC7YDT",
+   "via": "thin-old",
+   "pool": "6stYCRcDfNYyxBrrHULTmv68V63Zc3XV16sbwWrMGceM",
+   "dex": "raydium"
+  },
+  {
+   "mint": "F74RTgxUVNZyKp3WWnUXtBzMqYqtHRbtkfjb8Tebi1Nk",
+   "via": "thin-old",
+   "pool": "D3PoKRkErQVQ1ox7DZHa8cRbGan9ENDDDNbr9pGhvUmd",
+   "dex": "raydium"
+  },
+  {
+   "mint": "28NtswMmpajDXaEWQeRGaeDHPNX9EVgsnc4z83fq2Qeb",
+   "via": "thin-old",
+   "pool": "3NJkt5XckFPL62WdcyRttVUuBn3HaLCzgnhMqtHmwPYP",
+   "dex": "raydium"
+  },
+  {
+   "mint": "5yjtrzCA95hGz1D5TwdSeg7qnntixTDwaZ4QQryUc15k",
+   "via": "thin-old",
+   "pool": "FtWtcRwKR8XeZwGmMr83KvC67eCmWJ4FnBHyYsHUBqMe",
+   "dex": "raydium"
+  },
+  {
+   "mint": "8RaCTh1DV2AqoTEj1JCn8DZQHtxerD9Zjd7T3gkppump",
+   "via": "thin-old",
+   "pool": "Hiy4rA1YMgkrPD9TgyY5qjazYj12JN1zkHtKQAvuzUPX",
+   "dex": "fluxbeam"
+  },
+  {
+   "mint": "3SHhn9FzXXDWDvBHxpLCwQM35bpQxMpjUMhRyeyxiGvV",
+   "via": "thin-old",
+   "pool": "E48YFCHkSQeyDQqXvnLa5nnY1nq9kWToFG7zRJLaoHve",
+   "dex": "raydium"
+  },
+  {
+   "mint": "piJgLh8axY1Q5bsgovRB3Nr4aVbHSHmpCbsTLahpump",
+   "via": "thin-old",
+   "pool": "2FGhYxnAQnTefpS1E6dJPatoqqMJePqusjetGvBroeZm",
+   "dex": "fluxbeam"
+  },
+  {
+   "mint": "2c8TQe4TUf2doRXd3yQ1XEn7zhT1vWw1y41SXz6G4j7S",
+   "via": "thin-mid",
+   "pool": "AAQVmscBthSXV8e3gnTUtci1xHd2PRCkdf4M3fJpqsC4",
+   "dex": "raydium"
+  },
+  {
+   "mint": "FVdo7CDJarhYoH6McyTFqx71EtzCPViinvdd1v86Qmy5",
+   "via": "thin-mid",
+   "pool": "3UyVFeNgpyXRNK9tpr7t9KuDB8pNPWD92xoqrttzpSXf",
+   "dex": "raydium"
+  },
+  {
+   "mint": "ExZS1zbG7qopJvA87efQDysHrnJxyjzt8FgVyiLijZwM",
+   "via": "thin-mid",
+   "pool": "6J4rsUgoQ9JzUuBTBdAgt9RbCB8yq1FoAy44hqMtbFWn",
+   "dex": "raydium"
+  },
+  {
+   "mint": "HVEffwaFbNuQTpE6F2jwt7366PRuJj6JDYX53tW1pump",
+   "via": "thin-mid",
+   "pool": "3CX4ZFYfq7WLoBXLSsZqHFV6wWURSN1122caarSZ8mHG",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "UHaVCzi4ZsGrzHhAFbokkXfaugfYbkdVME8XYaR7eKu",
+   "via": "thin-mid",
+   "pool": "J2Ms2iGyap4ePrkuEx2rnn4FtaRVjwqKkC2gKHX1frAV",
+   "dex": "raydium"
+  },
+  {
+   "mint": "8VRWhnywFWgya1SSZaB31YBsg17sbTDrnffXxtpE3jBL",
+   "via": "thin-mid",
+   "pool": "B6aPWyX7pb5N1or4f9q3LFvZeJvqBxgRWLH8p3k8fwvu",
+   "dex": "raydium"
+  },
+  {
+   "mint": "E9D79Vh2mdniczdpAzAyi3CGbKJxWnstaeDJ9C3Nca4B",
+   "via": "thin-mid",
+   "pool": "FvqeDRWJg49MhRDBsPdjJ7Hi3FyCsHnoh446sKqd9ate",
+   "dex": "raydium"
+  },
+  {
+   "mint": "5MSZNPcpk5oofR5JeKjHsJ3J6vSouU1wev5Vi7EbEhtd",
+   "via": "thin-mid",
+   "pool": "82Qkrbwd53JhNJVkmQyiVbUc1QJ5rb7NL2rihmpyFget",
+   "dex": "raydium-launchlab"
+  },
+  {
+   "mint": "E5ZVeBMazQAYq4UEiSNRLxfMeRds9SKL31yPan7j5GJK",
+   "via": "thin-mid",
+   "pool": "6heqfsmFABnNcgeH1YHCQE5EBk2uykvBREWwiLYFfiGi",
+   "dex": "raydium"
+  },
+  {
+   "mint": "Db7ZUaWTThwZy7bVhjn5Dda8D3fbbAhihcxPV4m9pump",
+   "via": "thin-mid",
+   "pool": "7QFpmhqjw6LQHVQAz88wsndWF5i6MpGoatmsUFz4AmX7",
+   "dex": "raydium"
+  },
+  {
+   "mint": "GGUSDyBUPFg5RrgWwqEqhXoha85iYGs6cL57SyK4G2Y7",
+   "via": "thin-mid",
+   "pool": "AdqrAZpRM4msAz1kSASsQmfJ5km84T9PhBiBZbHRQHdP",
+   "dex": "pancakeswap-v3-solana"
+  },
+  {
+   "mint": "GFRxeCdpomjJaYQEuwPDAPghyBD3H9zqnWY2HJPjpump",
+   "via": "thin-mid",
+   "pool": "CF5vPLDsrWXp1bekmwLohDzP7MzKEVubE2Bh4M2w7KsR",
+   "dex": "raydium"
+  },
+  {
+   "mint": "FMpbX9EBjGUgjeUZMmvzTMuu8ZViZJMNsAwQBKGXpump",
+   "via": "thin-mid",
+   "pool": "9sRJDcodWnUCmDTQq9wnhAM44VMVahPkx6bZLggQ3cn",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "Eu8qFQrtyRdTLmjn42vnuVCY26fsZPSbkbyVo31t4xFJ",
+   "via": "thin-mid",
+   "pool": "CdvVVssDq6GSTfvfUwwzBfywc9WxvHLjgsnmAhnnVDww",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "ETZzQpbriC2VZhwxbk5hUdMDdXNdqDH9GP4Qs3BSjray",
+   "via": "thin-mid",
+   "pool": "E2GGBmN3Q1RHzLmL9SaSvwcbNL2Y4VLdoU2sejY6cLra",
+   "dex": "raydium"
+  },
+  {
+   "mint": "DuXugm4oTXrGDopgxgudyhboaf6uUg1GVbJ6jk6qbonk",
+   "via": "thin-mid",
+   "pool": "FYP5yMwo6Lam1fJQYquJWDZ2jFgewKFTSxgKagAkKQ9x",
+   "dex": "raydium"
+  },
+  {
+   "mint": "4dqYzXnTfNrbwMdJ6uum2FbPC1LkmHtSAbXmh2pfpump",
+   "via": "thin-mid",
+   "pool": "y2AVy9v4VgtCy2FEa5HqVEopRqydXsm2bzaG6Y9hsHs",
+   "dex": "raydium"
+  },
+  {
+   "mint": "SUhzKcEZdShM9ifMb7kDKwAdjy6R9MogwG4fWiZtime",
+   "via": "thin-mid",
+   "pool": "8bDJij1amKEFpottzUfh3p7QfnNfzUBRoEf18QAifjaf",
+   "dex": "raydium"
+  },
+  {
+   "mint": "4t1xhKJd6oFGr98oWJoxYjLU74eFe7xiYSRDoX18pump",
+   "via": "thin-mid",
+   "pool": "ADW7ZcSmGS3R6oDAknmLZtfcaeKoWGpDtfAcG4J5iCkm",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "85vdovHhkXnDi98EYMQmD2vXS82jRP1VDDXfkJ38pump",
+   "via": "thin-mid",
+   "pool": "H6uLH57BVuRLTN4zEpAxPr6E6afw8wnxZvfBZFYJzRgG",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "8MgghUHzWyCXSQb4ReqrYQZ9rL8cQNaZ84GsqWhTB4Uu",
+   "via": "thin-mid",
+   "pool": "C8tWp44DAm6gszUu7uKQPzyXX3GXCoHp8cW97MehWxyZ",
+   "dex": "meteora"
+  },
+  {
+   "mint": "G7sWHwcSaiL72rDFZPAhkTDjC8wZ9Nt49ZrNwA6GBF2K",
+   "via": "thin-mid",
+   "pool": "APe5cuA8LQc8ZeXnA8NTFR7LAdJamHVc77PNuUThbnRQ",
+   "dex": "raydium-launchlab"
+  },
+  {
+   "mint": "Hfo2xwWthppiJSyPW44N2bDkXmBw7ja4oCfun5Qxmoon",
+   "via": "thin-mid",
+   "pool": "BSWCysRH5sHNDPRBCjfztkdK58gzraj3wt99wVSAGxxR",
+   "dex": "meteora-damm-v2"
+  },
+  {
+   "mint": "BpTwnmmzxgYaBJhRtbzuPfnfFXPmdaBjKTiT48E55TxU",
+   "via": "thin-mid",
+   "pool": "2k6HADRqCHmzaqxA7c9Ya3vY4THvQKs8JEGSefoQEmoR",
+   "dex": "meteora-dbc"
+  },
+  {
+   "mint": "FHKiJEg2zmhv9DEeaXMSZa7R4P8BPFX5VTRrzrtJpump",
+   "via": "thin-mid",
+   "pool": "F738UFUJZwaJvRoNJKotySDm83sL4UZ81Jxrd7YPRcX6",
+   "dex": "raydium"
+  },
+  {
+   "mint": "83kGGSggYGP2ZEEyvX54SkZR1kFn84RgGCDyptbDbonk",
+   "via": "thin-mid",
+   "pool": "LaT4mSXV2gPyjQsuCBZ7XmV1G7DEoToXVBf4pEvL6be",
+   "dex": "raydium"
+  },
+  {
+   "mint": "6sPcK9o7j6eSp62Mazq9UGEKggqcw3H2aT9pVeKfpump",
+   "via": "thin-mid",
+   "pool": "EQrvUfKL2mc1V9KaTWhq1xoDpt2bQ8Yd5f53mUmWW1s8",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "EncFm8nRh1VBwcRmGugTUzoGsC1n2srWesKDkiMAYWLt",
+   "via": "thin-mid",
+   "pool": "DpLwcLqh24iERYFhZpacLjzjm4bobisucg3msQViaFnj",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
+   "via": "thin-mid",
+   "pool": "3xdD7FCHuVGV61bCdyHu9e4PZgz8dvfhuUnrPSKXffQr",
+   "dex": "orca"
+  },
+  {
+   "mint": "7LckMnZUsrQUxsYUpzMKez8uQr3Lrz27YtkrMmRqpump",
+   "via": "thin-mid",
+   "pool": "GhGNoRYd9UXuNebygHQ7EgSAbMjv7fgS9NVgL1GZbDnq",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "4amstKcbziHCqwev9esMtRGDTdjHSviiNXT7WtajgjUq",
+   "via": "thin-mid",
+   "pool": "CCyCVF7phev1zHV9ESyZbbbEuVai7DU7s4KvmNdYCdWe",
+   "dex": "raydium"
+  },
+  {
+   "mint": "8q8SwRVni2hRE3LiitdToMYLs1LpmX6YiYm7Y6QXW2DW",
+   "via": "thin-mid",
+   "pool": "CyAzraEwQ9iFGcEeHLyKzJnDpuu9BmeH8f6bCNnHy181",
+   "dex": "raydium-launchlab"
+  },
+  {
+   "mint": "864YJRb3JAVARC4FNuDtPKFxdEsYRbB39Nwxkzudxy46",
+   "via": "thin-mid",
+   "pool": "2ukgjDC99Nk34RfRjWjCoHAuQLtLnz8TLcBrDQk3f2ay",
+   "dex": "raydium"
+  },
+  {
+   "mint": "229LDmbJZFS9md5gSfXA3Sqd35pXRqgU9DDgEd17pump",
+   "via": "thin-mid",
+   "pool": "CbsM7PvX9cVtb3Uq8L7zV1YTqLGJNBFsEXsibr3droPP",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "2WznTTxHejRYZWMfUBv349StrMiwaTZeaEPmtzXfLoat",
+   "via": "thin-mid",
+   "pool": "G8tRp7ytLKKVXPZzUJygRFWT3ny1wMEaX8T2BxMSnsYb",
+   "dex": "raydium"
+  },
+  {
+   "mint": "6b7NtVRo6jDSUZ75qfhHgpy99XVkSu1kfoTFu2E3pump",
+   "via": "thin-mid",
+   "pool": "YGSV5UKCXz3WLAyfviB7oWHQRQbvm5ETtyFVPfystmh",
+   "dex": "raydium"
+  },
+  {
+   "mint": "4QsNTBKwHgyYUUHq9tDzk1CCVu7y5hK7z3GE9R36pump",
+   "via": "thin-mid",
+   "pool": "HJdXhMqhmruTY5LWmiBsW2V8y9xtnCfHMW6TmgPgNB6U",
+   "dex": "orca"
+  },
+  {
+   "mint": "DqqL5cuYsM1MyuuiBZKRYpbh7z8hoPRhYEcEpb4Mpump",
+   "via": "thin-mid",
+   "pool": "FvHE6Uw6xjaCoRg925KufS8avd5ZXYwZCXjFFAC6gvV1",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "Ez3nzG9ofodYCvEmw73XhQ87LWNYVRM2s7diB5tBZPyM",
+   "via": "thin-mid",
+   "pool": "5dMKUYJDsjZkAD3wiV3ViQkuq9pSmWQ5eAzcQLtDnUT3",
+   "dex": "orca"
+  },
+  {
+   "mint": "GUtUrPGwfJDj3WTb2dEe2B9UnLtG1GGdBMreFtDXJxEw",
+   "via": "thin-mid",
+   "pool": "69duKR7hr8t2hzSn6bSb6dYC9p6LazM2fMn8ManXrUwh",
+   "dex": "meteora-damm-v2"
+  },
+  {
+   "mint": "9JErKCoJX7nmMsYvicoZfEdTdW1qiF9oeocHWyKLmoon",
+   "via": "thin-mid",
+   "pool": "BgGh7SZErBQbrgB1nhbnvcnk6jDXTH9pw8h3nvaRtazw",
+   "dex": "meteora"
+  },
+  {
+   "mint": "9zqre5sRRdFvKqyTyvEd1jcKDRF4g47s7mZSGUnQpump",
+   "via": "thin-mid",
+   "pool": "4W4G9TDrAeZCQz8DEPBZ7JsEivgatnEVVzRvFUhqU1SP",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump",
+   "via": "thin-mid",
+   "pool": "ArdjvvX3NSWPRcqK4Fo7aBAAoeL2oxgGHzABbuJnj7go",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "GhBPHgnNF99EThYxt4bxUfPX1hCPyAS72RCBgLjLpump",
+   "via": "thin-mid",
+   "pool": "GetQTfBUuzJWxBC2XG7n78uRLja4wUasjtoPczqja6fv",
+   "dex": "raydium"
+  },
+  {
+   "mint": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
+   "via": "thin-mid",
+   "pool": "CANVTAWuEF9wQFhxmQ4NHwqxz55wLZMCFqCHDPFX626y",
+   "dex": "orca"
+  },
+  {
+   "mint": "2u3ufZ5defxwPXMixvvQpSs68PDNzHTdE52t9Crspump",
+   "via": "thin-mid",
+   "pool": "FSvhB7trPG9jRRWp5wppscwiPhGYxJfT6LjqCFLTMCuL",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "HAgX1HSfok8DohiNCS54FnC2UJkDSrRVnT38W3iWFwc8",
+   "via": "thin-mid",
+   "pool": "CT4eAfwgNoeZn8pFgcWp5GUVpjyyXpYdaYnyU6YiUfkY",
+   "dex": "raydium"
+  },
+  {
+   "mint": "7AH1idoJMBEQtSUt4cmsrvAS1m6DwzniJh3jC1pxpump",
+   "via": "thin-mid",
+   "pool": "3nDvaAP4g5u6XGBTMGzPzNqfwq76BgZx2D28gnTDKEtP",
+   "dex": "raydium"
+  },
+  {
+   "mint": "EQs4DEeaSyrhRPM6JPsf2ptLf4EHkcGXB7ybeufxpump",
+   "via": "thin-mid",
+   "pool": "Bj6SamBCNp6uLGsVu8BGjiPBhCVwRHFouHUyYg77CzXx",
+   "dex": "raydium"
+  },
+  {
+   "mint": "tWgUKYTgeV4MApgJRMbLEzaZdUG7w2zyxCmkAWcpump",
+   "via": "thin-mid",
+   "pool": "EjLTa1U1H255AeWzjk1YKBfJbVmW3f9fGeFiFeptFnmn",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "G127VVAy2ip3VRLXY8pgMUoFpEWTzGekzByvnoYHen2W",
+   "via": "thin-mid",
+   "pool": "F8kh98KhxjaB9uAGvdveQsEtmq5TuawTaMtYEy6AixRi",
+   "dex": "raydium"
+  },
+  {
+   "mint": "921MoB1U7VprQfWw5D37a38LCBgB3nareT7rNffk66BG",
+   "via": "thin-mid",
+   "pool": "Dqb7bL7MZkuDgHrZZphRMRViJnepHxf9odx3RRwmifur",
+   "dex": "raydium"
+  },
+  {
+   "mint": "DVZrNS9fctrrDmhZUZAu6p63xU6d9cqYxRRhJbtJ4z8G",
+   "via": "thin-mid",
+   "pool": "48PkHAGgfcuRj1A4Nrzns22cAJZKPdqFGWtd38xv7QEc",
+   "dex": "raydium"
+  },
+  {
+   "mint": "66eAjoi4Wc7G38QbmE2eoqmQxiKGkSuaAAduN66Xpump",
+   "via": "thin-mid",
+   "pool": "DBWk94gvuN2Hj6nHhJMHWSfuSyicaueXw2f9FHcLxTCd",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "BvqHcuGMDDuyTfrMLGef9E7UhfEbmBkhxEVnnADwuGJP",
+   "via": "thin-mid",
+   "pool": "AYvLBS1Ge8w6opZMBhDf6AnindKyTHo6oEUmkydYkgiE",
+   "dex": "raydium"
+  },
+  {
+   "mint": "GZyqN8VmXrfoyyYRob5Lu2xGiXTcg1aLaNmptUpKpump",
+   "via": "thin-mid",
+   "pool": "EfqYmDNMZGHqGnVrf1rmLz8qtvSNt14oDdNqSLhB3sHF",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "7TKRV4SneC6xLRaAt21a6d1kheAzXHGKP9WDzri9aD2e",
+   "via": "thin-mid",
+   "pool": "8MXSswXynXzq378TNyuwnKtjSAwnuX8cbcxxftMtcedV",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "9S8edqWxoWz5LYLnxWUmWBJnePg35WfdYQp7HQkUpump",
+   "via": "thin-mid",
+   "pool": "ASCSDmpkbXDNRiPRKGAPiLU4Kukc6P8vgNBtNhGw3Hnf",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "3YNCESdqhSgvsD4aARHC4rdqXpjyW9CWjosH82hNpump",
+   "via": "thin-mid",
+   "pool": "CFF8nW52Ru26pF5UciswzymjtLtVqwnLeDbDVqjYtFM7",
+   "dex": "pumpswap"
+  },
+  {
+   "mint": "BLDiYcvm3CLcgZ7XUBPgz6idSAkNmWY6MBbm8Xpjpump",
+   "via": "thin-mid",
+   "pool": "55qVFUA6BpjBTbcijw77aC7K6XKoGMkhSdEx9NhUSj1q",
+   "dex": "raydium"
   },
   {
    "mint": "3gTZmAx5jHPcjbZRvweUvB3hNXV31j1kyYHxzNVUpump",
@@ -326,6 +881,12 @@
    "dex": "pump-fun"
   },
   {
+   "mint": "4FJGwZ8wLSDhR25nhQftygSZ2p8o3cPNo8Cu5Qpkpump",
+   "via": "thin-recent",
+   "pool": "ADN4pqSysjoQ1qBFf7HeU39KoRjszxfeM6y5dX6huCUt",
+   "dex": "pump-fun"
+  },
+  {
    "mint": "E6kV5wzCJj4eMk9BK118UmiiCxX2Ja2G5exUFcAMpump",
    "via": "thin-recent",
    "pool": "DaDYVtURfShmKb3EWEjzViFi2BPhCJDrhaqbgc4oZim5",
@@ -344,16 +905,16 @@
    "dex": "pump-fun"
   },
   {
+   "mint": "BvvkCiN1515vBfAmnHb4zyBEHnWYVFnB4Z4fK1Ncpump",
+   "via": "thin-recent",
+   "pool": "DtwcDyERNmmggKCNHC1y5LUsbx41YxUA7MevCC7ZGQSo",
+   "dex": "pump-fun"
+  },
+  {
    "mint": "HBaRNSrGvkVCHBRBB1R9dUBizM3RxQc5MUPTeREPpump",
    "via": "thin-recent",
    "pool": "EdGm2N7NPzbn16VmJjYe4vFCH5SuVkdfW16z9YKpTmz7",
    "dex": "pump-fun"
-  },
-  {
-   "mint": "2rjgCaiZSpE7HQoDXt1sVrzTMHzpPi1Hk4Fmwn4RNUyf",
-   "via": "thin-recent",
-   "pool": "DNE1zF3JFBsFM8SfN8aD1YaVFBASPs7D3e8E91U3UMa5",
-   "dex": "orca"
   },
   {
    "mint": "BpmeEQSpPzs9HYrCkPg98cMsgsmgJCR3aUFewkXfpump",
@@ -368,9 +929,15 @@
    "dex": "pump-fun"
   },
   {
-   "mint": "Eh9sffHjDwMsv5a9wL7fmsSDJ6nLxBtjhoMjs2Jzpump",
+   "mint": "BQiHM5FPEuXN78fRjmK6Ycc5tgcRTjVQxt76zqhopump",
    "via": "thin-recent",
-   "pool": "FVLvuFXrmwPhx5b6Kd8pg1yWrraXxgSqX5HzPxKCrwbp",
+   "pool": "GEJ6G37nRn2yafpbm25ccvYuaRseidvbF4zeNQS8xF9h",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "4nK77gYxRDMZrqbp7JtuhxD4tvU28Xx8d6G64L89pump",
+   "via": "thin-recent",
+   "pool": "5Ef8MTCGrowjSnASKJyGYWRZgi8Lxem1rv6T6MAHZvv",
    "dex": "pump-fun"
   },
   {
@@ -420,16 +987,216 @@
    "via": "thin-recent",
    "pool": "2JDbRk5P4gArE1DiJrM9wV3o4A2WjdWbeqmHuDPuYBCi",
    "dex": "pump-fun"
+  },
+  {
+   "mint": "D7oYj68krDaMKtDJVEqBmTrbimviCV2hUKodGPHupump",
+   "via": "thin-recent",
+   "pool": "Cy1vnJ89pw7h5mjZsALXzo12pFwH8oJzRGYpUbTovogB",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "CUAMm738EWA8u8JVKaXF7ygBn4ud4MNXxS4oXMhspump",
+   "via": "thin-recent",
+   "pool": "GhQTHjb1bZyUx69FN1TWKwJuXcwtp43qbbEMto7yR96K",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "BCLQxvigmFpHMpnhuym3sWL55yvH35WA1jPFqYJopump",
+   "via": "thin-recent",
+   "pool": "6aZMDfM5LNcADVGMgMoq1hyr2EdUCHiCa5Hku3MQHNCA",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "2nMVwdTvoB5ZDYRwk4uztdsCoXcYzsmZtE5zZ1Yqpump",
+   "via": "thin-recent",
+   "pool": "9QMedRSxrBgXw2yah7iW5A1LXZNJEtcjatyD7rtRGBZX",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "Hhjt3TbDgwUE7rGgPMLLN3bx5aBJ4sU1ZB1YaLkJpump",
+   "via": "thin-recent",
+   "pool": "5w3SxtMkafeUVm2zDr9RG6rYxo5P1car3euqY6Q7zjYN",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "3yipioLiU8Y6QkbuqmKXMiEoM9Btve29dbWB6NaWpump",
+   "via": "thin-recent",
+   "pool": "3uB72ajRUft1uv7FhrFdzNjFo6aWrJcjXgMxC2iM9TiE",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "6HP4yCfaHK8VCu8rfpiq8wygsPB8Eg3mf5hz5SN8pump",
+   "via": "thin-recent",
+   "pool": "5UTqLzu7uFt2F8UL1PMs14kFTUXTR3t4fnGSEvKD4p9r",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "3DTibjUpfe6kFEygKs9AtP89ofkYinWa4exYV8gSGa7V",
+   "via": "thin-recent",
+   "pool": "FN9bfwtdj5z3Py65vmjqFBjDgXsZ1dcsQX4YfWjuZ5sR",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "Fm2Q87xcaL8CZq8SXPGhUjg7XE6NEH9uqN8N4wtVpump",
+   "via": "thin-recent",
+   "pool": "G5a4wcYa6zBj6ULciz5VKuHDAA5xcTgzrxXQDah7GhQT",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "2VGZQ73czCgQS82sWHg36XnRsg4VHzraNFpEdFa8pump",
+   "via": "thin-recent",
+   "pool": "AFsCSN3ux2tmU3giua7QzQuZ8hcXowgbeT4fozzciRRZ",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "6CuNzyKxvabHEPFXqhMwA6kDnVMGgJoGYy5Hn7enpump",
+   "via": "thin-recent",
+   "pool": "2YuCEq7Fv7AtrwzdpduSnTnq8ffSHTvEgwdWbLKkodks",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "D4sRESpnsgtHBk6sUUYsh9bUyPYRAY9d3EogdAchpump",
+   "via": "thin-recent",
+   "pool": "DN9snJwsTHbgQrYHSEgGY2hzaFxFYPssEN4dDMPe7Upo",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "iBkQdQg97sJWSpJorL7jEYphqcBy2BhrYrqvnGNpump",
+   "via": "thin-recent",
+   "pool": "8wpEWWbmLjtzxe8iuBnxssC5gNYCf7Nq8gFZZnG5gCJ6",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "CQR4DMkhQ9FxQGZfydWTQMVLSJcbc9V2qDrqGvCQwaRF",
+   "via": "thin-recent",
+   "pool": "9g9WPdg4tBi7VuVytVBAJ9Bbar58BJ4XCkmMi99Nrpfg",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "CFbGQSkokmVeJQcBjhf7Zv6LFvk7kyCqu8CyXZ9cpump",
+   "via": "thin-recent",
+   "pool": "FKAGgtpZwvUMrRzthdfdc296SvJzAt3Mmp4Rv2ZBPeU4",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "CB8F1mbDCCf1c3J5sTXtdU6dVbrk6Z2zHoMj9nXrSdny",
+   "via": "thin-recent",
+   "pool": "HLUegt1KdKfhsaXcRSPE3K6DSaiNyeHgzC18kgzQNpWB",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "GJ3QMNup7UPeRtN9oFaVYtL52oMUzoX5wf65TjoSpump",
+   "via": "thin-recent",
+   "pool": "GftHWzyjM4jZUrf3fqUSJm7HFZjwsHe8oFchELdfmKFu",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "2P3waUZp81cHkEqGqoLKN6LR34dDpqqZKzpF8kBnpump",
+   "via": "thin-recent",
+   "pool": "EjmWCpEiNhDHeX5Awkevd3iJjQhPgSW7zZnmSQ5tDadx",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "3nAWfA43f1RW2BmqPNZJmfAGE3gupR45reBh8o6Fpump",
+   "via": "thin-recent",
+   "pool": "EUdGFVKZmnZY1yw7PVkd8KAdD5A5i2QiikVz26ib2kXD",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "B3AFpUiB9d69RMaMUSQthyQJ1Zt4dwngtsGnuSu5pump",
+   "via": "thin-recent",
+   "pool": "DXsJFGewFfhruoJRYMKeuxCnsZTmWj2tBBD6WdDqWpzC",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "F1gwaSupBHr9cMS9obmXGnjpgcuiy4bDthKUA2Thpump",
+   "via": "thin-recent",
+   "pool": "DkEKGgxtEcwuPGecc1UqDJoVquWedfXFDaPDkVf4GCtT",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "DP36TrARggvvHXv58DTNKkBVePG8MUkxhGF2StJ9n63n",
+   "via": "thin-recent",
+   "pool": "12fZWCh5Q9WyonxKkXLmGxDjE2MXEvNLCfsaefYgyEZs",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "9vAivEB46v4NQPthmEMVkSxqNLr3DcD2GtbYtvc7pump",
+   "via": "thin-recent",
+   "pool": "9BQMMDKSqfYV2s5V4BKPJ3tbSFh1ApEaDVRCkszESB7",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "8eHt995KA8FWzbFrmreGsqgXkjdG4iS3waTvNDKqpump",
+   "via": "thin-recent",
+   "pool": "4HcRwF115oyKbKbMYw5VNheBPbZyMCrVYEfwgs5HUex3",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "AWg62NaqKWQ6nZxo5vs1u8EJKpEDoda3vJiBSZfspump",
+   "via": "thin-recent",
+   "pool": "8EQSsUCd7Lm7s2sT7CDNsY5D4U3mwwqfsFn2NfoKfQTB",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "257YKnUfRLrnj5FjAPC8c1QWVGQfRccwkKrGW3wZpump",
+   "via": "thin-recent",
+   "pool": "9bXGQVcrQSXkcbNcHw4Xzp4625nrHudeTB1zeRbvVcDf",
+   "dex": "pump-fun"
+  },
+  {
+   "mint": "EL3hne3mMnfoYAfSYiZcbVNZhje7uGyPmEpT7A2wJq4C",
+   "via": "thin-recent",
+   "pool": "2a8UhQEaQhZ2aHzk51PdUymPh1dLtXeCL3xnnNnePQKU",
+   "dex": "orca"
+  },
+  {
+   "mint": "3m5Ys64LsNfMMGY6e5BcAL9QhEPbm2VNs3AZaVinpump",
+   "via": "thin-recent",
+   "pool": "4NrfxPJ86gkGnJGJxLXjtPcLdN9mVQXSTLhPVipkgT2z",
+   "dex": "pump-fun"
   }
  ],
  "rejected": [
+  {
+   "address": "caEYGv2zb1AYC3BSDKgySwSGcZPtvjXeRv2gCAUMLjA",
+   "reason": "holdings 105, below-$100K 37, value≥$5 1"
+  },
+  {
+   "address": "8A3eFEEzDvLgGEBbdeaTJrToVe1xxUUWS83tnviPWJGM",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "EBYSEXRyK5RigNFhYh9P1HywywadZe4NTinAJ83s9x9L",
+   "reason": "holdings 22, below-$100K 11, value≥$5 0"
+  },
   {
    "address": "BprYgyhVUiMKybWPeVqB9tXvu4UMg1eVTGH8hWdP9eXT",
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "7jkXbtb3JwQKvsa7sQLBCWHACz2nFvWEeTrVHaPzJdEV",
+   "reason": "holdings 369, below-$100K 281, value≥$5 1"
+  },
+  {
+   "address": "BgDzhBSGHciRTTHDT7eS1mVKa3HH5CfGgrj5LmHi6CRw",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "7xAT3YAmxrKenbtdRq9MvtpUDk2RLXs1zW5Ckkc2B8jH",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "A6tUvLnuXAUuG3Q8v1zbgTkf19PsQhtTC2dEGUd1qVgh",
+   "reason": "prescreen 13 token accounts"
+  },
+  {
    "address": "5Yyxuig5icB4h2zeGwDfy2Au9vxC3PFNMznih5kpqa9t",
-   "reason": "holdings 677, below-$100K 260"
+   "reason": "holdings 677, below-$100K 260, value≥$5 10"
+  },
+  {
+   "address": "ACeFCfa1YgzQaiZprpwtxi5XSaqsDtPQjiWfREJaDBXd",
+   "reason": "holdings 38, below-$100K 25, value≥$5 13"
   },
   {
    "address": "9JoF58V818P6TqhD4spvkacVQBQegPzRR9ig7FStpbeL",
@@ -440,8 +1207,28 @@
    "reason": "prescreen 14 token accounts"
   },
   {
+   "address": "CsqzCzHbaQJ5GeQWosqE1LXjEa3v8DCJk1f1oYk9ysvP",
+   "reason": "prescreen 23 token accounts"
+  },
+  {
+   "address": "DdpHfnSDz4UGJooQbdk7PUogm3MspHTqNL56mQuRw8DQ",
+   "reason": "holdings 68, below-$100K 38, value≥$5 0"
+  },
+  {
+   "address": "5asKWJfxCYEGyC8Yocyi9KGVQyhi8rmTbzP72pgajUnF",
+   "reason": "holdings 632, below-$100K 180, value≥$5 2"
+  },
+  {
+   "address": "BwFjcxnj2tCpojrRS2eMQkqGefe9Smh9BfSp5dYwkS9h",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "F8nmj8V3xxKkL1YxJewQsMWsmUZdh2zMotB3KvyqtMNy",
+   "reason": "prescreen 26 token accounts"
+  },
+  {
    "address": "7Tp2nccAoTRvon52JQiCuNCMbxXcM9yoqLZKpdBDSdcX",
-   "reason": "holdings 19, below-$100K 9"
+   "reason": "holdings 19, below-$100K 9, value≥$5 1"
   },
   {
    "address": "rLsi2DPwRLovHzLV5XYxa8B597bv8w8nX7fZHJJf8uy",
@@ -449,59 +1236,267 @@
   },
   {
    "address": "GhRFdyXtpWeBiXMWod4jPqmtpYk3etS9TxPizqUSi3Sz",
-   "reason": "holdings 36, below-$100K 29"
+   "reason": "holdings 36, below-$100K 29, value≥$5 18"
   },
   {
    "address": "5Uau2UWFYQ4E6EXDc7L1ZYnfyktNJuwnidyXfUgMoXo4",
-   "reason": "holdings 24, below-$100K 20"
+   "reason": "holdings 24, below-$100K 20, value≥$5 3"
+  },
+  {
+   "address": "AYV74ygD2g7zPGaLbH9QNXhP9RSzSQhpbk7PMB1pM5xP",
+   "reason": "prescreen 25 token accounts"
+  },
+  {
+   "address": "DRHf9q7PAWCNJPnkmQaeaeZSXRzs6xiYNAuHqqd1YhxN",
+   "reason": "prescreen 26 token accounts"
+  },
+  {
+   "address": "FjaoZA12ntnC4sZ877tGDm134LSMSxqhNA4vBxU9Fae1",
+   "reason": "prescreen 4 token accounts"
   },
   {
    "address": "GrYQHvGQG7SgUAPJeYYMEasvQafYTAvvdKcu5Dqtq8s8",
-   "reason": "holdings 29, below-$100K 8"
+   "reason": "holdings 29, below-$100K 9, value≥$5 2"
+  },
+  {
+   "address": "9d9FQi6BqymUnQq5vf2K1uhcCjYWCAH72P8xatqELcNH",
+   "reason": "holdings 161, below-$100K 124, value≥$5 2"
+  },
+  {
+   "address": "FjE7NNmzz4C4cRP76sWAxTGLs7wiSr3wvoGnM3hiRbVf",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "JBXJj9cnUnTdC9imHosCFrzjGcD2MsxQJXjhXQ3iJBix",
+   "reason": "prescreen 19 token accounts"
+  },
+  {
+   "address": "DtvmxrTACskMG2W8a6KXgSemUfvyNVeQTgfpJoGvMVKx",
+   "reason": "holdings 2543, below-$100K 806, value≥$5 1"
   },
   {
    "address": "6qGkRmoDeTqbcge2GhEX2Xw8wXS7t1tjSBMBJZF9VHHb",
    "reason": "prescreen 28 token accounts"
   },
   {
+   "address": "CGntiUJ7tSV7MY6DJiE8fuzp6wYTPhTc2ve1FLy4zRJB",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "HzsLsmK7fHH62fB46nQ7AvPCSXTyGCtbaUuh7FzrzRYC",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
    "address": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
-   "reason": "holdings 134, below-$100K 36"
+   "reason": "holdings 134, below-$100K 36, value≥$5 10"
+  },
+  {
+   "address": "2ikvi3J2BMUkQ2tufg8ZN8jFGydvxFXs99vCn15YTVju",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "G1TVaxpCJLnYXYBbi5rj2izPKzZJdiUvpFcBPU587oC",
+   "reason": "holdings 527, below-$100K 341, value≥$5 13"
   },
   {
    "address": "AURSL9y2t7tEh49TfRh6WoWwNiYjewVsDCd3kyw3ib5K",
    "reason": "prescreen 19 token accounts"
   },
   {
+   "address": "7Jt9mTicuUt4trdUVZZp99Pj5WfeyhKyLspywZNB4zEB",
+   "reason": "prescreen 14 token accounts"
+  },
+  {
+   "address": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+   "reason": "holdings 1028, below-$100K 612, value≥$5 15"
+  },
+  {
+   "address": "HZpNE9CTVTieHiLBpm3KzwwMsEEkaguAXiBGVMNbxYiW",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
    "address": "CatyeC3LgBxub7HcpW2n7cZZZ66CUKdcZ8DzHucHrSiP",
-   "reason": "holdings 2236, below-$100K 807"
+   "reason": "holdings 2236, below-$100K 807, value≥$5 26"
+  },
+  {
+   "address": "HjHtcqAjjpD8q3evfiefJQN4iqpy2JSE2DxzV3KeKaK",
+   "reason": "holdings 106, below-$100K 96, value≥$5 0"
+  },
+  {
+   "address": "CbQY9zfqvEz9mfyfCYwgrfC9TQw7QnBqhapccBez7XvF",
+   "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "5DCPdqWzLtp6TvyEHGmMFE8BcEbwGSwMJYQfE8g3tNc3",
+   "reason": "holdings 45, below-$100K 23, value≥$5 0"
   },
   {
    "address": "2JgqBJS7NHDDAG1NixikL32woPvnJWNxeUvFiUdAmN9x",
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "2xsAdSfxz5uCTThArrCjbPKW2UyDT6bEwBD5zvmepno8",
+   "reason": "holdings 441, below-$100K 280, value≥$5 5"
+  },
+  {
+   "address": "94ScuWtQEnKv12vHjsasNdLFfwacWr39jPA3VEKF8DhJ",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "ADdKrYzhk1cT3LfwuQX3a1T7eU8esrfYnm9o2jzuEgR1",
+   "reason": "holdings 76, below-$100K 41, value≥$5 1"
+  },
+  {
+   "address": "8jPdopp914jE6MPH9Cki3xcRDY4xpEq56v89yaou2Wym",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "AAcbAqWMz8vJbRY1ayr8ewjrFiZDhrM8kqYUew7Tytpc",
+   "reason": "holdings 219, below-$100K 117, value≥$5 12"
+  },
+  {
+   "address": "2WxdxZ9bhaCU2mPssvZZytmD5dZZfYs7wFnne63iZHmE",
+   "reason": "holdings 336, below-$100K 141, value≥$5 1"
+  },
+  {
+   "address": "AWi4Z59THuCF1EdKrS6mPiPFPKUpuhTd4MQi7EGGUNsk",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "7jHXyAbeYkBJDt7vtHWfuGrLVXzLRPseLENjiZMJDFoY",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "HmMnpw9CYXD4jR6cBSWT7rqaXxWWXCCt633nJzyhvz2N",
+   "reason": "holdings 221, below-$100K 92, value≥$5 0"
+  },
+  {
+   "address": "GUDNXqnTQyercc1H8ZbuGoLwDn3RrgZrfwEY8rka2yWE",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "53PqfBCFvz1o1w5gCehpyg3UiqPAp9bJHqJgsEGFfqzy",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "Bpx4Wn7sWcv1ayjzsG6G9ZdZLDANAHrehvK22LCXdJBD",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "6XakmS5CCR2Df7DCCW5ew3JhumdH5qzmQ2MpUkfiTHY9",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "5xeojnGekYsWCUXieF16ZkVWBnMuzesd21FwZyHK1uUE",
+   "reason": "holdings 69, below-$100K 25, value≥$5 0"
+  },
+  {
    "address": "HXDCSLV26owESBPC2CMFmBmWdKKTFi8jVCQDJXR9CyU7",
    "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "Ah3jdXUXqrTVE9nyc7HP2acmQvMoXvu9bpqC1RnghpNb",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "EfnhzaPXHudiK8dBAFUDqnTbHJJfhZxhG8365vdiPJm6",
+   "reason": "holdings 24, below-$100K 15, value≥$5 0"
+  },
+  {
+   "address": "HpHgLQHcDdBWRJVXV6cKe91rkgteBy3puLiqh3TuXiuG",
+   "reason": "prescreen 25 token accounts"
+  },
+  {
+   "address": "35CBwDWRoZLBiLK373LoYmRkhMgsPsmhXv6m6Md7sMzA",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "ESuvjvsQtjuxC4XGsDeMhx8Wp5yjQcCFGncGhupcJbg8",
+   "reason": "holdings 20435, below-$100K 830, value≥$5 18"
   },
   {
    "address": "9UH86ha7Qi6poCvVtC5uRexUy5k9t6hnPM2iUnBUhM45",
    "reason": "prescreen 10 token accounts"
   },
   {
+   "address": "2hTpJJwwecRdHty9tovHLUVT3n7Fb84GXz6iFupgbPTs",
+   "reason": "holdings 6, below-$100K 2, value≥$5 0"
+  },
+  {
+   "address": "3PXphc83oYA6T9Xzi3c1q8ENQCSVRX1vofBJvQFGSU3P",
+   "reason": "holdings 47, below-$100K 31, value≥$5 0"
+  },
+  {
+   "address": "MriyaNN8TMp6qRWjfr723PK7xgQK7yCt7Kg2v2PQu7X",
+   "reason": "holdings 249, below-$100K 177, value≥$5 5"
+  },
+  {
+   "address": "56t65vGvEGjca83S7s883yjMDjKB2d3UC8YwF7TcytcS",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "4KBPXvGvbodhKSyU2S2DsuWA4n7kt8v1HcPMsQhQ1ueY",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "61874kPcyDaSTKJZAoNGFEsqdBTDFMmUTannGokRDKkE",
+   "reason": "holdings 142, below-$100K 111, value≥$5 2"
+  },
+  {
+   "address": "FxSuDZSxfouRxKH8LqGUHaecvQTrUNUvh9hk3HRAXiGa",
+   "reason": "holdings 486, below-$100K 122, value≥$5 9"
+  },
+  {
+   "address": "8PoLUPVHNNKkLsWsii8GqeLW9ikJhm3aEMqY1sCnj6sv",
+   "reason": "holdings 357, below-$100K 117, value≥$5 1"
+  },
+  {
+   "address": "AfjA2YvMU1H2TEM6Q8aHi7CPEafND8jmzMYdniL18teF",
+   "reason": "holdings 39, below-$100K 34, value≥$5 26"
+  },
+  {
    "address": "FNeLPqvj6nyTZcRhRk78W4jwyxMykTQefmyYTyBTnvSV",
-   "reason": "holdings 11, below-$100K 5"
+   "reason": "holdings 11, below-$100K 5, value≥$5 0"
+  },
+  {
+   "address": "8msMsY7zoXKr6pQm3vg772FHXxbBxvkBmhiCiZ8T1xUe",
+   "reason": "holdings 26, below-$100K 8, value≥$5 1"
+  },
+  {
+   "address": "9bxUqGxNYfPskAyXHmzcdRQ3BPfPT6xAhGNETms1Qo6b",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "8aYuDgUbrn8giS2LPbYZp4YfcGbYhx9nNMqhfnrMc1Tu",
+   "reason": "holdings 399, below-$100K 305, value≥$5 8"
   },
   {
    "address": "RWrjNe4FBCWgcDUXkbBcVWbASrBukmpmWYq5GcNi1LC",
-   "reason": "holdings 36, below-$100K 20"
+   "reason": "holdings 36, below-$100K 20, value≥$5 3"
+  },
+  {
+   "address": "DPgGG9sQuUxavTf6DG9nAxdcdtnCPaiBwaQbyz31sG39",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "8P3yps6HNEu2WjGTRyg1g2sko2EemN2KBCmwL1jQ7zC4",
+   "reason": "prescreen 6 token accounts"
   },
   {
    "address": "2Aojmag8JHEavGmpQi32jaNoE8A2ES8cRiabqyUoMTYa",
    "reason": "prescreen 5 token accounts"
   },
   {
+   "address": "CMiJpmLXnDpjVmZG9UL9bAoWrWHbJkMLM9sbwoEjAAHy",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
    "address": "812gJuXEni93jqf1hhZbuCYNwHFkq8LuTjX3G3Sk4X7n",
    "reason": "prescreen 12 token accounts"
+  },
+  {
+   "address": "8Kwm7qLqKKpUoHd5a416iySRo1sefCKpeQxrfyXxXDXp",
+   "reason": "prescreen 20 token accounts"
   },
   {
    "address": "2GU84gSX3VpkLkD6vKq4vgGit9zuDhrnE432ibNm9Stf",
@@ -509,79 +1504,335 @@
   },
   {
    "address": "8VoA48ENweznYsYyL2gq5TgNwLoLKnWmAvKGz3nFiJPy",
-   "reason": "holdings 17, below-$100K 13"
+   "reason": "holdings 17, below-$100K 13, value≥$5 4"
+  },
+  {
+   "address": "8p1svLjNWo41DFtpRQAWp6M8BvWrwxcMphExDv65YHVy",
+   "reason": "prescreen 6 token accounts"
   },
   {
    "address": "BstRMYHnZLJxEjcsPfGhK3PYQephrLmmmwmKVipJn6cH",
    "reason": "prescreen 1 token accounts"
   },
   {
+   "address": "j1oxqtEHFn7rUkdABJLmtVtz5fFmHFs4tCG3fWJnkHX",
+   "reason": "holdings 205, below-$100K 125, value≥$5 15"
+  },
+  {
+   "address": "5fhKoRXwVS68s8JQryQ3CDEsZmxhGC35dEb6tWRAEgjm",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "Ce58isG48cE189NBJL4hSFf8WfgNGxoRMHGXDAdHudzF",
+   "reason": "holdings 97, below-$100K 29, value≥$5 0"
+  },
+  {
    "address": "HQvTf48hAz4h431YkeKaHRboCj9sVQKMPeeP2XNKpxhW",
    "reason": "prescreen 5 token accounts"
   },
   {
+   "address": "3inid2emN1AWogqHpinVDPGsrPyX6aaKJ3hQ53GCmBY3",
+   "reason": "holdings 60, below-$100K 31, value≥$5 0"
+  },
+  {
+   "address": "6tNDxBN2KDSKVkwBNzLxt9krShfJMty3uNaFQ3i5JwJ6",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "2mKR74gX5wJt8ogm3wGsWPoZAE5qPjaZVcLvq4NDAAjy",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
+   "address": "ELwAJ83pgCoR73Ewn3JzRVZ7rZGmHTfyPtzSCB6PrhNr",
+   "reason": "holdings 31, below-$100K 6, value≥$5 0"
+  },
+  {
+   "address": "GpyuYX7rjRNNQ4eBmnbTvYPDcMWcvfmhHLS8gRf8u4Mq",
+   "reason": "holdings 78, below-$100K 38, value≥$5 4"
+  },
+  {
+   "address": "Efqoo7tUd9bhrA8kEZ6YhtBbo2mhr6VLAKzQEsBTyUsk",
+   "reason": "holdings 448, below-$100K 240, value≥$5 1"
+  },
+  {
    "address": "Hp1HPdJGUSCQ8fnb2TR4ds85XAtwMxWPZSiokwj7MtH1",
-   "reason": "holdings 54, below-$100K 6"
+   "reason": "holdings 54, below-$100K 6, value≥$5 0"
   },
   {
    "address": "8BPq9Tbt53hNNWrtpCyqQS3NvY4gWug7TRj12myj3zDY",
-   "reason": "holdings 28, below-$100K 16"
+   "reason": "holdings 28, below-$100K 16, value≥$5 1"
+  },
+  {
+   "address": "DCAKuApAuZtVNYLk3KTAVW9GLWVvPbnb5CxxRRmVgcTr",
+   "reason": "holdings 770, below-$100K 412, value≥$5 2"
+  },
+  {
+   "address": "4txiDSZVh6Bbym887iTfPVZmtanCukbtA4aPMwBPXLKW",
+   "reason": "holdings 39, below-$100K 24, value≥$5 9"
+  },
+  {
+   "address": "FzPHgHhMzt3o2v7k2Vx4716foyGnrBxvXkgiaGaNs8fy",
+   "reason": "holdings 112, below-$100K 42, value≥$5 0"
+  },
+  {
+   "address": "3cjkkH4d4hH19DgRPVbawXmqRwH42s8HLqr53EbZJ9Fr",
+   "reason": "holdings 18, below-$100K 6, value≥$5 3"
+  },
+  {
+   "address": "BAWXB8QRLvMSHNazaG2cDcmhBZbk1bqknxKPtMUSJRn1",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "DYnTYvSWnnEVRZmLNbcbFGGZLYs4BhqpoJqG3Cvp4nMk",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "9WwPXFNHFQyykS5XTEgMnudSZXcprNHjDiTYB7WT1qWg",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "9dWLpB7Awrvx68yotA4wvA7vS1HUijThKtXjLGJRsaNt",
+   "reason": "prescreen 2 token accounts"
   },
   {
    "address": "FUKfPqxM33i81qoAsMSbWhCHc6Lkt6sWtLQufNuk1wVN",
-   "reason": "holdings 33, below-$100K 21"
+   "reason": "holdings 33, below-$100K 21, value≥$5 0"
+  },
+  {
+   "address": "MRiYA4oN3158fCV8evhuCofrDzbHyYvYnGZUDJvoCsa",
+   "reason": "holdings 373, below-$100K 240, value≥$5 4"
+  },
+  {
+   "address": "HKTR1GsXRFs1eGof2agze91ogcmEBekpoUttB8ZB51iy",
+   "reason": "holdings 24, below-$100K 12, value≥$5 0"
   },
   {
    "address": "CkZjiETzCcxXhDumG4N7SiiWG7weqUfw2y2dW8U9hgj5",
-   "reason": "holdings 25, below-$100K 17"
+   "reason": "holdings 25, below-$100K 17, value≥$5 5"
   },
   {
-   "address": "3vDT6ECUWKdudQufLuEsUye5S42H9MHDvg85AfXo32pa",
-   "reason": "prescreen 26 token accounts"
+   "address": "GX6xeScqM6d9i9TabFpidCyHBTcwwCkqQQSFhwi4aaDU",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "5G2SgUoPyt88agaSE4NJfS5VcwudNVAi94r7Uj15FW4P",
+   "reason": "prescreen 4 token accounts"
   },
   {
    "address": "33giwemJp2axz85yvKJw16pjKgvaMXoi5pzMaNbUytXw",
-   "reason": "holdings 32, below-$100K 15"
+   "reason": "holdings 32, below-$100K 15, value≥$5 2"
+  },
+  {
+   "address": "GbXoysXaQ1g8hymY4uEJVKtaGzHhta97Tj7ApqtRiUB3",
+   "reason": "holdings 171, below-$100K 37, value≥$5 1"
+  },
+  {
+   "address": "9XrhU98YWQiG5xRjjbZ7s8y4pcGzzjoWNk5NqLjVZzgZ",
+   "reason": "prescreen 25 token accounts"
   },
   {
    "address": "DGSCn3dCQQyhriH3CWdpWpYPPQeMMD7bxZhLEijbvWLB",
    "reason": "prescreen 12 token accounts"
   },
   {
+   "address": "6gwVQk52j2DAyHNGpfSCaDpbeDpj8huMXfztnnfGFuuH",
+   "reason": "holdings 106, below-$100K 58, value≥$5 0"
+  },
+  {
+   "address": "9jVDYg6YdXCjNi2jdJs1pdmU2EwghjNgB2zanSKoDxK5",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "9BRcteQCiM7S7GNfV2qZCnjjwmYxqGtzvhcau3HxiMCy",
-   "reason": "holdings 3, below-$100K 0"
+   "reason": "holdings 3, below-$100K 0, value≥$5 0"
   },
   {
    "address": "HQjpBhv6y1Ph6S8X8kNGpUSpHmX5Fm82xr5G5kcwrfbh",
    "reason": "prescreen 24 token accounts"
   },
   {
+   "address": "EyPgVXMNMr4bKg6k9pMzoHHaogqSHcyUKJ7zLjJjsYY5",
+   "reason": "holdings 44, below-$100K 25, value≥$5 1"
+  },
+  {
+   "address": "G692rZQhLk12FxkLDuGJA8XKhvT7gAhQ4WGdkYmGfnVJ",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "ZeZaRGuaRrQ6CB6NxfDWYf4CTHiZi2ja5ydD9UEwMn8",
+   "reason": "prescreen 12 token accounts"
+  },
+  {
+   "address": "5P9jeek6Htxw2URb4GZZ6or8h4aouDtAJuf5BNM89Cw2",
+   "reason": "holdings 38, below-$100K 14, value≥$5 0"
+  },
+  {
    "address": "4V85zKdCsUezJ6VfaBJiSbtQv5L5iaHyF8ZAQFNkCUih",
-   "reason": "holdings 3, below-$100K 0"
+   "reason": "holdings 3, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "AnBVRfcUFzL1RhzvMtU127HjdgMSj5MNqNx2WKfYAvNp",
+   "reason": "holdings 31, below-$100K 0, value≥$5 0"
   },
   {
    "address": "AXWbAFsaKc2cyhUiTWwBVLEbn5DXGbWu2ct6UwPPSnre",
    "reason": "prescreen 5 token accounts"
   },
   {
+   "address": "A7b7Ht4YX2Atgodz4VQPKTtMauYFAgpsQmtQC7NbPomY",
+   "reason": "holdings 65, below-$100K 46, value≥$5 0"
+  },
+  {
+   "address": "6QKJicrnnKhPx3AL6HN943DNVVr2DyQNaqckXzu5EFkC",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "GFwahNLYFvdQiwLLfYDgL4tQ6eC6hwvrXXbkdhkfBd6D",
+   "reason": "holdings 18, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "9rqDfsXtezAfTjDb3hKKZhTL51fqphVjHcLLHXC3WFF5",
+   "reason": "prescreen 18 token accounts"
+  },
+  {
+   "address": "49nggQteedp2hmnR3QXCHmYmyN87ph7MkNF41ioj8nkM",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "7m4bvraF52GFtWhWB7KaKW1916p7GBBg1FmnnwX2xgzk",
+   "reason": "holdings 40, below-$100K 14, value≥$5 0"
+  },
+  {
    "address": "8fkDb3TRbtkFNbFyYUfwPXoF1Boqp2xQrePbpqh5csB5",
-   "reason": "holdings 29, below-$100K 14"
+   "reason": "holdings 29, below-$100K 14, value≥$5 1"
+  },
+  {
+   "address": "12pBeaVzREamPqiZU1n1cN5Wqan75YbwU5mU6pkfZegF",
+   "reason": "prescreen 13 token accounts"
+  },
+  {
+   "address": "F3LoK93XWUy1Z9gJkqxNsXXZB2SVE329axDAVuCJB3v3",
+   "reason": "holdings 51, below-$100K 34, value≥$5 17"
+  },
+  {
+   "address": "EAMNGiy7w8SAgomwc7S6MjsBEz96wwk1NgdRYyFZ6YK3",
+   "reason": "holdings 351, below-$100K 242, value≥$5 7"
+  },
+  {
+   "address": "3oSbiNMEY5ccHeS1kZaEEWSrDnq4zBUF5oBAPjGfw2zh",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "F8Lew4Bwx8Cfr7d712fib2byi5o5sHpiHXPJaa4Xqwnc",
+   "reason": "holdings 85, below-$100K 24, value≥$5 0"
+  },
+  {
+   "address": "BCqQdtz6hjjLbn95z9jSSgMqEnDRgav2fn6F5iBkh2Qp",
+   "reason": "prescreen 29 token accounts"
   },
   {
    "address": "DdeRgdBWdeuECscirZuwfTpnq6xiwMEpdR3KWH62G7HS",
    "reason": "prescreen 2 token accounts"
   },
   {
+   "address": "6kX5fsJHcz3HQDVZ1K6t8sxvFtnt7gMdVMCnsPe6bUtV",
+   "reason": "holdings 192, below-$100K 135, value≥$5 2"
+  },
+  {
+   "address": "j1oeQoPeuEDmjvyMwBmCWexzCQup77kbKKxV59CnYbd",
+   "reason": "holdings 310, below-$100K 69, value≥$5 5"
+  },
+  {
+   "address": "EFXmHJBfokhkq6natUBYTdLvRepstLofComAvwnr1dNf",
+   "reason": "holdings 9, below-$100K 5, value≥$5 0"
+  },
+  {
+   "address": "2CWzTkGkYK7XABmZkpF8Jjv36JgfLyURLp4xWoUci4WN",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "GGGGGGGkM6GTLdqdo95zZvMNgBwWsKajKREebtFr6pNJ",
+   "reason": "holdings 11, below-$100K 5, value≥$5 3"
+  },
+  {
+   "address": "E2zSYtqE74aw9rht4tS89rZsv3j159hnmdoPy8ioq4pR",
+   "reason": "holdings 31, below-$100K 14, value≥$5 2"
+  },
+  {
+   "address": "FFuW9EFY9eQLib3wBkwfykjivru2tydgLspYsDz3qqwL",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
    "address": "GziRykmBrWTSU2KtXTMhU9M4tu2FeQWCKdzjyCKJooDX",
-   "reason": "holdings 414, below-$100K 129"
+   "reason": "holdings 414, below-$100K 129, value≥$5 0"
+  },
+  {
+   "address": "26twJHCTCCXrTcVNbqaeaAYKJKRCQXproabgtpqh9cbr",
+   "reason": "holdings 61, below-$100K 47, value≥$5 0"
+  },
+  {
+   "address": "BP9qk6W5BYTiP4GdmpEsnUNH6GqFaV1grzkZxoNT3gFB",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "cakewAiZcEFuE3YjRd6KzBVqdpykNCZupJxdft7u5vW",
+   "reason": "holdings 99802, below-$100K 961, value≥$5 20"
+  },
+  {
+   "address": "7ua2c6SAhB5Wy8v4bM7yUT8XFpwwvYvF3tCLTGQ5L8HG",
+   "reason": "holdings 3, below-$100K 1, value≥$5 1"
   },
   {
    "address": "5MdBeAsJf6Q5CzVzAf6yjK764KAm1jxpBqr2UT8QUXGQ",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "3vWv3doBLzYwve7WBaupCuSHfjjB9Ud2uUKvYzoms7NU",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "66wniJpXzCF3DT4R9nuHWpdwNwLNUeTN1jLJLNkzCFJf",
+   "reason": "holdings 280, below-$100K 178, value≥$5 0"
+  },
+  {
+   "address": "3oYLWurycG2HeTJHWeCtQ8ewoFFVK2SXsMvYykmE83HG",
+   "reason": "holdings 9, below-$100K 7, value≥$5 0"
+  },
+  {
+   "address": "yCv867J26x1VfDqADavi2o6A364Z4YJ644YBD7eLrc1",
+   "reason": "holdings 282, below-$100K 80, value≥$5 1"
+  },
+  {
+   "address": "6gnkduEdUcvV4LfbowjPtw8y5abDjXiwckocAb4Ukzdi",
+   "reason": "holdings 8, below-$100K 1, value≥$5 0"
+  },
+  {
    "address": "GYufv3tfChxobbpNSZLGqkv4sehPKnJeDMCjtAaTQ2U7",
    "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "2fWyMU2S5ZJMwq9Ay2bwvnfRfiugkJbjWZ8WqKMtD8my",
+   "reason": "holdings 1241, below-$100K 823, value≥$5 4"
+  },
+  {
+   "address": "8Xeqswyzz1XHURkLAEaAKG1ToTjzE8dLnR18CxRHUeyK",
+   "reason": "holdings 11, below-$100K 3, value≥$5 0"
+  },
+  {
+   "address": "DurNjKsoKfd38mnRLnbPQVahLgL7QJYoP1c4UXetrTz1",
+   "reason": "holdings 128, below-$100K 98, value≥$5 2"
+  },
+  {
+   "address": "Dhn556mKa1M33SqZTkbk1R8ueAMqY7ujHdYVKGfVVDDx",
+   "reason": "holdings 898, below-$100K 565, value≥$5 1"
+  },
+  {
+   "address": "HnKXoRUCUpHbADD7kwY4T3VY1BjKZ8vmEpC1KPyptgKK",
+   "reason": "holdings 123, below-$100K 67, value≥$5 3"
+  },
+  {
+   "address": "Ap8tjvXyWjx1StdLf9z1YHh8EYY5aNbNnYE9Ep2yiS6e",
+   "reason": "prescreen 3 token accounts"
   },
   {
    "address": "GmJytMsgtSivUHBGow6xxMZo1wQu6CC6Zakria5HwB5N",
@@ -593,15 +1844,55 @@
   },
   {
    "address": "qwWEKpEcd7fLsqDsFJWpyk4Bn2or9FmD7eXgJmcDfdW",
-   "reason": "holdings 226, below-$100K 87"
+   "reason": "holdings 226, below-$100K 87, value≥$5 0"
+  },
+  {
+   "address": "BTPVSPhm91tkPT1h6G5mhtoGTJYN2gEiAoasAYnr2i8b",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
+   "address": "b8s7cFe2riJExjLeB1kwhCh4gBbQwnN5E2truiJwTib",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "ESjGMP4D4RLjYnhZkuJYtKLjmDCtbxx1SCDH8wgjzo9A",
+   "reason": "prescreen 29 token accounts"
+  },
+  {
+   "address": "4Ev5acvKT64Fnww9JKM1cEa4mhzQQa9toPQGEyxh2hMs",
+   "reason": "holdings 41, below-$100K 9, value≥$5 0"
   },
   {
    "address": "6hqHbH7PJ1ax3Qc3cSS7Nke5jJ6ge8RcohhiRhagUznk",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "Hfzn5kABzsdM75TkcNXBgfuWTKPGPiAzF9UwAkY2VTqd",
+   "reason": "prescreen 23 token accounts"
+  },
+  {
    "address": "2rpgQmSSnY4QxexnEFpYL631mZo9RBPri4WkjQAzFmkn",
    "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "HqjUwAVdVjnj3sXcy7oX4tZYKvBPbnaHo826cCkWv5mF",
+   "reason": "prescreen 20 token accounts"
+  },
+  {
+   "address": "2GuPcGpKa5c3v5QhwopxQwJCTQ5vrV5fDWr4Lsr6BrSo",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "4fpzYaHho7JpEYDXZK4xFbn6fQdQL2KLQ7pA4kRmAyPU",
+   "reason": "prescreen 17 token accounts"
+  },
+  {
+   "address": "6QZMgJqYwkYMG6M2CUi7ndGGVJ82MsYxbS7Wa2oKk7ja",
+   "reason": "holdings 293, below-$100K 49, value≥$5 0"
+  },
+  {
+   "address": "CQ4LaYYrjmsHfKzUn1H4hKUMe4QF1ff9fLFV7YpznD3q",
+   "reason": "prescreen 0 token accounts"
   },
   {
    "address": "CqiTFWQdt3EKSFgAFRTosUMqVGRZr6U5UfAGewPKeu74",
@@ -609,31 +1900,123 @@
   },
   {
    "address": "CvcD4f53mz7mXxaHjoUfC3DsnXV4U9XkDKaGkg16bBej",
-   "reason": "holdings 36, below-$100K 31"
+   "reason": "holdings 36, below-$100K 31, value≥$5 18"
   },
   {
    "address": "6Tuu48oc9qn4K6ESRsArbVNrKGe6KxtCaFXN71LQjpC9",
    "reason": "prescreen 13 token accounts"
   },
   {
+   "address": "Q5YLZovtQjzg2wiQnPQMX5bJVM8q8JYAcpMJ2Swvbt4",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
    "address": "3bZfZmefqB4vpeFdZJLLfebgeUSNwZnP31kiGRYWDYMa",
    "reason": "prescreen 13 token accounts"
   },
   {
+   "address": "Hmg6GfBd7GcJZRydizzVcdbHffAjmrQsx4PmKmyDwNiJ",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
    "address": "GsqeJp9T5QHqJL3rnL8XaV4CaRNjh9zfZ3DvQBX7Zahm",
-   "reason": "holdings 52, below-$100K 22"
+   "reason": "holdings 52, below-$100K 22, value≥$5 0"
+  },
+  {
+   "address": "DjMDzaaQQyWNqmqQfcrBn7cKDcHNSeKqEYwBsghCAW4Q",
+   "reason": "holdings 91, below-$100K 58, value≥$5 0"
+  },
+  {
+   "address": "A8TEa1Sia7vXCo2ZGC9WNvHdy1ALnZGtoTTZEdZhZGgu",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "AinnhzcgcHMsbhf1Z3UmNxFfSnGybTAsmcjT2Shxsz5c",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "7ajJAvuVzY9LxtbbyZ4REmkwZZ3VShEZCuza2fVbMNJU",
+   "reason": "prescreen 29 token accounts"
+  },
+  {
+   "address": "AYVU3x9zAepxZbrMiMnoJwVR6vLAUiXi6iyVKCJVUqFC",
+   "reason": "prescreen 27 token accounts"
   },
   {
    "address": "5JCY8CJktkkAqx8DN3wkwKWC9HQnDFcsHHk5FSPtxLnk",
    "reason": "prescreen 23 token accounts"
   },
   {
+   "address": "8Zvr3CDj2Gx8uaGGaTBc5LL4WVQpUFEJmhkFqQPGYXvx",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "CpqMFccoYWMahfp8Mb5jz76yGX1pp6Hdr1dWnUbg3XzK",
+   "reason": "holdings 52, below-$100K 30, value≥$5 5"
+  },
+  {
+   "address": "6H4Td2h8WAgEBXaZbMVpZB1c2uVhKucungWesGTCU6h3",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "GmRC6EhKtBEcKM1bjCBzamWDy3qmP5z2Kc9tYjQuc2Pn",
+   "reason": "holdings 781, below-$100K 90, value≥$5 5"
+  },
+  {
+   "address": "5Pd79RZo8L4hREKw12nHkrbB7obkr4ebotgL165FvwS5",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "H8seVF1eTeC64zXM5xJ8EyEh5Dap4w8aZXwimQC4ZdUg",
+   "reason": "holdings 41, below-$100K 20, value≥$5 5"
+  },
+  {
+   "address": "FyuWu7GBPfRBnMJfFpRC5UfKJ7G7ptPMEUHBCGVL17MC",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "8mqMew8XYkvfWLoCSwXRJS1T31EEUyEnsQdNrT6dUtgF",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "3P4sHSw8LBRGDhnVEqgd4ZGst7TcpXZGdVa5Nmdiw9dd",
+   "reason": "holdings 117, below-$100K 48, value≥$5 0"
+  },
+  {
+   "address": "JNFaYNQsRPbh7H9RBzxVNqbW1nMBiQ8B3THyt6ND4XZ",
+   "reason": "holdings 397, below-$100K 223, value≥$5 0"
+  },
+  {
+   "address": "7v24h67inspXXHkwUf96937WK3oJfXAFtDDsk7DEsbK4",
+   "reason": "holdings 5, below-$100K 4, value≥$5 0"
+  },
+  {
    "address": "71WDyyCsZwyEYDV91Qrb212rdg6woCHYQhFnmZUBxiJ6",
-   "reason": "holdings 3991, below-$100K 934"
+   "reason": "holdings 3991, below-$100K 933, value≥$5 128"
   },
   {
    "address": "F5hNv98tjRpVv1J9LfbvanmqbRer6vjHfL8BNpLKik7a",
    "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "BHDPRwT96h3eJXNVhroZi2DP7FzFaNzSfzmHAGWPzSSV",
+   "reason": "holdings 75, below-$100K 44, value≥$5 1"
+  },
+  {
+   "address": "okXEwmYdddp5kf42KEZhcHGBUNNnaJo1jC2ovszMCuW",
+   "reason": "holdings 105, below-$100K 62, value≥$5 2"
+  },
+  {
+   "address": "4mve41ywxkQEfqbG6tAABkW5cdGu3ob57bBjqLRBJtU9",
+   "reason": "holdings 20, below-$100K 10, value≥$5 4"
+  },
+  {
+   "address": "GQtZBxTEP7DH5314pRD2FpCSVT7nFSkTEXLo1oVgusuQ",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "DDLuq2kdBvx2T8YRA6TQ6jHcD75hty3rUuib76DMQWjm",
+   "reason": "prescreen 17 token accounts"
   },
   {
    "address": "BhBg5RS83PCGoSY9p9BmtXJ95NBQ51ANYNycZYEY43QD",
@@ -648,36 +2031,212 @@
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "AMof8qQw7fshXWQviQx8t6RiqGGmTRr53vP3kqzujAQk",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "44mC6RvaPzrTur9fgSKHu9hMtb2Yrx8qzMgCntYT2ghs",
+   "reason": "holdings 285, below-$100K 11, value≥$5 0"
+  },
+  {
    "address": "gtagyESa99t49VmUqnnfsuowYnigSNKuYXdXWyXWNdd",
-   "reason": "holdings 815, below-$100K 330"
+   "reason": "holdings 815, below-$100K 330, value≥$5 3"
+  },
+  {
+   "address": "BedrGW9pM4dFCWm3ciEVXbkeMUAnRmh9va24ZgfBua3d",
+   "reason": "holdings 37, below-$100K 4, value≥$5 0"
+  },
+  {
+   "address": "5KbMk7aNvWLLTC1RpvmYbJTWZcTuVaTECEC7Xcbj4teA",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "CyXWp2RBaAkBVarAKFwJQwy3bScE4bxWYfT9nWEJn9jB",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "7RdXQcuQrUvgQ5nzhr67p8gJtQ25qNLPG7iYEEPNJK8d",
+   "reason": "holdings 9, below-$100K 5, value≥$5 0"
   },
   {
    "address": "9ph3fXRg82tZ7Ndgcgv7EsP3jChqfHcnfTQgBU69nTHJ",
    "reason": "prescreen 2 token accounts"
   },
   {
+   "address": "Hi6NhWBZE8U2UDPT44nNxpHwm5Zi9zUXG64dnGP3ArNH",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "EGeNRu58UEqU1u1J5g8LZq25zJN1h6n4Sf2W3BNubRkP",
+   "reason": "holdings 6436, below-$100K 73, value≥$5 0"
+  },
+  {
+   "address": "Dn8fxnQMuCrURJxVHJFUH1BUCFsdN4a3TERMh1gP7mox",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "JCJN5aD6cSuc6HYMwr7w7pDXniaAWKW5ikBvWmfwargL",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "7xm7SAH6tFfdLxcLaz1JirCpE5ok6x6sN99BPPH92tRW",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "4KbmDhpZGuVuVmKGwvtuaBLkEkwcTukjHrYUmSWRGdLn",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "8MqRTAQnjhDYH7TWS1b1DjFog4CLZfySWE5cZeotG2VW",
+   "reason": "holdings 280, below-$100K 40, value≥$5 0"
+  },
+  {
+   "address": "2jTcr3YvqDeJhLZCPrF9a8eQQCauBtBANf39KJEScLt3",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "DGidUEMPqjxJnQaMqVUtJUN1gHkRM7bvzhcy7RT6XTbi",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "6bCdBhYDJyhrWhL8MUyZxKFy2zqKjBanoePn6R4buoUs",
+   "reason": "holdings 7, below-$100K 2, value≥$5 0"
+  },
+  {
+   "address": "C5sbAvQwxRCs2ELNqc5hSKJjVSzDG3KGq4G6nvugwwzW",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "HtdXUZU4zyqvqBmWuMTUbpfcFxBrh8SGe6iBUGZQbdYg",
+   "reason": "prescreen 17 token accounts"
+  },
+  {
    "address": "DtWnahdLaDwFrd4Wtv6Y2zdgdDN4jLTG2xTYBheiAoqY",
    "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "D98xq7E84FiMeQAZbJySoLqTHkWgiuHwzPyiy61Q7jMG",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "8cTSw1WamGyG2L8y6TNq6i75koggx1Q7iv7QPjmsFvex",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "Fo72HAGLX2AJjV6R1P6tm4sXxpTLyhinjU8peA3B1hwU",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "7AL2cFK4dKUNHs9ZnkuDs8i4UcQxYXbstEFQcPmmtf56",
+   "reason": "holdings 173, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "7CKKrk6ftKHqRQ4AE4sJLv5c1wDKcv7fDhFWuiu9g8py",
+   "reason": "holdings 21, below-$100K 12, value≥$5 1"
+  },
+  {
+   "address": "BGGJhxGXeTmzGXDMuF5ivwjXdEGY471r5pTHmkWJyBGs",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "3DLyxGnsAV8CHq5fM2RKDP2Ar4TnfMkf1Ndkz3zNASLn",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "6Jmcrv1saTC67f9PipxjN7fd6Xde2hLW1ueFnrZypji5",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "Gi72oEV7YTkJBXVMgK8VRHMUwUCEpyMBcqRzbwVX3QMN",
+   "reason": "prescreen 3 token accounts"
   },
   {
    "address": "CT8SFmig1SKFD894EEvtkXsAHCKLzjmkHaDzu1iUM4F4",
    "reason": "prescreen 4 token accounts"
   },
   {
+   "address": "B7wbKMKdYw2icHQs2qjk3HBgTaCbebjF639DGoXeD7fF",
+   "reason": "holdings 5, below-$100K 0, value≥$5 0"
+  },
+  {
    "address": "5FXziRHjUrUmSAnQdWW7vGuRvPB7qmXTjmeLSqfKBcdT",
    "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "E3yRaz6J4YbTAqhufuw7LdoRyZ3YfpcrrehGtCvnwGRi",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "69JYeoEqPpQdE9dYJy6UMzW4A2eX8rA9oM1DnM7odd4G",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "ESYEYN6ueVuMdaR9ovivYjjs34nmvTedcFgjrNwdFr48",
+   "reason": "prescreen 23 token accounts"
   },
   {
    "address": "iQNV74FMFEHqw4oJrqThgnFnegmmVWb7xrTetUbxMNA",
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "4h4ZbAPF62fJ4CWJhg1AsrKtTz6zbKeHWhqP9TtggBou",
+   "reason": "holdings 554, below-$100K 362, value≥$5 5"
+  },
+  {
    "address": "E5C9m1SQpqkBriaTc3jQJBcH7UjSX6b3nLJsLR6kMtwv",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "ARFaNGsXfw1Lff6mdyqmXdR8ebmnhP1KDznDRzFx6ST2",
+   "reason": "holdings 671, below-$100K 258, value≥$5 8"
+  },
+  {
+   "address": "6iBhdZVfXkCnhUQzcu1paVTuHmp9NuvxoGaQwimC8q6U",
+   "reason": "holdings 44, below-$100K 34, value≥$5 5"
+  },
+  {
+   "address": "7kQ13GCspoC4UmiL7MPDUB2PoCd7dKrnVjAUmroo91da",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "FKUQsYwN4b9rR6paUpNFZX3RvaRgKsE8mPThPGuRhYSR",
+   "reason": "holdings 838, below-$100K 364, value≥$5 18"
+  },
+  {
+   "address": "F1cJwyUnRNdJXXHKfN3LPsR2bk2cNgH15RKA9ghcN7iS",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "G2NLs29S2b7KFQSn78Q1qF4Az33kmzs73TE1EjWFG7vo",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "kip312wW3Wh9TLMcU2xmu2eBSJp16JNLps6NwPLdrtq",
+   "reason": "holdings 537, below-$100K 286, value≥$5 1"
+  },
+  {
    "address": "Ckb2kfe4SCVRYA9s9yo859Gm7mSG4qJF5bFz9M2tPm1f",
-   "reason": "holdings 11, below-$100K 1"
+   "reason": "holdings 11, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "ADZnggcXa2jzRDJjivkLWwqPsvoQWdAbKQ6AnZPg1HVX",
+   "reason": "holdings 313, below-$100K 8, value≥$5 0"
+  },
+  {
+   "address": "HxMURsHuSdfVMxU1cG7RkhZt8WcGWUyRGjFzuuHS8XYm",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "A1yn1QTzmX4hvAJKomZbxJb1tYKiQjwzyBZgmxa17q6s",
+   "reason": "holdings 66, below-$100K 24, value≥$5 0"
+  },
+  {
+   "address": "GKoZWpgieo6xtjZqjouNcmVeg7Hn12xhvjaFESDGDpon",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "HHHHHHH4LgFLNHJTN4s4Pi88F2vqFt1f82fGvr6nbAot",
+   "reason": "holdings 11, below-$100K 5, value≥$5 4"
   },
   {
    "address": "Ei9TvqA1rYhdKKwwQVCS5RagkbxMkcs9WJjfJUpF1pN2",
@@ -685,27 +2244,75 @@
   },
   {
    "address": "AYEKbmWce9TQeiakFhDfmLSjWS3XvkW8rEVs4ira9hrM",
-   "reason": "holdings 514, below-$100K 173"
+   "reason": "holdings 514, below-$100K 174, value≥$5 3"
+  },
+  {
+   "address": "Hwr79m42qCwh4JqUcaC92tCz6nkQguv5FBTXi956chDu",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "7GgMLASHiLsLouPvc6wkrs7wGd4arCcbpEzFjHaGMDSR",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "5kGSe4SAnFJvZxTR1aBQZGDZJPGg1rVcufJ1wVwch7XM",
+   "reason": "holdings 15, below-$100K 11, value≥$5 5"
+  },
+  {
+   "address": "4H2Uz85HNihmbVy1UJskPaAnBC6grn6MAMvisdjZfLeX",
+   "reason": "prescreen 26 token accounts"
   },
   {
    "address": "31QYa6jJSNqAp7zg3eLGBr61zBQ3cr6E2RUDubeCyrFY",
    "reason": "prescreen 7 token accounts"
   },
   {
+   "address": "34XnaZHQG7hxLJDfdoouHqYAhgSCKA9uH6oLLwyvvzAb",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
    "address": "2T4ErD8j5cuubJ3usPtZhf73scoKMo6mVm87iiTdrVhN",
    "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "BAdy6XWjjKci7TKUDw6YysbFvuTydCwHcVWvHx3P8mbg",
+   "reason": "holdings 64, below-$100K 43, value≥$5 17"
+  },
+  {
+   "address": "ACTbvbNm5qTLuofNRPxFPMtHAAtdH1CtzhCZatYHy831",
+   "reason": "holdings 1398, below-$100K 978, value≥$5 18"
   },
   {
    "address": "Ee9Tf5CpgeusyomNbwXrgBMC3dix8jbLSLZ9moTb4awB",
    "reason": "prescreen 25 token accounts"
   },
   {
+   "address": "EqWRKJV2igHkdSg9NpL5Pi36igsKd3q5Ca7E6cwLoBD9",
+   "reason": "holdings 28, below-$100K 13, value≥$5 0"
+  },
+  {
+   "address": "HEMNXHmQyfeKMRHqcAV2p87Licx6kodiPNYbnNebodDD",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "A6yp3r8aadzRiys9eTXmcQQuS9yB8pxYppat4wfNEtu8",
    "reason": "prescreen 14 token accounts"
   },
   {
+   "address": "3KrpAh57pj2SeBnoA7D46YsDySrjMgx4ufzUvspUtULJ",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "A4P3m3Zu1x81xh1TqpWtfLKvdqZxz7BrfT3j6RWRWwyY",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
    "address": "BEmUSjqs7mpgaSXw6QdrePfTsD8aQHbdtnqUxa63La6E",
-   "reason": "holdings 803, below-$100K 354"
+   "reason": "holdings 803, below-$100K 354, value≥$5 7"
+  },
+  {
+   "address": "5UEAzv6xdEWt3rPAFitTD2LUHFz7GcVzSgHx63n46gJf",
+   "reason": "prescreen 7 token accounts"
   },
   {
    "address": "7dGrdJRYtsNR8UYxZ3TnifXGjGc9eRYLq9sELwYpuuUu",
@@ -720,16 +2327,148 @@
    "reason": "prescreen 16 token accounts"
   },
   {
+   "address": "D7HdCQ7oNjBYdpso1BBegKrHhqkXVN1XC77eZRAHVNbN",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "8sm7X41swUBxLKxiJxs4pjxevCWx3EwkL6sX67bYe3mE",
+   "reason": "prescreen 19 token accounts"
+  },
+  {
+   "address": "4HaQWCgy52KowKqau5ua7oXoT7iJi9Z6k4zWwAHcZAgv",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "BijWdke2TGP1WjiJFm8NFqorhyZ5XcaQ8Rd3qM6U6umm",
+   "reason": "holdings 680, below-$100K 426, value≥$5 0"
+  },
+  {
    "address": "37D6gtYajEXLrw1QMtCbrthwiQfz423B51tKbBF8xVXb",
-   "reason": "holdings 25, below-$100K 13"
+   "reason": "holdings 25, below-$100K 13, value≥$5 6"
+  },
+  {
+   "address": "B8iWtnwy31pCns3eRxnmcPKZ7VfSJDtLk8H48KZvMir2",
+   "reason": "holdings 18, below-$100K 12, value≥$5 0"
+  },
+  {
+   "address": "9SViEXfJR52miSvbzpcukpyF7RS2yHpb7qyqddtGYve2",
+   "reason": "holdings 39, below-$100K 17, value≥$5 1"
+  },
+  {
+   "address": "7VzQpfQzfn5W5BXe8kRMbTMJ8vfRXtprSfGjhwwEFQ6c",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+   "reason": "holdings 122, below-$100K 74, value≥$5 4"
+  },
+  {
+   "address": "BkbtvEGSyCqChwzwA9KJFWdLd4RwW9Ps78WUgpQ1Qrun",
+   "reason": "holdings 479, below-$100K 443, value≥$5 1"
+  },
+  {
+   "address": "Hzy2rrmoDEdUadxvMyU7bLNk3qdSNPdTzURgraHtc54b",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "3EKX2bfqj6hKNeM4yMxEDMZB4vGB9RmQcdovgQZb7GGQ",
+   "reason": "holdings 289, below-$100K 189, value≥$5 0"
+  },
+  {
+   "address": "JJJJJJJEDtnVo4hdeCPQu6A6UG5rpTxgivRvbBYxm6c",
+   "reason": "holdings 11, below-$100K 6, value≥$5 4"
+  },
+  {
+   "address": "7FBPFuWJRtFVPyqf1kCh8ARfXFaB5H3o15AoKNNk1pcP",
+   "reason": "holdings 181, below-$100K 30, value≥$5 3"
+  },
+  {
+   "address": "H6RjXjrFbrjY38agTRZ8RXD7riCL7Adr393wyoVUwvAU",
+   "reason": "holdings 91, below-$100K 68, value≥$5 0"
   },
   {
    "address": "8n12KheriKJPzLRwVsb2zeW6tMieV7PHSRfqeddaciHn",
    "reason": "prescreen 2 token accounts"
   },
   {
+   "address": "Az7PvCtFoKTS3pysbqNBwjPRrhKVLkjX5mJUHUx7eU1c",
+   "reason": "holdings 132, below-$100K 68, value≥$5 0"
+  },
+  {
+   "address": "Em8J3gBWapfVBGVhVipwQnLrqCvnWBnLajw6XFsFECPF",
+   "reason": "holdings 1980, below-$100K 857, value≥$5 12"
+  },
+  {
+   "address": "CYXXLgWP9T4LYFLLgW4JQaB6T2Pf1V7EWdiTvifSjyc1",
+   "reason": "holdings 37, below-$100K 22, value≥$5 7"
+  },
+  {
+   "address": "HooderpigTVYapoXi6PQzxwtWhq3U1cuGvyu89fGjruY",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "2KtCiJ1o5eRuo2hyhFUNjQgTBrdnnn6EzrWKtYdUn4EG",
+   "reason": "prescreen 19 token accounts"
+  },
+  {
+   "address": "DsGdjJ5QTXfqVcRAeieRjptEczCnqTnNRFzACiwd1qpi",
+   "reason": "holdings 34, below-$100K 24, value≥$5 6"
+  },
+  {
+   "address": "7UfiDnUjSyjQuShgdNNPH1MtmwPfRikJsXAsT5BDPkp7",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "2dpBvURsEKLT714rSXk39T29rKq73YUekA2yLSoesMwn",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "HKnuZNkJZg8HFxpxyuvrGLvxc6TSF22sgnfSrVUeFtZZ",
+   "reason": "holdings 18, below-$100K 12, value≥$5 1"
+  },
+  {
+   "address": "9ZjxY6VGVb3LGHExH7t76i4HnNm9AebMQi1EaHzyAWDL",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "EF8TfqzVn6LuzZUCWgnLwcW2vijJu3ycXTtsH11dMxfT",
+   "reason": "holdings 106, below-$100K 94, value≥$5 1"
+  },
+  {
+   "address": "B13fbrrkSPvgghgEfhD7aVpg1Xqivma4wwMqj6Zxnf67",
+   "reason": "holdings 32, below-$100K 14, value≥$5 1"
+  },
+  {
+   "address": "LionX7R69tL1EEcpRkJ9jRuwV7bi4jFoKmZZnxiVK6y",
+   "reason": "holdings 250, below-$100K 195, value≥$5 10"
+  },
+  {
    "address": "7RX26gmCt74rnGFeuBVrUBUFSDn6mNnmUJfZStqaR8Pq",
-   "reason": "holdings 65, below-$100K 1"
+   "reason": "holdings 65, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "6nL2B2S9RimL9Y7CqwQTQkWCUp7Mas8eeAf4GhSfNq8w",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "AdQB5nkarzvbuTbvUtJDU7umSUQ1jDRTokD2V4RyRYVu",
+   "reason": "holdings 180, below-$100K 87, value≥$5 1"
+  },
+  {
+   "address": "ESjGSNewWaAntVzwT6tLyafAp6JZpxq52v4VV2EppXky",
+   "reason": "holdings 55, below-$100K 34, value≥$5 14"
+  },
+  {
+   "address": "HzdXGXi1xH8YdxaMTQKk5dZSm5BqWsGgpNJsANhpeKmU",
+   "reason": "holdings 305, below-$100K 146, value≥$5 4"
+  },
+  {
+   "address": "2dsVZjwdteTxzXyqwCfWJkLcVwDVa6UL6kgiSyfCtDAM",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "C3Hte9RvpHaAvJo4SEr88bm5bexGMkXpFz7mMHWo3etZ",
+   "reason": "holdings 228, below-$100K 114, value≥$5 0"
   },
   {
    "address": "FYUbwuGtaJnzrN3eMhLRJNYho8BJagBBJhaKqSMxaThe",
@@ -740,8 +2479,100 @@
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "8NbGM4vTCCJNqtWvLyMDpf23hvpVkWk5im9bKp6VvCUE",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "5GFD8s4mvs2svckZbWHABaKwUrFNhPnKoa7C2TDdLQcQ",
+   "reason": "prescreen 27 token accounts"
+  },
+  {
+   "address": "DGQ3uGjfR7Ww4y3a7BQzW82wUXsvBSBGjacLXYSQpbe3",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+   "reason": "holdings 1992, below-$100K 875, value≥$5 12"
+  },
+  {
+   "address": "7dRaFen2SVqMtRDV3YNNUqSRBcka148wdqZBz6DKH3QG",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "DuCMCUyXcnMZgtMH6qJoz7UEJswp5bzyMDox7bYscGm8",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "n2WPuxt2YzbQ7e9BYZ9jfUfSEXtDDmRR4GfPuwbcUX7",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "Cd56kTGGzkiXxcSkYdLNZJSTnUywuF8kH5GFahY7veDX",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
    "address": "AeyVMNPcwcomzXf5VLLugBztdkhBKQJHkf3Nhwhv7T9a",
    "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "6qgz76Zi1fx8YSvD8w88rDYer4JVFeDjEanaX7oizdCj",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "uQuWvLN5MyzQWVAfa5bejVBjH5rmfrTKqa9qeUNR1Cs",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "EbZ9QDLnV4dnyGMhRhNWJ3bApBLVAim96DxcM2P7QzfY",
+   "reason": "holdings 6, below-$100K 5, value≥$5 0"
+  },
+  {
+   "address": "67DkSNTNGzwJ1yanEqrbpi4nLrjbzy4WfZAJ2DDzYTBb",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "4Niw4WEbXshpzz1Maw3crMVphnVKBgNBi1ZDNCPxNVmu",
+   "reason": "holdings 35, below-$100K 25, value≥$5 0"
+  },
+  {
+   "address": "EzSo5WDCuX3kmrvXQwZsGT9sgLLHXoZVcwJxHHta19m7",
+   "reason": "holdings 91, below-$100K 56, value≥$5 0"
+  },
+  {
+   "address": "5UgKQPHAN7hr8eVY4QryeqsYzYgZHCSR8Yrg6XaQrNPm",
+   "reason": "holdings 69, below-$100K 18, value≥$5 2"
+  },
+  {
+   "address": "GDTVUJcGxVyDsUGctCNihrv4xbJxb5e6JMZYuGvjnMrj",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "FY7iXUefLwZkkj8PsUFMn8qHuxbHkJa8JfAmN1uenfoS",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "6tyhMNy1aSAwwwA24Rv5suEAo5PWV4YG5M7CAWC2moDf",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "UaYExJGdARK2JLCt5swHiS3QWUQwyrg33JAkVD9qjVb",
+   "reason": "holdings 118, below-$100K 43, value≥$5 0"
+  },
+  {
+   "address": "3xz1f8Hk39enuiddjUAW1xQZoVAJpLmowJENZRGzBKWJ",
+   "reason": "holdings 2, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "F5E2v7ttQ6FGQPWiDC2giPREmwaeVq5b8bG9Kz8SoG5j",
+   "reason": "holdings 55, below-$100K 49, value≥$5 2"
+  },
+  {
+   "address": "EYg4kMWAkRtr3JC83V3ZbNxM1e2cUGTNT9hb7Jm1erdX",
+   "reason": "holdings 15, below-$100K 7, value≥$5 1"
+  },
+  {
+   "address": "BC8yiFFQWFEKrEEj75zYsuK3ZDCfv6QEeMRif9oZZ9TW",
+   "reason": "holdings 824, below-$100K 400, value≥$5 26"
   },
   {
    "address": "GtgMkDuWCqZ8HZij1QY7jp41RnkFqu92PTDdsB8E6yw3",
@@ -753,31 +2584,187 @@
   },
   {
    "address": "2QfBNK2WDwSLoUQRb1zAnp3KM12N9hQ8q6ApwUMnWW2T",
-   "reason": "holdings 28026, below-$100K 736"
+   "reason": "holdings 28026, below-$100K 736, value≥$5 51"
+  },
+  {
+   "address": "2947n9KQQJQRhXqgxokVYxZCypyKXh7qxYDzdkDzBX8B",
+   "reason": "prescreen 24 token accounts"
+  },
+  {
+   "address": "H3v6HXLtBgtMCr3KskrSa2r46TpZQ4g759itowpb3ZLj",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
+   "address": "GvhUfxZ2mDxZuh8W4eUgx2Y3qGNToKSjFWj8jP8cdi3C",
+   "reason": "prescreen 18 token accounts"
+  },
+  {
+   "address": "31arNrymJThoHTagXY3UjjKVEx9JnhbG9GwHq2YyJM7w",
+   "reason": "holdings 56, below-$100K 41, value≥$5 2"
+  },
+  {
+   "address": "AoBBRH1xnHcu2VPmRuyxxnhtPvVu9RorH481j6hc4u2e",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "5pFrF3tzG7wS2jgAvoG45as7jXWuxVrhcK5Wsfcad1oT",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "7V1TJvNeZdELWUPNd3S1pvegu4LWKesrnxsqK26P8h8U",
+   "reason": "holdings 19, below-$100K 17, value≥$5 0"
+  },
+  {
+   "address": "25RxjTdmje638sTpvZWdLvLcfgnA1RP4NNc4L2VngdJr",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "6G9T6ykMvz2LbAMgzv3Ess5AwVEqdNNccwZK178uyWJ8",
+   "reason": "holdings 997, below-$100K 551, value≥$5 0"
   },
   {
    "address": "HLcKHsYx1cM4cBDitYnvdWZyTX9QuJzYJBn2YMjM3cRQ",
    "reason": "prescreen 1 token accounts"
   },
   {
+   "address": "Jd97uyw9wb6PxV2jawAjS7aU6XUMHbcfn4En8xRP7Mg",
+   "reason": "holdings 86, below-$100K 50, value≥$5 1"
+  },
+  {
+   "address": "5zEVuWenugjwRH88rQ2aJ5W9dZXJijhp79cw11UWw8Qz",
+   "reason": "holdings 57, below-$100K 50, value≥$5 0"
+  },
+  {
+   "address": "3hbYjRDcLjwZaZyX2avPTnxbQfJuoBPcao3eot1bGuqJ",
+   "reason": "holdings 45, below-$100K 15, value≥$5 0"
+  },
+  {
    "address": "8hn9YjK3jg2evArgeiS1hpLFqLC6MabW8V9uMMQVwyyq",
-   "reason": "holdings 4, below-$100K 1"
+   "reason": "holdings 4, below-$100K 1, value≥$5 0"
   },
   {
    "address": "72fwTWtFRfx16WaFptB9wwjJVe43r7BfGPEVbsKfpZDr",
-   "reason": "holdings 12, below-$100K 9"
+   "reason": "holdings 12, below-$100K 9, value≥$5 0"
+  },
+  {
+   "address": "8b1q4r4tiFcWY15ZQvj1E6xe49VWCbkNzyX2P8WRerFK",
+   "reason": "holdings 10, below-$100K 4, value≥$5 0"
+  },
+  {
+   "address": "3z6ZF7sjDn839GRcEtPmX62WKE4exk4X3fyr9My94vnc",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "EZzygUEZGLDgLG3JLapmpcEGTeJiEnXC8tVPXYXV63JG",
+   "reason": "holdings 54, below-$100K 9, value≥$5 0"
+  },
+  {
+   "address": "BXEhSqd9nq8EL9Hg8ob8M3rMAzHTjeo6MM3FmwEWRbEF",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "8b9WtePTSftwMCuy85D1L3G9eADNfAHzPNfhfMUWdiHM",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "4uW4yx6oBEcy8Ern4XqdyYbREZzhcDm1qRjVUE1ydB8V",
+   "reason": "holdings 107, below-$100K 33, value≥$5 0"
   },
   {
    "address": "77sKZsasheLLBivkpWvr2H4o4UbjNj51w2BV7PpJJvWb",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "8kT7GCfaYKoff1qotd9bmB4codoLNVTWYUFXCvNgeA72",
+   "reason": "holdings 53, below-$100K 34, value≥$5 10"
+  },
+  {
+   "address": "8eHxSVGqdRfWyTnFtgqMfpTgPDjf5zLp1QoqDYd4view",
+   "reason": "holdings 44, below-$100K 32, value≥$5 1"
+  },
+  {
+   "address": "fYKgTHuN1NA3CgvZP1LmMQA7qVaZh4oieX1JibVFA6Z",
+   "reason": "holdings 17, below-$100K 5, value≥$5 0"
+  },
+  {
+   "address": "NupBjBo44Jm9X5FKRxVsySaB9Eqp3oJGmKNcxnC7nGM",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "AaeeZtVdH6H7zexgosSMQgwv32tEtwAEGjwNSBVAohT9",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "HwscN55CCJBjdGBCfZyL8Nqv991VVzwCTdjsFu197vnz",
+   "reason": "holdings 13, below-$100K 4, value≥$5 0"
+  },
+  {
+   "address": "Ht1auUPdjTvoNBgSgBbpDP4gHBwCF8jERFCrVSVX3Dzt",
+   "reason": "holdings 104, below-$100K 61, value≥$5 8"
+  },
+  {
    "address": "94h2PZa64ALJhPMGLibJBiVcFoeKKqUtArbqm3uZf1kw",
-   "reason": "holdings 7, below-$100K 5"
+   "reason": "holdings 7, below-$100K 5, value≥$5 0"
+  },
+  {
+   "address": "3qF5NW9M8JzPm6nhTb31kic4FDWR81r1tpES5DmxKVen",
+   "reason": "holdings 14, below-$100K 10, value≥$5 0"
+  },
+  {
+   "address": "ESr6Cto3c1u2hFLw8WQS3yZvSokNLU8LNi3FnMZQP58n",
+   "reason": "holdings 488, below-$100K 247, value≥$5 16"
+  },
+  {
+   "address": "97wsT4cKj7HejrXe6vs4rYXjy3RJ94sjXhF7KkT3DGzL",
+   "reason": "holdings 24, below-$100K 10, value≥$5 1"
+  },
+  {
+   "address": "H95Qr97s6H2nymkWKuri7xveGeR22Keh1rUss8zcUjV6",
+   "reason": "holdings 30, below-$100K 3, value≥$5 0"
+  },
+  {
+   "address": "9Zu8UA93uQzQ7hMJhrpKwkkwHZAmCXiS7udB6NqwoUPv",
+   "reason": "holdings 151, below-$100K 35, value≥$5 0"
+  },
+  {
+   "address": "215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP",
+   "reason": "holdings 10824, below-$100K 986, value≥$5 46"
+  },
+  {
+   "address": "4sZiKBFDVaVpCT12PphvVsbiVPCHFtoiow7zaAwxsuer",
+   "reason": "holdings 38, below-$100K 33, value≥$5 7"
+  },
+  {
+   "address": "75dkbReaR69wim2bTRtsR6Lb3PbhgzqnjyUGEUHiKf4M",
+   "reason": "prescreen 19 token accounts"
+  },
+  {
+   "address": "BWQVmAejAYCEtmxPKExGweaaKSyA1hZ5mvNmGUgacQoP",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "7FRhRDKjbKrvNK1hJQRD1QD4fVHGKstAekptRsa5rkHA",
+   "reason": "holdings 79, below-$100K 24, value≥$5 0"
+  },
+  {
+   "address": "8t3xAuWXk3MjCu2brjr6qnndtB2H34HSJhgpibkBFSTF",
+   "reason": "prescreen 13 token accounts"
   },
   {
    "address": "EmPtsw6tFj1mdiwvCovDbyGxtV4pRUze4sJowCSqs3e6",
    "reason": "prescreen 14 token accounts"
+  },
+  {
+   "address": "7ntGBJrwmr9Yy8u9JidMR2ytyB9BzH2WPkk6KDzcHoSG",
+   "reason": "holdings 176, below-$100K 44, value≥$5 1"
+  },
+  {
+   "address": "9ZqDhsW4EMZQ1cheocPXfJbYZbVxkUuqar9nUGuMj9p5",
+   "reason": "prescreen 23 token accounts"
+  },
+  {
+   "address": "CQwT1byuHgjKnL6vzmuNaAywKfDBVxDmFVgsQDBWxcWt",
+   "reason": "holdings 1894, below-$100K 879, value≥$5 1"
   },
   {
    "address": "FtxFNXUgSjyFSeRiQyj8RB1SJw26kK9hYemazAMfdcnD",
@@ -789,43 +2776,195 @@
   },
   {
    "address": "C6GA4fZDTrxzqRh16F1XbGvYqodmgWT1JHCKHvKVnv8j",
-   "reason": "holdings 902, below-$100K 187"
+   "reason": "holdings 902, below-$100K 187, value≥$5 2"
+  },
+  {
+   "address": "EEUrs7YVj99jUYQde8sqprJmhnbrN1KL6jnfTL1ZuJRW",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "pXGQ6J2ziRCvmYSLTT55FASf2jSHeCD6gju5xka31yV",
+   "reason": "holdings 297, below-$100K 259, value≥$5 5"
+  },
+  {
+   "address": "DCCEgz28WE8hZANzRbitk4jxJZWgTYp7wLXq5Au7tBbw",
+   "reason": "holdings 203, below-$100K 128, value≥$5 0"
+  },
+  {
+   "address": "9ReC9HeBRfVi9Cj5kdzH2WsSZ8LabRnKWqK4cHHYLAMk",
+   "reason": "holdings 36, below-$100K 4, value≥$5 0"
   },
   {
    "address": "DnhbXFXCjU4gZasmHcH65mekjT6CssSuMUDkQfMXCfqC",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "3fsh9XnUCU7nqVStgu6wpBVKYdiLBKUvmgM7ibVqJuAP",
+   "reason": "holdings 9, below-$100K 6, value≥$5 0"
+  },
+  {
+   "address": "6n9VGHytR4SPBZQSoWVLgH2hLHmfXSSFJsbHAdMr5zzE",
+   "reason": "holdings 236, below-$100K 194, value≥$5 8"
+  },
+  {
+   "address": "CvV3ftorqGD6AKasCiHoUj3hsar5nTet1zpwqkvR1CDi",
+   "reason": "holdings 37, below-$100K 33, value≥$5 25"
+  },
+  {
+   "address": "CD4yVLeYCvw9LL2ZTgj1t91mpLXWoumQookEsart9rrf",
+   "reason": "holdings 26, below-$100K 5, value≥$5 3"
+  },
+  {
+   "address": "9QjSMufqfb2uqeGD2dxd4mQKzigby6iDr1ceiX2aSH6V",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "BVpiXJBdiVAfpH2WwYoEhkwnPFCaeJGQ7AUSXWD4rk7g",
-   "reason": "holdings 14, below-$100K 7"
+   "reason": "holdings 14, below-$100K 7, value≥$5 1"
   },
   {
    "address": "Ee8nd7agupZdPvwhZxmSxUHFC5HT49qrb8orncjVk9Mn",
    "reason": "prescreen 1 token accounts"
   },
   {
+   "address": "5D4N5owuHg8Dionou4y7Ftka2xaFF432PwQpS5AvvXH4",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "7FX2z1L4RtcDZPptK4aqoxpmCq17kERkeBzjSPmAxxYj",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
    "address": "38zjDq75n7iSorGXcocdan9wbHZxjgMWzJddg8tDbUbb",
    "reason": "prescreen 18 token accounts"
+  },
+  {
+   "address": "4JBkTe3sUkYqd2Mj3DNyHQGxXyhSCeQ53g1B584NUVN4",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "eW5SgvF5KCPZif4rsyigkKN1M9wSdxNdgDNmEdCzFp8",
+   "reason": "holdings 600, below-$100K 112, value≥$5 2"
   },
   {
    "address": "AMGwbahvMFYv5hDPQYqK4bsccPXwMt1Dm3dWj9pvauXz",
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "3qCqj7EBDgpSPpXvC7BRJScfmHHnme6XCb4tLhcJqkM2",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "ESLbo8LpeMexbQW5ss5PmHabUfF8nfGrXXHdGPcNtaF2",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "22CtRcdS2ogfedgsAtxEF5nipJmNiBEuZL5wvRBhzn1d",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "H2naFM2SgxJom2YZhK6dBzWwfVEuAbPXQLHakJwxu6Fn",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "2S4nnNTxinPc2qvSV8zLiVCAyyJ1GrxRNMoyVkqg5BXe",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "FRYEaEtjxdCe7UaxWgqhxqoUc1MmJT2A9Py6Xu1LBBF2",
+   "reason": "holdings 1, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "G21EDbSpQQEGh7SxZW4L4gvi7RT86jho7ocRTZDmE6sg",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "8xepRR4JgDjTA5vo3DGeUcamzg4Ci8m6stt1EX6SbauJ",
    "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "4KRB4BeHRezJnq689M5bHFFgPHb4PahVrz4Zjqnp2JUf",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "85ouSWdyGNex5dNAvAgpCrtW5a74m4N71CGnm31EFiNX",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "VCzhqxKZRHrC9uWk1uLwsSqntbgtc44sNwi1p8Nynck",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "AqoKWw6z5uUv3xuwF18AFvJUin1kipcLHBd1HZQNJV99",
+   "reason": "holdings 513, below-$100K 255, value≥$5 11"
+  },
+  {
+   "address": "2kpwWkWvxH2faTPM3GhVJDEfy2SGmhqcHPaTZAp6UdUn",
+   "reason": "holdings 29, below-$100K 9, value≥$5 0"
+  },
+  {
+   "address": "6bUoYjUHwDzMKkQGBsUyNGQfHkZJB1nNeqh7n9Wo2PLZ",
+   "reason": "prescreen 5 token accounts"
   },
   {
    "address": "HdJYK4UHoi1nu6qZTNihygtnXiTV7G1RBkMk1a6Cd1sD",
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "GLwMnm8sdd2NqM7kCMf71GqJgkAR7frJU4Kx1qcpdEGY",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "7sLbwF7AASNLaAu3m7yj6oeiuE6NEg4fQSMoAcapxs1U",
+   "reason": "holdings 13, below-$100K 11, value≥$5 0"
+  },
+  {
    "address": "9n7M89FddrNCez84rwDwbK5uFcHQ6XCyEHxsgDPCBVsT",
-   "reason": "holdings 0, below-$100K 0"
+   "reason": "holdings 0, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "EcJN1i5yxL3U13AKmzuVDx5cJQqfo9fjxPimr8JwXDQJ",
+   "reason": "holdings 34, below-$100K 29, value≥$5 0"
+  },
+  {
+   "address": "bobCPc5nqVoX7r8gKzCMPLrKjFidjnSCrAdcYGCH2Ye",
+   "reason": "holdings 2615, below-$100K 864, value≥$5 25"
+  },
+  {
+   "address": "4ANN3HYLCeTmYg2XxazGBCTcZVpWYDVzhdtuHF6sKbab",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "9LryxXSoArUEM4fi5uZtS36u9EoR5zBbUcQwBZmzxEx4",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "7ofDdxo7mMzfK25ZbrMt8ErvnvSLUNXp2Xn2jHesryxK",
+   "reason": "holdings 17, below-$100K 12, value≥$5 0"
   },
   {
    "address": "5ZTG2UD6swT6irzp35bBEdvrfXJttxpCtt3y89bV2QBe",
    "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "9Nz2bXTiLVxw9DAGtC3FrJKuAojuNyC8FK5A5t6sHYAy",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "6Wwo2B92NTBvQu81BS31q6hpPnx4LEDf4Q79cNKBKtHR",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "DCAK36VfExkPdAkYUQg6ewgxyinvcEyPLyHjRbmveKFw",
+   "reason": "holdings 664, below-$100K 404, value≥$5 3"
+  },
+  {
+   "address": "E4vWjxuHjcHFk2PGuRV3Pymcfhb1YjXSHde2VN7yvumb",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "4Jr2TzhgnDEGvZuvtZ6zLZbeM3koGFZBhf21ELjrWAR4",
+   "reason": "holdings 19, below-$100K 8, value≥$5 0"
   },
   {
    "address": "2JRSk2aeYbHCpoKxwGJWVEJ9Z7y6BRPn87t8rQmfHJMZ",
@@ -840,12 +2979,68 @@
    "reason": "prescreen 7 token accounts"
   },
   {
+   "address": "2fsfNpLJKBKh9KpYtHtAys9wSGvt7y5SjW8MAEHfF58J",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "BkLyBSsrWXJZgkmpqfPyBztcFKg9uLyrHmU6E3prsLnM",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "59gZB6q1CKYPFy9VPuNgnkdZMf18Lu88p7p2m7jsePw9",
+   "reason": "holdings 51, below-$100K 39, value≥$5 4"
+  },
+  {
+   "address": "HfcKNq3i2fpd3Y2rWykDhF9bveiDgFvsYZVGATtbv1QL",
+   "reason": "holdings 1166, below-$100K 283, value≥$5 3"
+  },
+  {
    "address": "FSsdUkzaNz9STSL6EehVAiXZgFT7yi4RwS2yApZjkBv2",
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "GLiCiNEnku3pQsmkVkRvnDLbfUN9BWbsrPDWLdPaADng",
+   "reason": "holdings 452, below-$100K 349, value≥$5 4"
+  },
+  {
+   "address": "GkQv9uPc9iZKjemVFDyEHgT8ZGHwuyJKudaMd3iSZnmf",
+   "reason": "holdings 19, below-$100K 10, value≥$5 1"
+  },
+  {
+   "address": "4nd7zfkhXm3j61pSvsxJY4EqKZ42PKez6Ar3Y8jbWrjA",
+   "reason": "holdings 98, below-$100K 71, value≥$5 8"
+  },
+  {
+   "address": "BTUTSZiiGRUHrLEkNxNt917P7MHSA2eZWgTpErinDjbH",
+   "reason": "holdings 71, below-$100K 59, value≥$5 3"
+  },
+  {
+   "address": "Buy7f4PJHfm4yGYVYnH7HGaV8MeE5QJPQcFMrkMcJZ6S",
+   "reason": "prescreen 20 token accounts"
+  },
+  {
+   "address": "FkXYbEwLktnFif3YDqXaUQxzsLteiv4pz2UktFf91DH2",
+   "reason": "holdings 61, below-$100K 38, value≥$5 0"
+  },
+  {
+   "address": "7LFYBv2FQDY6aw5hL5SBCW2PiHG8TmENxBnfUnCksRbs",
+   "reason": "holdings 94, below-$100K 50, value≥$5 0"
+  },
+  {
    "address": "9272xtFjGspfGM3dTtxpPmg7bNtN4DMabMw3UYfQgkgC",
    "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "9EwQoN74Hzw747EM7wB3WtvgAdRGH1czaPtbqZj1qDj4",
+   "reason": "holdings 58, below-$100K 37, value≥$5 0"
+  },
+  {
+   "address": "88Qc98fwAPGwjHFg8wFm6nFJTCfGcLmqMeqzTQgJm1ec",
+   "reason": "holdings 44, below-$100K 25, value≥$5 2"
+  },
+  {
+   "address": "8eajok5qmtdqJu7Jj6QfeMmb3XmjL26K6ib1RgqRKML7",
+   "reason": "holdings 203, below-$100K 50, value≥$5 0"
   },
   {
    "address": "DG5B8iMH3J3AevojJVsoNi7c2tLJTaLrhrp8ko6SDGBj",
@@ -856,8 +3051,36 @@
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "7PWE5Ae3cDxyAs1vGuJqXy1LBh62DkbK87wEAxgfUppn",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "8hLyYdWzZynyyiYp4jL23Gm5E64n4EKcJrZP175mx6sg",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "B5om2Wy7JKbHU1S7yiT6tEfbQ2Egp8FGZUfeor8d8c6U",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "DjckqinANEzGxfUtaemj8i6nECpU7efu16waCy79eQj2",
+   "reason": "holdings 103, below-$100K 97, value≥$5 0"
+  },
+  {
+   "address": "4eiSsF5iYXpuMuA8pMCcuFnzZNiqHT7LY2yQQEtsU2ao",
+   "reason": "holdings 12, below-$100K 4, value≥$5 3"
+  },
+  {
    "address": "Dq658p3wVCSMkd6PR89nqYWEiSy8h7H5WzCZQXuPrd71",
-   "reason": "holdings 47, below-$100K 22"
+   "reason": "holdings 47, below-$100K 22, value≥$5 3"
+  },
+  {
+   "address": "8UAh8fNWTYkh6rNCWERP5KpBFUCqiNGPV2Fi9fLYQtad",
+   "reason": "prescreen 20 token accounts"
+  },
+  {
+   "address": "8ippLbpzvsJwCwXfJNPwfMibLeYsnXPwwxvcFWUK6hBp",
+   "reason": "holdings 80, below-$100K 46, value≥$5 3"
   },
   {
    "address": "tZsoJjhDHdZjRbvH1MKziyyNVZxye6caSdsKUaUC6VT",
@@ -868,20 +3091,156 @@
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "7gZoAYouhGS5tYpx4HUp6FQ4tD6EaPDUW9eModUZXc6Y",
+   "reason": "holdings 37, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "BKRu7LmcpstcYmYLc1T5RYAmuxgii3VPZwHDwdCxCJKD",
+   "reason": "holdings 300, below-$100K 184, value≥$5 0"
+  },
+  {
+   "address": "73ySm1kYa6UTP7hCvYQJbV395Fd2DvFvG64cbkTKS1Ba",
+   "reason": "holdings 3, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "8W9a48pq1UmGf9RSV2H9XbQsCsQs2A2c5uAUtHBgkJSv",
+   "reason": "holdings 48, below-$100K 32, value≥$5 0"
+  },
+  {
+   "address": "BJykuaUqzSyHdxt7qPMEBt3VkAFA2Qgm9kZTtK4fjpEA",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "DbAeyFrv215yos6dzZySGpNuc6XEz7J1tXQpVEPwQuuR",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
    "address": "CYfRDsAsEXjQQpQ16ECJUjhh8eLUoDbhah9FRBvfhZji",
    "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "7JCe3GHwkEr3feHgtLXnmuJ1yB3A7coSeyynxTBgdG8k",
+   "reason": "holdings 1916, below-$100K 847, value≥$5 15"
+  },
+  {
+   "address": "D49JMtrnenWigKNWxrACtyXfybZLjKsufXvdcD1ng8BA",
+   "reason": "holdings 212, below-$100K 128, value≥$5 0"
+  },
+  {
+   "address": "8hKZvogyVWyMvhTkdN7spi5YQwrXa7UEFqkYh3cp1EnS",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "8GFSx7JNh57Vw4mxWsffrJqWTGZs77UGwPnGRZzCNfFx",
+   "reason": "holdings 26, below-$100K 19, value≥$5 0"
+  },
+  {
+   "address": "EXMbE3RaMvmtUC63fVYnHH4kM3ZBhYMaq5vWMGB2iRmD",
+   "reason": "holdings 13, below-$100K 7, value≥$5 0"
+  },
+  {
+   "address": "2qZprk6tRy46bhQqymqwuC2rw2Fz6LQ2QCyfegcikJVv",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "ELZp9qmfQyDuCnk9ztfvAQnftSPfM7NqQTSXCR5tuEb1",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "B1sJsEUKxyJSkeoiKxpP6jWeq6PFnx6CYqVdg1NgAmYo",
+   "reason": "holdings 26, below-$100K 7, value≥$5 4"
+  },
+  {
+   "address": "AphVRLXPF7MXQQP2jSmxJRAMxvQEAh7HqhHDQtsknvEz",
+   "reason": "holdings 36, below-$100K 11, value≥$5 4"
+  },
+  {
+   "address": "8SvRDHQNXsg8P2dxX4GLxGN5WF21gsjsTUchpRirGsPV",
+   "reason": "holdings 78, below-$100K 28, value≥$5 4"
   },
   {
    "address": "ErTBqKBPbma18DZ29UHhTRGr1CAYdYZnyHbYDb13uqiz",
    "reason": "prescreen 1 token accounts"
   },
   {
+   "address": "HmJwMmGbkJSn75zuW4aUAUn8tw9PTYa1keH9t6CmBocK",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "B6vWrNn1NA9mCSaUwsgJVu5wq6QjAgyti3Vu5JcuJDi1",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "CLd8hhDfZdyTpHNKGvatGwug9bLycidygcgaEwfrQRpJ",
+   "reason": "prescreen 19 token accounts"
+  },
+  {
+   "address": "ArRNVhGrj4dYJ6pv4gzpZFzcUzbjjUh4gR4d9ceNLV3E",
+   "reason": "holdings 24, below-$100K 19, value≥$5 0"
+  },
+  {
    "address": "EUuWonS9KAFP6C4AqJL6rqcSxh6MU979RqTymZU4xpWF",
    "reason": "prescreen 14 token accounts"
   },
   {
+   "address": "VVVVVVVVsZ4rgh9k9L5XfvUr8vushK2MHAugFjXzrAo",
+   "reason": "holdings 12, below-$100K 6, value≥$5 5"
+  },
+  {
+   "address": "6t4PKq951aRsVvwjW5BhYSnWU7MYBYFQatLLJJ97dw8K",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "6WPzU3xES8zRofaJiWyH8KsCRRj7sMdK8XhYGcR7p12r",
+   "reason": "prescreen 29 token accounts"
+  },
+  {
+   "address": "GbeaAqkUoKM2An5ySpfc3RmprbbF6dWCZ5MarvVxQvvx",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "arb9FAg5n8u63sXrHSTxNrBBuGf4LnMMMDFFhzCXMXU",
+   "reason": "holdings 814, below-$100K 405, value≥$5 0"
+  },
+  {
+   "address": "GDAtwgeoSik1aAnqPSehe8mgL4fZRhQmYfyxGw5tZ7tX",
+   "reason": "holdings 324, below-$100K 176, value≥$5 0"
+  },
+  {
+   "address": "rrrrrrrSXm7UR5BDSEeinFMxRChfjkrGPdn3zZbH46k",
+   "reason": "holdings 12, below-$100K 6, value≥$5 4"
+  },
+  {
    "address": "3gyx5VfraGtZ3UNHPpMzfYarQg7XBjjd5n31mUchscpe",
    "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "34RNcffZGq8rZGWmxom4xDYraHZkSKMP4KxrAr1CWc7g",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "F85WNpmDfwE7tvpmKjdeqYVYuHXiGTGCZ3QJTJoMwXW8",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "GCvHhEUYQwTJ8jyf8Lc4bv8jBXyZU4LMMsZCobwEPzvM",
+   "reason": "holdings 135, below-$100K 60, value≥$5 71"
+  },
+  {
+   "address": "YpnnUu1ZPHpAzy4xggEd5pBTbu1aDayXuARsYsavNs9",
+   "reason": "holdings 725, below-$100K 440, value≥$5 9"
+  },
+  {
+   "address": "8GWPtNkcs17XqZuiajvAbnDVLHMwqzZPjHp7HhWL8xrZ",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
+   "address": "3uA3gr3MrZARUrnxPDyhiZ62e7As6jnHMJPSDgZqHyVF",
+   "reason": "holdings 184, below-$100K 78, value≥$5 0"
+  },
+  {
+   "address": "2Tp9bRNgwDsmfnkHyGxRdRN8Lk74DriqAKeVgMajZyEv",
+   "reason": "holdings 59, below-$100K 46, value≥$5 8"
   },
   {
    "address": "7A2E8FU5JaH1LPDS6qqrygSFE21FgoCih6MGQhbeNiiV",
@@ -889,51 +3248,163 @@
   },
   {
    "address": "HKR3mic321dcf4W34dYzqtYUEAahPPv8qhSF12a8QutH",
-   "reason": "holdings 41, below-$100K 11"
+   "reason": "holdings 41, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "hnu5iBK8UoHb51UFsH1RYTUAYdrhjHvV5YMTf9T1CYN",
+   "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "FmNYjPAuak5zG9oVTdDRrh3YSetY1HzcwYY8trje6E7R",
+   "reason": "holdings 112, below-$100K 64, value≥$5 1"
+  },
+  {
+   "address": "KQ1zGEBEaPMjQ1Jap2RgD8erQQJhRxjWM411atYnxVf",
+   "reason": "prescreen 4 token accounts"
   },
   {
    "address": "ChoHBFqPgQrm6srUyRsaBboK4LWiC9GvFTSv8b7j4Vo8",
-   "reason": "holdings 28, below-$100K 21"
+   "reason": "holdings 28, below-$100K 21, value≥$5 3"
+  },
+  {
+   "address": "DnQqUqoPmTf3TMHuvrfMrCVzBtDNAvvV1edn5WfqEvgB",
+   "reason": "holdings 211, below-$100K 71, value≥$5 0"
   },
   {
    "address": "rV94RGkEPm39AN61SF138hiaJy9s2nDqPB5yDYCUnTv",
-   "reason": "holdings 44, below-$100K 11"
+   "reason": "holdings 44, below-$100K 11, value≥$5 4"
+  },
+  {
+   "address": "EgSRVuEXnM19mx1qSWFs7W6jfiAnGeSzCVSiu9mMQmz2",
+   "reason": "holdings 1, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "EaCRsQUY2pkpbVJ7M8462kDuZynpxd7pRHZ54zn51Q7B",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
+   "address": "JDJWEC6kTLohcLQiyV5vB7GNvZUwoV9WL1cSqFN3Bf98",
+   "reason": "holdings 45, below-$100K 10, value≥$5 0"
+  },
+  {
+   "address": "CZNsiFCjhmZ396Z3XCbTAm271t4BMGNBrXK9xogdLXL3",
+   "reason": "prescreen 20 token accounts"
+  },
+  {
+   "address": "8Q4S7GUZbkpeJX9AEweK4wTdgM4MY4i2XzAFPG4GgZAG",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "27hEdTBcXMPS4haZYbqmB95n8GD6XxrJEjQRZxcrKmPw",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "7RvSPXt97jm37UVESZjHjqzvj9tME3NMztfQMKVvYBgm",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "9uZzgo7GgTo6jMydwhPmUc2ZzjaJfztPpMkevDwgJ2oh",
+   "reason": "holdings 141, below-$100K 39, value≥$5 1"
+  },
+  {
+   "address": "6Jv4f1YUnLByHNz5prgGU8S1jsThpBZvJs1KGsvcVVf8",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "7cbHRrQkRjAmgaDKkVgLDGRsb1NG7X5g4sGGQMiqLw1z",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "43HuV74oiPWmqrg9YvhetbgnzF5XcrzdNWu42AazDJpK",
+   "reason": "prescreen 19 token accounts"
+  },
+  {
+   "address": "5iK1f7TeyiVieT1NHTbYb4PpB3dDmxoMGRqT7EnFVJKJ",
+   "reason": "holdings 57, below-$100K 26, value≥$5 5"
   },
   {
    "address": "3FBUsToukAY7Gs1hB9WCqaxXcYCxcPN191tiL5iNo9bH",
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "3RwyN8oQbUxbpzhtYWDmNwBG7xtr4dQbPa41EpfF5V5A",
+   "reason": "prescreen 17 token accounts"
+  },
+  {
    "address": "54EiavhVatcFbcRHKm2swd6eB8reyib3kTkDGScoGjGK",
-   "reason": "holdings 1154, below-$100K 282"
+   "reason": "holdings 1154, below-$100K 283, value≥$5 4"
   },
   {
    "address": "9VZ2bYfgCzaeg1fkEo83qTabufBvBiGg2kJEB1Zk5UNE",
-   "reason": "holdings 118, below-$100K 43"
+   "reason": "holdings 118, below-$100K 43, value≥$5 0"
+  },
+  {
+   "address": "B7XwXUuZn9zkRSV17mcn35J77hv91GJpK5jMH3Y7kk5R",
+   "reason": "holdings 1568, below-$100K 836, value≥$5 1"
+  },
+  {
+   "address": "HHKfKBM9UBaWcGLhRvj8LiPD3HFdkUoaskeKqHJNSctD",
+   "reason": "holdings 54, below-$100K 34, value≥$5 0"
+  },
+  {
+   "address": "DiEife6EVgfpjkSMxLHBxoireLBbvsh7YvCsnBnAx8LD",
+   "reason": "prescreen 18 token accounts"
+  },
+  {
+   "address": "F994h3i39bJVF6btEaWpijb7PfWC5iFQ4DyD3A4eeMZD",
+   "reason": "holdings 130, below-$100K 62, value≥$5 4"
   },
   {
    "address": "2CF12SEU6sSCr5VM3QfAVGD4SagRfrH7iQAGznEqwBFi",
    "reason": "prescreen 8 token accounts"
   },
   {
+   "address": "DoTAaTdM3zgfrij8pCALwut4uHkmj5azE3P4uvX5ZTd4",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "2gt2DPF7RbG3wrgAMBv3CEkTjWjT5g2FXgqGR8rx6pya",
-   "reason": "holdings 6, below-$100K 2"
+   "reason": "holdings 6, below-$100K 2, value≥$5 0"
+  },
+  {
+   "address": "3KKT6gGf5mvjuMVzRq69FQpYKpR8yNyttETR8twBwKjS",
+   "reason": "holdings 62, below-$100K 29, value≥$5 1"
+  },
+  {
+   "address": "F121A6gjKT6fjBvpD8YGPPiWZF6yxcDTGnHbBMBVXwKg",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "EEWmhQc6evBRRRg81x28pMzN9rS7rTukwZtTTjRDgQ4N",
+   "reason": "prescreen 4 token accounts"
   },
   {
    "address": "GRY6h8Hgfh7sVpWp925NffYid7FdMoxKzgzERkceRSQK",
    "reason": "prescreen 10 token accounts"
   },
   {
+   "address": "8y71jQggTknbRZ2qU987Qid73z1mgKV8suWXtee8Jfg1",
+   "reason": "holdings 1128, below-$100K 105, value≥$5 0"
+  },
+  {
    "address": "GroJsbxoqinTnu7A6phmjgo3nnJsdPj5Diy1aAeU4qd5",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "GnkTz4LD9r95CT5GNtuZH2w3AJYudT5MCYrQG2Re5dZ5",
+   "reason": "holdings 498, below-$100K 136, value≥$5 0"
+  },
+  {
    "address": "Do3mfvRYfNUHCQ9xReenAHJZEvu6k2r6ZS4hgLodyeRL",
-   "reason": "holdings 6, below-$100K 2"
+   "reason": "holdings 6, below-$100K 2, value≥$5 0"
   },
   {
    "address": "Ckks5wftxER9bdsasWSggkXc1nMVKe2NPoB6chbuLb8A",
-   "reason": "holdings 8, below-$100K 1"
+   "reason": "holdings 8, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "G2upvNYaDkzvXWy7s6zZZhHXj4gtJsfYRHCXY89W2wuv",
+   "reason": "prescreen 23 token accounts"
   },
   {
    "address": "2orH7ubJQgBDq23hivNJgMFu7xa9Z1vdWQ8JHcMnWriC",
@@ -941,35 +3412,147 @@
   },
   {
    "address": "4Kh17PzYMKAmmAefoNAzLRw6tKqRFMtiaoAmnRAs778U",
-   "reason": "holdings 29, below-$100K 8"
+   "reason": "holdings 29, below-$100K 8, value≥$5 0"
+  },
+  {
+   "address": "Az5a69RQdxXxxDqfQCKwY3LPcUEDYCdXpQ4EiZRsLEa8",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "CjWVNin8q3a7JeJWziLsmxqPjUoghfYYf2ZP78Whtw8C",
+   "reason": "holdings 15, below-$100K 5, value≥$5 0"
   },
   {
    "address": "HPCnCckA8NYAfz7dnH5W2tPifH3BCCCGCsNQvLdudPzq",
-   "reason": "holdings 4, below-$100K 1"
+   "reason": "holdings 4, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "BjzeiQyUSjWXtZA18dyMJaGpXViSdeteLZHKBE2vbvva",
+   "reason": "holdings 15, below-$100K 5, value≥$5 0"
+  },
+  {
+   "address": "A7zuzj5ssbCC2RfQxFiLLiKNEDVt8PP1FiRt8N8myGVE",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "CksPNE6jepJkuH1swcPTvf22Ma2Pswe4DapdP1KtFYa",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "GHigB15jr7wZ8GitjD4Hf5naqyUJfMbKa1n1PmSiBhUc",
+   "reason": "holdings 223, below-$100K 129, value≥$5 1"
+  },
+  {
+   "address": "4bi7a67snoAiyUU9hUyJR7maP6xYbc6JGBFDP7LjUDrd",
+   "reason": "holdings 206, below-$100K 104, value≥$5 0"
+  },
+  {
+   "address": "913BdVHvy3jBHSpkx26dMm5yKCbFwLvG6L7bYk8WJjCJ",
+   "reason": "prescreen 17 token accounts"
+  },
+  {
+   "address": "7eHWdvpDyFpMUTfeY8CYxo7WSmmdZGh4k3QH2q64ytWn",
+   "reason": "holdings 82, below-$100K 54, value≥$5 0"
+  },
+  {
+   "address": "71NNKpBHQyg6HHKNypFGfoRCevYsv8o1EodCkFni6rgX",
+   "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "81UmuRrZLUkAXGSQxdJxidgwuSxTvkifi9QRG7SQYZYZ",
+   "reason": "prescreen 0 token accounts"
   },
   {
    "address": "3LkGTjNsF2zWc2ddBPHYyEJJZKqbdHJDgfjztxnjwL5R",
-   "reason": "holdings 789, below-$100K 350"
+   "reason": "holdings 789, below-$100K 350, value≥$5 2"
+  },
+  {
+   "address": "c2bLVAwqC9KvYwXmj228msWXQCnfx1qY89knTEPZP42",
+   "reason": "holdings 329, below-$100K 144, value≥$5 1"
+  },
+  {
+   "address": "3ddSGAoGLmQKMY6ESepKeDC54kkGV2n2ELdNA1aCVjYk",
+   "reason": "holdings 14, below-$100K 3, value≥$5 0"
+  },
+  {
+   "address": "E9X8ZcYVRE22eZPj5EZtdYB6siwsBJNV4prJtfAMubzu",
+   "reason": "prescreen 20 token accounts"
   },
   {
    "address": "4QtP9UvcZF3j2uysKTE8D8GvsjKwZKJn493KZ2FYvnus",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "C4T9Z71rYjF3hEDpuQyJVgReWpvihJv68nZFw6g6AFkX",
+   "reason": "prescreen 23 token accounts"
+  },
+  {
+   "address": "3gm7DUnWYsDwJPXypsrepJPEkhjAbngewNmkCi6VqX2u",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "4wTVV76P7W7LkaQYseqfe1j7YnGU58Yh7keonbGr1Dhx",
+   "reason": "holdings 7, below-$100K 5, value≥$5 0"
+  },
+  {
    "address": "riQWhrW4vbbAuKV4gNEqu392oTcbKQg32V1dUVsTLgH",
    "reason": "prescreen 29 token accounts"
   },
   {
+   "address": "6kkWeBA42zHYkjtuc3H4dWCKoMxCZ5zB2phLRUUVxX2Y",
+   "reason": "holdings 7182, below-$100K 978, value≥$5 0"
+  },
+  {
+   "address": "9mKN5zoWJLDNNqGRnRKDmgJ8gDNFuZv3JKcTsnEN3uJJ",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
    "address": "HJLqkCFiNMUsXvqA9btLXFwKpWgCAXXXmNBFnSELvXSC",
-   "reason": "holdings 1172, below-$100K 257"
+   "reason": "holdings 1172, below-$100K 257, value≥$5 3"
+  },
+  {
+   "address": "8q2BnV7UCB5fYUyEiKQg8GEFnQrHQeuY7YryFzxCTcq6",
+   "reason": "holdings 14, below-$100K 12, value≥$5 0"
+  },
+  {
+   "address": "7rtiKSUDLBm59b1SBmD9oajcP8xE64vAGSMbAN5CXy1q",
+   "reason": "holdings 820, below-$100K 316, value≥$5 7"
   },
   {
    "address": "DHdLHL2M1Zk5H7NBgwGWcR7uqiVLd3UopDYkYnEP2jJ1",
    "reason": "prescreen 7 token accounts"
   },
   {
+   "address": "B1Gu6Ebp7hX1qiX1L4XY2yjA1H87v2og8yrLUr2KsDTD",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "EaP8HJNUNW1ErYMTbdDkvNR3AFUAcrZECL8FUQCom859",
+   "reason": "holdings 5, below-$100K 4, value≥$5 1"
+  },
+  {
+   "address": "4Cifx4NhqmvMQiqqXbFxiLzjXpnnXFQubtXbVikmiiFw",
+   "reason": "holdings 41, below-$100K 15, value≥$5 0"
+  },
+  {
+   "address": "7j9d12ugHHepmg6xMhRpbMid2GCsg2FKzVCargenQev",
+   "reason": "prescreen 28 token accounts"
+  },
+  {
+   "address": "9DfvtagCh8Tdzdivy75pJ5KkKmTTTQDyQx5g2aL5eaRv",
+   "reason": "holdings 132, below-$100K 58, value≥$5 14"
+  },
+  {
    "address": "9N6QdktxFTN4XHXg4MpKxo4FiLK9qDqPqv8Wi6Dr1XfV",
    "reason": "prescreen 13 token accounts"
+  },
+  {
+   "address": "FZes8GaxZnBPxS6QHgrwLrFfki4fWuTohTKdqb3t8upG",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "GwWa54EM52fkGZxyUKKcRHzth1avD73btUzSfJ5PScPU",
+   "reason": "holdings 38, below-$100K 25, value≥$5 13"
   },
   {
    "address": "DqqvEiiB73n1zXULMtUpWkFjgKUQ5zEfqBibsgReVoqj",
@@ -977,75 +3560,283 @@
   },
   {
    "address": "AH2p51KmNK3iZe73YQwT2uGNVLS5MCbCC8XG9YMhqeQQ",
-   "reason": "holdings 11, below-$100K 7"
+   "reason": "holdings 11, below-$100K 7, value≥$5 0"
+  },
+  {
+   "address": "75quu6cHAuz4PL4dqRpqLfn89DdLgWeo5H92HbGCBA9s",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "9DDpGSQCG8pRKQeMbkWMSYhPMGEh1vJ8BZTKjrx7is17",
+   "reason": "holdings 80, below-$100K 56, value≥$5 0"
+  },
+  {
+   "address": "2sPaspyQd5PEriaV1SfwhPoPtWv3VCc6cw21XDjxHwjC",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "EWaXqyvEv8v8rij35kAgxmgAxkz7KV2K6V57JXxNnkAF",
+   "reason": "holdings 93, below-$100K 82, value≥$5 1"
+  },
+  {
+   "address": "DsgFg9NFB632BojA7U6JM9FNuSB23APSMabwcAoDri4B",
+   "reason": "holdings 48, below-$100K 20, value≥$5 0"
   },
   {
    "address": "7C6bBJpKLwjs95L4x3uRF9rnHc2ztefnAgPqZU2qwHXb",
-   "reason": "holdings 128, below-$100K 61"
+   "reason": "holdings 128, below-$100K 61, value≥$5 2"
   },
   {
    "address": "EFEDw6189hwyxyHSQiEMkTjAE9f3BiJ13MbgQWB8QDFY",
    "reason": "prescreen 15 token accounts"
   },
   {
+   "address": "4hZbLDM2wa4Pzp8PgyeMc7Vmdd4bazB7rRi1NkXgnUhZ",
+   "reason": "holdings 216, below-$100K 122, value≥$5 2"
+  },
+  {
    "address": "5cJ43muJ1xU9zwjXaSifTNkSC94wuY9kGupQTK7mdZGW",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "AWxr21P2srfkPLiPpqDYyWsKWR1bpJWtw5beVMiRxwZm",
+   "reason": "holdings 75, below-$100K 50, value≥$5 8"
+  },
+  {
+   "address": "GWtaS2Hn53rYiV1hrm8PpF9f4KHuq683ZHqDH1HQ7tny",
+   "reason": "holdings 59, below-$100K 31, value≥$5 0"
+  },
+  {
    "address": "GrRu8PqiPEZcUYYasYX7vKRwKeNHjxEguLsEWmDqsa5o",
-   "reason": "holdings 72, below-$100K 24"
+   "reason": "holdings 72, below-$100K 24, value≥$5 1"
+  },
+  {
+   "address": "fG1JZbt8uiUDAaDxF9KY7p9M2iHZcu5vc6iH4CEbPZL",
+   "reason": "holdings 89, below-$100K 61, value≥$5 6"
   },
   {
    "address": "38h7Mo673mPWVCJj66Lx6EBSR3eRMMChJRFfL3uSwXDf",
    "reason": "prescreen 10 token accounts"
   },
   {
+   "address": "26R99BB8mP3UGMdu6edoiQJAbik4gtRrbYdTn76iHHyM",
+   "reason": "holdings 1368, below-$100K 554, value≥$5 15"
+  },
+  {
+   "address": "AXPD9xMB6nKEvP5pvhb81c7EeqFxLQcYAptxFfcSQ3Me",
+   "reason": "holdings 5, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "HKDmSmGz1y87zQNxoehVQzHwvzsSGNepERmja9h3arkX",
+   "reason": "prescreen 13 token accounts"
+  },
+  {
    "address": "7KXHafuMuNNtG7F3EPiCVDaHAU8GhC8b1a4XLkpwi9J3",
-   "reason": "holdings 14, below-$100K 9"
+   "reason": "holdings 14, below-$100K 9, value≥$5 0"
   },
   {
    "address": "FTbsKNgYXaWRj1iqhys96oTUCFLuYWEPtU913wXAeGf9",
    "reason": "prescreen 12 token accounts"
   },
   {
+   "address": "54GJV1gUBw7HmasMKDLsuupmbB6RHYKSx8AHvUnmDpDW",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
    "address": "8LK4MoxKoeDcScaHRLeAvWcYTjdFhUmM33v5afVMMQAr",
-   "reason": "holdings 5, below-$100K 3"
+   "reason": "holdings 5, below-$100K 3, value≥$5 1"
   },
   {
    "address": "BD9F4fBe9rgb8ZvrbegvuJ4L4F1zj9zjN3WNzWsKckZt",
-   "reason": "holdings 90, below-$100K 1"
+   "reason": "holdings 90, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "26ooGGTHJwqr56cNg68oQge98LHw7Gq6HQw4grycFtEb",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "EccxYg7rViwYfn9EMoNu7sUaV82QGyFt6ewiQaH1GYjv",
+   "reason": "holdings 351, below-$100K 248, value≥$5 6"
+  },
+  {
+   "address": "Eb7tBAyzQmFNuiDDEh3bYPoDpJaLigGn167YAoMUV1p3",
+   "reason": "holdings 600, below-$100K 95, value≥$5 29"
+  },
+  {
+   "address": "uX5YeqPji4wwdgmMgBxmCu3p31GrFvnF4H4Q8aAzw6Z",
+   "reason": "prescreen 28 token accounts"
   },
   {
    "address": "CcGwppvUbdW4fK9hVHGmKjpxLWdEL3YoJtfcGbuC3BDn",
-   "reason": "holdings 351, below-$100K 117"
+   "reason": "holdings 351, below-$100K 117, value≥$5 3"
+  },
+  {
+   "address": "BFds2g74K9tW8tEyi7545xSNjS5yPPTvZMUFpuo6bhMy",
+   "reason": "prescreen 1 token accounts"
   },
   {
    "address": "GvCcZjF7uzdky9vTpHMYM5iJEYmCGYWtoTKhnNPZYza6",
    "reason": "prescreen 8 token accounts"
   },
   {
+   "address": "9vkGCjCZEGyedBTd8fPtwmL8Le6hM7HqYZ6kpJCGuCGb",
+   "reason": "holdings 183, below-$100K 50, value≥$5 0"
+  },
+  {
+   "address": "JZbT9nn8WmTCwLmyxKQuqDcr7CsbThqgAKQrjQ2Hqge",
+   "reason": "holdings 76, below-$100K 32, value≥$5 6"
+  },
+  {
+   "address": "AJxeihsujZjZVfAda3d7AyqQWZ9fdb5etiPASnrMZhX2",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "FTftfp1MVgx5G34UHRoV5r81if7iRveJBgv7RNtw7GF7",
+   "reason": "holdings 11, below-$100K 6, value≥$5 0"
+  },
+  {
+   "address": "FFKRomDEgYTZXSxMBqFP1UkBUUyK3RcnXaAdQ1kCynA8",
+   "reason": "holdings 79, below-$100K 15, value≥$5 0"
+  },
+  {
+   "address": "EvKuPy4M8sL9RBnLCR9thkSEW6QdLPMwwACJRHcfQGzP",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "54pMUZ5u8Cs1KtjsipENyrtMrhtBHG2eEiXSFe2vL8xL",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "FpR5RsXauqdsGhgdW9C6zmBHMkcT9HJvXJQDhSUa4kYe",
+   "reason": "holdings 130, below-$100K 50, value≥$5 0"
+  },
+  {
    "address": "3LGMeEmdsp4Nviz2nQ6AoAwx1K23huiLqopopc9fSL86",
    "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "9hvtP1gTJzcHiCNFZm9FLGEKgKtzAWZ6xHGY3p9rdTYf",
+   "reason": "holdings 25, below-$100K 19, value≥$5 0"
+  },
+  {
+   "address": "6vqvm8ToA59bJ337yEP5WLYCqVbkCQj7ecViukryubPV",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "9Hty6DXaXFg3HzoUuUPT7RMvY8fYiyXz2hzGybxnqLiG",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "J8yXhUiDfcMjnF1ejaV7Pae7kFUHzxt5vGeYQUqPfuWi",
+   "reason": "holdings 52, below-$100K 27, value≥$5 1"
+  },
+  {
+   "address": "oooooooPcBB4inJg7eRUAJJZJ3NBq7LvHv7Y21uU91n",
+   "reason": "holdings 11, below-$100K 6, value≥$5 4"
   },
   {
    "address": "2CACCYAuRA8TZ7vM8MJQqNmchKc8LP7HpfGYXDsbSG4w",
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "HhLBh4ua4xKTyVVSuRBeRWEhWjc9ABvD7Y8MxyyCNoQW",
+   "reason": "holdings 58, below-$100K 55, value≥$5 2"
+  },
+  {
+   "address": "BSCrfPq3XMWVdSaskd34J2eqEf7jMrEFSeetYCpBBkxP",
+   "reason": "holdings 1, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "5s4pQFquLU4x5UMNwd7Pme21we99eQsJSWSVxArwEwRV",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "93t2SiyXghMUXdtx8asFbGVTb3EPSDzFRqRjCCFmJBTb",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "3rwqYtcGuc1tzmt7qRqNX1SsLX4PDwQv4XRUYD3MEUw1",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "9tjBxqML6g61oF6GxHbb4pWKwfrvGHmyf1TgYJKnPLoU",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
    "address": "8sZna93DLZuejkBsx2eop6V8p5DAPVHWAim3D8P5X1eP",
    "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "43AEHjAyMhkcXzH59czga87VLUh9si2s1oXH1SPrWxJb",
+   "reason": "holdings 5629, below-$100K 997, value≥$5 0"
+  },
+  {
+   "address": "Dv3edFkTh78vzMSeyz4TsP6u7QyCzq3iEu9oGkpyiXT5",
+   "reason": "holdings 75, below-$100K 60, value≥$5 1"
+  },
+  {
+   "address": "Auzt5vzyRrPzkwwrwwuSWVAnu98twg8mJyX25Mb2jpHq",
+   "reason": "holdings 32, below-$100K 22, value≥$5 2"
+  },
+  {
+   "address": "DCAKxnquJnRYHDqp3qzyBS4qztddcbEQsGv68z6boUwr",
+   "reason": "holdings 40, below-$100K 8, value≥$5 0"
+  },
+  {
+   "address": "8CQVrQNr2vaX85qwxjiF6XcxVJbfwgZidPDKo5SRVs1T",
+   "reason": "prescreen 1 token accounts"
   },
   {
    "address": "GabyRUTSz1Z1QAFuiqCvp34w2ZsvuuQwLtgcCtKJYvDb",
    "reason": "prescreen 12 token accounts"
   },
   {
+   "address": "FvC2mLCi5BBKnpy666f5AKkWFwuvuXQrZ3bUUbYC3wNX",
+   "reason": "holdings 22, below-$100K 13, value≥$5 2"
+  },
+  {
+   "address": "9NDCoouff5bmyCfDqb8qpc9hrU4YBS2CEdxWg8MQaYEC",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "56A3HGsuRgXusHEYH6a5hiN2ikZH9PytU7QVf6K8DZdz",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "8sav2RzFs5CcjQeAcMLJnvazCxjJpJwZirMR1sC3VNci",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "5vUgqKewsnDWgdWH41jCz8VvEJ2rN3ichvvRpWAbGcXn",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "F4LyrkbZzBJQcGju3zkDs4q3feCGDAzdET4mrQhzVQ72",
+   "reason": "holdings 77, below-$100K 30, value≥$5 8"
+  },
+  {
+   "address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
+   "reason": "holdings 1850, below-$100K 543, value≥$5 23"
+  },
+  {
    "address": "MScNbeyuQZ1z2SFMUb9rKdavBggadY5r4AAQa2t5j5E",
-   "reason": "holdings 63, below-$100K 2"
+   "reason": "holdings 63, below-$100K 2, value≥$5 1"
+  },
+  {
+   "address": "7jNj82KrWjk3zhcQuWdKKS8izS4XVGdser6CJ9VQSvYJ",
+   "reason": "holdings 124, below-$100K 92, value≥$5 3"
+  },
+  {
+   "address": "52GS4cWb7xiYzXDNGq7yZNWusFABmiqSagCsLeUSMTmW",
+   "reason": "prescreen 14 token accounts"
+  },
+  {
+   "address": "545GFmM11FnHVUaeMYV16jpVjyrejx67Pc722E9aET5K",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "A1w7T9oToRC653TcRhwDzauhXQZJhRmNLiC9DyoXKCJ4",
+   "reason": "holdings 87, below-$100K 80, value≥$5 7"
   },
   {
    "address": "EmqUTERx7xedjcmMpEXXqPttYupvq9Jv291tYqgLqZaE",
@@ -1056,20 +3847,128 @@
    "reason": "prescreen 8 token accounts"
   },
   {
+   "address": "QT4wnHarastgHsGovRPPKsFn2AA5SB7aVbH16K1wbhS",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "9LGjXs2u3c9sVtaJDm22EzyhyzQoPjvaFJHs4LJWg9EB",
+   "reason": "holdings 399, below-$100K 170, value≥$5 0"
+  },
+  {
+   "address": "7zJFsuyZX4jWndtMNRhm1oSDrHrQ4JvyyGi7qdSBB2V2",
+   "reason": "holdings 49, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "8jzB2HEK322ntFCfzUwajUt9hjYA25L9F8LangTcPfMY",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
    "address": "4nE98eYJ4YySNFgz58NyyqwodxExEkbnnZYZmyPNPvu5",
-   "reason": "holdings 505, below-$100K 141"
+   "reason": "holdings 505, below-$100K 141, value≥$5 0"
   },
   {
    "address": "9WCBidLEeqsUEoMXhGoUx5SB6ErikkcfjEVoXbeL9WKv",
    "reason": "prescreen 7 token accounts"
   },
   {
+   "address": "D65UnNJLKSrLa2nWAr5ynwqjHhA5A2Ds1fwjSqZ16mwk",
+   "reason": "holdings 60, below-$100K 53, value≥$5 1"
+  },
+  {
+   "address": "7fX6QK4dkJCunfRVaPMER89twCHmFx1epGzdBhtondga",
+   "reason": "holdings 98, below-$100K 39, value≥$5 4"
+  },
+  {
+   "address": "L9v6E1VmzpisyHQGKVnyfBZ2tLYHVZw94xxq6Zn4VoL",
+   "reason": "holdings 87, below-$100K 35, value≥$5 3"
+  },
+  {
+   "address": "7eszaFYi1ssLKhcuqc5jEgSHD1nL1xGT5wGUvczXcw7T",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "5Bg5s5BDrgX1pcSKWGXyzKCxiU6WKqnxysX1gNh37xD6",
+   "reason": "holdings 8, below-$100K 5, value≥$5 1"
+  },
+  {
+   "address": "Ef5HfZtH91vJDNKG4U7QPsgMYXHJsKeZArDKBeWv5Djb",
+   "reason": "holdings 298, below-$100K 128, value≥$5 4"
+  },
+  {
+   "address": "AvPnLAjoBGDq3ckhQsXVZcbSKV7bsvQh1bC9nB8cGabV",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "HJUNMorKUBMn7gHTUDHYKHufBPRSgNbvHy8FgsD7g347",
+   "reason": "holdings 12, below-$100K 8, value≥$5 2"
+  },
+  {
+   "address": "BbswR3WJ4foGvoetK5NyfZ1cgk1ex6XqeN2ZKEauRvt3",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "3KcPSJ8ouE7H1feoWHmhDwXhLnXhpxP6R6713uytFmBM",
+   "reason": "holdings 1714, below-$100K 986, value≥$5 2"
+  },
+  {
+   "address": "Fr51n6QzRuBnATgjt5QFnuVpE1txERCe5GGgcjoZYC4j",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "DSgpmWtxTqh4HQX5oiJogwkRmQk3EZDbm1tmXAmCE2iK",
+   "reason": "holdings 169, below-$100K 141, value≥$5 0"
+  },
+  {
+   "address": "7tuo293kQWaM2pGuSUNQRts7N26f677tE2vdwRzVef6W",
+   "reason": "holdings 38, below-$100K 21, value≥$5 3"
+  },
+  {
    "address": "J5ihV6CsW8ZBPbZ3sP2SjYhhJtjPCJCD6SifrjkcpH5i",
    "reason": "prescreen 3 token accounts"
   },
   {
+   "address": "CmsTjbYTaJ6VX3fqHNcxS2Zg4iPcG45E5q4X1Z3nFnn3",
+   "reason": "holdings 156, below-$100K 48, value≥$5 0"
+  },
+  {
+   "address": "23c4Pmh7JkBCqnevW7oowGA2nBBg5VMUytgufRyWwaCH",
+   "reason": "prescreen 13 token accounts"
+  },
+  {
+   "address": "8aVYqPTkraF2Yum9dah7iXyakXerGFuiR7yELNSHutUC",
+   "reason": "holdings 29, below-$100K 25, value≥$5 1"
+  },
+  {
+   "address": "6uZVZaeon2U78HMQfZc5wNGBNbukaKXiG4i1bANZmeUw",
+   "reason": "holdings 31, below-$100K 21, value≥$5 1"
+  },
+  {
+   "address": "JD1dHSqYkrXvqUVL8s6gzL1yB7kpYymsHfwsGxgwp55h",
+   "reason": "holdings 1155, below-$100K 304, value≥$5 10"
+  },
+  {
+   "address": "AFZmaYqLfrra5HLwFpzMHGSbHapjyFaYDR2MctmhqXS4",
+   "reason": "holdings 52, below-$100K 35, value≥$5 3"
+  },
+  {
+   "address": "hPLGuUgWqXJAR3vyV68GvUm9zTXgGqSe3NxAQqHvR5x",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
    "address": "AKGoP8EZo8urVhmJbHS8bwfdPx4ThQ47M1Bo2KBeL642",
-   "reason": "holdings 28, below-$100K 11"
+   "reason": "holdings 28, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "3HRospuJFML9mDRYGvtr7Bw2Gewzd8bPPZzAy6Yqcm1T",
+   "reason": "holdings 2249, below-$100K 1000, value≥$5 0"
+  },
+  {
+   "address": "GafFaZrgjrSibsmHcFkvXVKM68MCcbbAfBYwaYQ54uFw",
+   "reason": "holdings 3, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "61Qr2ccvrE7Sq7Lmbh4Ynzqpgpe46AzKNZXbGszhNzE3",
+   "reason": "holdings 208, below-$100K 6, value≥$5 0"
   },
   {
    "address": "AL1YvJzPUKXwkkYNJbuMkkQNCkyfdVPsYJfZe7JLvLdH",
@@ -1077,7 +3976,11 @@
   },
   {
    "address": "E8bTgCfQLMSrJ6wPaq3GsRaGopzNzGL7RPCUYqRUHSFM",
-   "reason": "holdings 914, below-$100K 127"
+   "reason": "holdings 914, below-$100K 127, value≥$5 4"
+  },
+  {
+   "address": "2eNPY86oUZjsqNCZ1gPYPgSGMh4M4FnbkHCyFad3QQ6x",
+   "reason": "prescreen 0 token accounts"
   },
   {
    "address": "496oiLP3mK9oifVHt7sBB5dcPEzGX2zJ6ugvxrB8UDd9",
@@ -1088,12 +3991,36 @@
    "reason": "prescreen 10 token accounts"
   },
   {
+   "address": "gasTzr94Pmp4Gf8vknQnqxeYxdgwFjbgdJa4msYRpnB",
+   "reason": "holdings 760, below-$100K 269, value≥$5 15"
+  },
+  {
+   "address": "8miC7WSLE3nXN893KU9EJ64Mq5obL2BwKP5upMhbhjTs",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
    "address": "Dt6Mjec3iRnHPuxXXq3Pkqqdpu7kHRM16TQxpPPbXxH1",
    "reason": "prescreen 1 token accounts"
   },
   {
+   "address": "8UdFswHRckJrRy6Ygz7X1A1vkpFxxdoKciC6BPTfxK58",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "2ov6PXx49nTPhSQfGs6pBg419s4ciUQohQY74QxaDWGS",
+   "reason": "holdings 33, below-$100K 29, value≥$5 11"
+  },
+  {
    "address": "B6TMop1UChPiBTaqbfeopD4nJnWyfxEphHdBxYJuSzCM",
-   "reason": "holdings 185, below-$100K 52"
+   "reason": "holdings 185, below-$100K 52, value≥$5 1"
+  },
+  {
+   "address": "H4yHKvbqethH5CFwc5DUjErHETWQcDBSyB2vkXbdGX7r",
+   "reason": "holdings 31, below-$100K 18, value≥$5 2"
+  },
+  {
+   "address": "Gk5d5yWRSkLMUvjPmcP6sRgi6RG4V8PVVejfBivVeRBj",
+   "reason": "prescreen 4 token accounts"
   },
   {
    "address": "8sZmmRh9dcAJxzjjcEkEZ2iQgyn9P1SF9faBHeEFijzN",
@@ -1104,40 +4031,188 @@
    "reason": "prescreen 6 token accounts"
   },
   {
+   "address": "HoaX6Vish2t8HmBsn1mizDaho7sQvUJG8wJghpG94Hhd",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "F3kGyPSaQ2tBwHc9eBVAm1Ea3rPwBEd95egCM6Cr527p",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
    "address": "FjWzSLdDQuzmfYjw7PFSvt5HYYFTxoGsvDin5uRcUfHk",
-   "reason": "holdings 34, below-$100K 25"
+   "reason": "holdings 34, below-$100K 25, value≥$5 1"
+  },
+  {
+   "address": "8UPrjMtsQPkEncK5VdfAJGoV7Mm3acbre9WgrpJ1bep7",
+   "reason": "holdings 30, below-$100K 12, value≥$5 0"
   },
   {
    "address": "KLeePHjXpUeJdyzB1fGueHs68ZiLAWaBeMWDKtbE5Ww",
-   "reason": "holdings 1064, below-$100K 432"
+   "reason": "holdings 1064, below-$100K 432, value≥$5 8"
+  },
+  {
+   "address": "AhpyzAnNFWDQq17hbCZoRwtun1TCZ46aAv1DZGQz4w5V",
+   "reason": "holdings 315, below-$100K 128, value≥$5 2"
+  },
+  {
+   "address": "ACeinim3jJDw93jBtKiyKQRybHRzWwz7TzPpweTPEr5H",
+   "reason": "holdings 38, below-$100K 27, value≥$5 0"
   },
   {
    "address": "CRxHUzYn6PHePX54S9uZJmnQATdE8Cxo3jzyroZVqejP",
-   "reason": "holdings 23, below-$100K 11"
+   "reason": "holdings 23, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "FipVi37b1ZvvdKFDY3Am3rztrN6R1Vzj7qtitYAkyhj",
+   "reason": "holdings 134, below-$100K 70, value≥$5 1"
+  },
+  {
+   "address": "AwgVoyFwAwB8vH4KnsRCGdfuaCoVHmmrT7okuLJv38dT",
+   "reason": "holdings 497, below-$100K 318, value≥$5 8"
   },
   {
    "address": "9hxfKP7eYXXiPE63cFVgjp6FgNcE7nG5y3TU1djahzGb",
    "reason": "prescreen 2 token accounts"
   },
   {
+   "address": "H6sAitckAafFpUobgzV4ixLGdDKBadVzZRCc9zYrKBix",
+   "reason": "prescreen 8 token accounts"
+  },
+  {
    "address": "H8hrBj8uL6JXSiHMU59QqbsWuxTV5xcXc5AevhmM3KYB",
    "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "JBubxSpBY9oQY5X8SU1vP8QveXzHBhhfsNRvBMznuuVK",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "FgYBBFLQGMjXKrUQiyQucEDCA2t2pEQLHDL5Jz5KbcGQ",
+   "reason": "holdings 10, below-$100K 7, value≥$5 0"
+  },
+  {
+   "address": "6EwJmRd6qQ3kNPGVxiz9R3kSRSDbJFBFd6gkWNvRfixG",
+   "reason": "prescreen 16 token accounts"
   },
   {
    "address": "HLtnuk5FLQr48jSpSw41xwaEqZ3MoucT1hmVzccToQZE",
    "reason": "prescreen 0 token accounts"
   },
   {
+   "address": "4NiGG4Z6gX1khrs77QyTe8hLxP72DsxgtkYByAuPD7b1",
+   "reason": "holdings 36, below-$100K 14, value≥$5 4"
+  },
+  {
+   "address": "G5nxEXuFMfV74DSnsrSatqCW32F34XUnBeq3PfDS7w5E",
+   "reason": "holdings 4495, below-$100K 974, value≥$5 531"
+  },
+  {
+   "address": "6VNzaCFZYdW8F5NgJTkE8e53RLXmkzLKfiUBDrdTzEh2",
+   "reason": "holdings 76, below-$100K 20, value≥$5 0"
+  },
+  {
+   "address": "NjM3Ec6QZ8bV1zYsKpW8HpTEEskCv512aooM67g4v2Z",
+   "reason": "holdings 694, below-$100K 221, value≥$5 5"
+  },
+  {
+   "address": "8jDNkrB5xwERJSYZFdxMNFf8etYEpbnop4dL8tNiU5Mp",
+   "reason": "holdings 152, below-$100K 44, value≥$5 4"
+  },
+  {
    "address": "2HqvC4CaKEeYbPet7Ym93ytFGL14PCY6YrniPF2j7BxL",
-   "reason": "holdings 121, below-$100K 17"
+   "reason": "holdings 121, below-$100K 17, value≥$5 6"
+  },
+  {
+   "address": "FkpuojMPFdWMog8vFgVHyR1NTfSewjHN1ZAoUsxPFyB5",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "8fXMzocqodLS1wpr75o2Qr99RYTMTAxX9wsYasRsyfRK",
+   "reason": "prescreen 18 token accounts"
+  },
+  {
+   "address": "7oaY5wivuZsPyJCt8c18bHitdKTJTE1Y3D4gpTvMu6Yq",
+   "reason": "prescreen 5 token accounts"
+  },
+  {
+   "address": "9RBxZL4zmYfaTzkdGwGNxyGAXK8WjHAoCAXvG62cdAKW",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "K1tChn2NETQd9cCHe1UmUyWP3rDA92gP1dH4nNyEJrx",
+   "reason": "holdings 845, below-$100K 293, value≥$5 4"
+  },
+  {
+   "address": "4mjoVhDxuhnWCrbWUzSCDuBKdoFra7i9p6jgi6eE75dm",
+   "reason": "holdings 51, below-$100K 21, value≥$5 0"
+  },
+  {
+   "address": "EuBENJ7r6JotdF8tQ7476qAHFLH8Uc6no5uk4H1jzjLa",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "CEEXTqHaqbVriXoW4uvdaPShkMaHg9AWnFXLS1nS887C",
+   "reason": "holdings 896, below-$100K 161, value≥$5 1"
+  },
+  {
+   "address": "3aiQdkhuFw33m8bHYMrUj6iUEYiabTzAXJe8UPtNhmiC",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "Fpp2vi34LvZQuKJ7QBXX4RLntpPcKdzoQxuYwydXCkQC",
+   "reason": "holdings 16, below-$100K 12, value≥$5 0"
+  },
+  {
+   "address": "7jdWd3ipx2e1RtmjtTAdm3N6e45jCruxge7cpWwkNjH2",
+   "reason": "holdings 12, below-$100K 9, value≥$5 0"
+  },
+  {
+   "address": "AXgzGEvbgaFeb1xhdXkQc5D5CehZUa89ci2F9ugQPLaA",
+   "reason": "holdings 102, below-$100K 55, value≥$5 4"
   },
   {
    "address": "HCh7y2SvesWDCSTxuxhhaT1GjW2YjEwugfMFKbXo86Ci",
    "reason": "prescreen 12 token accounts"
   },
   {
+   "address": "DzpdcGegX3Pwq1JQUHv8obFfYgjUXnzztreA2r7dJyGG",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "7JS22KCfQZn8E2YjpWUeA6GY4te5aWAEkZJK8emucXb",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "HUpPyLU8KWisCAr3mzWy2FKT6uuxQ2qGgJQxyTpDoes5",
+   "reason": "holdings 13605, below-$100K 995, value≥$5 33"
+  },
+  {
+   "address": "3jLdRpGX8CXN2BjUCuUZMQx3pRBLEd2pWm1ZEVGgfp8g",
+   "reason": "holdings 1, below-$100K 1, value≥$5 0"
+  },
+  {
+   "address": "8NgPgTw4UQ2rNDiawb2DZQusAdJ7Sn6seKtqCCMyygFC",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
    "address": "9btrVYZHn7B54f4PK2MLsyx6jcTWx4KRzsCvT9THEM6V",
    "reason": "prescreen 8 token accounts"
+  },
+  {
+   "address": "3tCUr7Sgyi3mpQG16M9dd7AGgCu5YyNF1nstjzirCgth",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "benRLpbWCL8P8t51ufYt522419hGF5zif3CqgWGbEUm",
+   "reason": "holdings 1698, below-$100K 722, value≥$5 13"
+  },
+  {
+   "address": "9hFJoJDsvTzFQW7Fr2MDbW5sgieipVBjJtL46DvkeJgQ",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "E2eQwWea594motM8NWPdQW8pzRjnruBTKMuGFxdk1wka",
+   "reason": "prescreen 9 token accounts"
   },
   {
    "address": "HjWt31D3RCfeb9yat2mwJ4rU37MSHFa1avZG1Q1QaMXn",
@@ -1145,11 +4220,519 @@
   },
   {
    "address": "BM2AdpxSCd3Wyrqsf371VnpssJHq3cKe3z24jpvcDrSo",
-   "reason": "holdings 20, below-$100K 5"
+   "reason": "holdings 20, below-$100K 5, value≥$5 1"
   },
   {
    "address": "j1oAbxxiDUWvoHxEDhWE7THLjEkDQW2cSHYn2vttxTF",
-   "reason": "holdings 279, below-$100K 58"
+   "reason": "holdings 279, below-$100K 58, value≥$5 3"
+  },
+  {
+   "address": "2F7TtCdYFWf2byGcmWtHxiGTQB16UtB8QEcrH8y68Xxm",
+   "reason": "holdings 134, below-$100K 125, value≥$5 7"
+  },
+  {
+   "address": "9VHMGDQWZDqBnnaEXXZFQndhaZHZipgXSymp48af4JQu",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "7eC9uEzgYYbvSk7maDYAYVSNgQJ1B2XAr2vvLedU87Z2",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "7YNsNFej3oQi1H5USeGsWhWPFVCNuXx5ZL39yxue2zko",
+   "reason": "prescreen 25 token accounts"
+  },
+  {
+   "address": "89CT2A1aNoSjcqyKSPwS9WtLV6n86SvrZi2pCMLr9NHs",
+   "reason": "holdings 1, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "8jxJrNGpb9bnYy7xtWa6eVRi6MenSSmXhKmismgycLqF",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "6CpJmT3EQ688KRE2kZSFcBcwRnjumuM6h5zp9u9p7tE7",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "CLnaGQZQpJkzpqQByR2z5Z4rkWWG8LJQhTFAxsFjdVin",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "6oMRGe4XEK8ah1W65tRziPLYkr6qSwdZUexELe4EfWkW",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "FkdDHrM8j8psKbxuwjV1jBKCM2JGPygkj7WCX8sSCzNm",
+   "reason": "holdings 1425, below-$100K 763, value≥$5 2"
+  },
+  {
+   "address": "CgptE1zEU6ofCcreA6kFBb9rCUKoVzhntjhAaLQ2yAgj",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "JD25qVdtd65FoiXNmR89JjmoJdYk9sjYQeSTZAALFiMy",
+   "reason": "holdings 1648, below-$100K 446, value≥$5 12"
+  },
+  {
+   "address": "DJqt1M48cb5UVSEzc83QeyRVP2NBL8XmamAaxG9ST4Nc",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "7LGu8Vf8CEA43zjFVezeA7jPB23j2JZ61Hz1e8VfqBTi",
+   "reason": "prescreen 25 token accounts"
+  },
+  {
+   "address": "8WezfCKG5VE2e2Z3cBA5btxycdf3uyZu4krzJhfjSVam",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "HjjhSHoQPg2smsB4GxbVGW2hT8nm7748azFsJ4q5VHKX",
+   "reason": "holdings 7, below-$100K 4, value≥$5 0"
+  },
+  {
+   "address": "9UV5CnzPKfEXBhXb7Gy4QQzCSqNZDjXnxnapz3zbaRa5",
+   "reason": "prescreen 13 token accounts"
+  },
+  {
+   "address": "HyRdQDPCmemqAPagfs2KABBkTxK1YRNEJFhXEfrMzPke",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "HnbHTzCdjZVWo9g5A6bn8K5a3Az8vMWf3W3BZY8SU96x",
+   "reason": "holdings 18, below-$100K 14, value≥$5 2"
+  },
+  {
+   "address": "BfoNt3T7RfuM1DJWw7kZ2JwicZVGhzWpCzhsx2XmHB1y",
+   "reason": "prescreen 13 token accounts"
+  },
+  {
+   "address": "8TQutktj6cg2XpGdTVW3WxiJfvAbja6mCxDd9Pp8VLEJ",
+   "reason": "holdings 78, below-$100K 45, value≥$5 0"
+  },
+  {
+   "address": "7hGPfsG8TQnrJ8wqfnoY5v9kaRY7ScPPT1mm4iBbPwRn",
+   "reason": "holdings 188, below-$100K 62, value≥$5 2"
+  },
+  {
+   "address": "FVPgsXhXRxmgBNx3a3LZJEYdTLZf7eb4s5wgqb5TReYA",
+   "reason": "holdings 294, below-$100K 53, value≥$5 0"
+  },
+  {
+   "address": "H3cPyRGXwmReAMB78A8guetqPJLekVXM5DXK92ueCLfE",
+   "reason": "holdings 70, below-$100K 21, value≥$5 1"
+  },
+  {
+   "address": "6TLGYDawCa6sHQ5aVXETsm8vr5wgMeHSYjczGPnjt7MQ",
+   "reason": "holdings 59, below-$100K 39, value≥$5 3"
+  },
+  {
+   "address": "EgitsRVTZ3fa5z1v7JgogrY1fX4FH6AvWYJXe5se66pi",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "8pY1AukbuPgUE3EetyLa59rFLMimJGT94ZzbMEZcQF4w",
+   "reason": "holdings 22538, below-$100K 959, value≥$5 6"
+  },
+  {
+   "address": "DLGMPaYGJMdXxTwKDMkEQ9ZsdYWNnJuaxqnwgXSz4GgG",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "JB72mP3neqFzwZPZyS2QSMRSdtmzRyZV8nwfMJbjyW66",
+   "reason": "prescreen 27 token accounts"
+  },
+  {
+   "address": "3TW7roAaP3eUFbV9c7NB2kx6T3xD68f9iWMthsc2s9bv",
+   "reason": "holdings 39, below-$100K 22, value≥$5 2"
+  },
+  {
+   "address": "3mRETTvSighRtKbXGUctadeqRFsqbF6c9SQkZ9eEA2NV",
+   "reason": "holdings 21, below-$100K 6, value≥$5 0"
+  },
+  {
+   "address": "Ey2HKxsvovhmQ1e7KMBkBY5ePJmnJhi7yNbXuSoKQKQb",
+   "reason": "prescreen 25 token accounts"
+  },
+  {
+   "address": "E3tRb72adt8kuVRMxavQCFszCwzSmHvXNA4UvNucUy7i",
+   "reason": "holdings 32, below-$100K 13, value≥$5 0"
+  },
+  {
+   "address": "6uPuFvZjgjY5tEjy7eCjUDfk9EtCsNLghHS9Wgy6LH9R",
+   "reason": "holdings 38, below-$100K 24, value≥$5 1"
+  },
+  {
+   "address": "8CfJ9NQG4joyMoriM9eJE7QqbuY4A6NLM82J1S6FgxdW",
+   "reason": "holdings 37, below-$100K 20, value≥$5 0"
+  },
+  {
+   "address": "7Mv1r1fp1WsfFrkgXeX7N3yyv15N1vKTpugDhgZysKrA",
+   "reason": "holdings 994, below-$100K 551, value≥$5 1"
+  },
+  {
+   "address": "GxDC9e7SP9mzhDo4re5HbpLa2RW7gB9DtmThx4i4pXSq",
+   "reason": "holdings 702, below-$100K 467, value≥$5 8"
+  },
+  {
+   "address": "6dhrG4ixKsqHByajE4Ur38by3g3P2GZKMqaZXytSt7ij",
+   "reason": "holdings 51, below-$100K 23, value≥$5 2"
+  },
+  {
+   "address": "Diy8pZBULYHPqh9zhXA9YhNnoznZ9vCmogmAz8jDPAmP",
+   "reason": "holdings 43, below-$100K 18, value≥$5 0"
+  },
+  {
+   "address": "EGkSh4Kiyh4UeWgmJsWscToJB57dBYpcPLYvUPPGztAu",
+   "reason": "prescreen 22 token accounts"
+  },
+  {
+   "address": "F1chUYt4XB84bF6MzfHgU2dtoWNyAXGdCfzDBLR2EM5s",
+   "reason": "holdings 277, below-$100K 67, value≥$5 0"
+  },
+  {
+   "address": "7MBoioY9NNPVYCNUmdKzVfn4upSC4tzqgM8WUFtZ2gE2",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "T7DKBgqpz5QKvmXhoPXwGsUQhKrFKSSZXaC9oqFgswE",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "87ePmKUYLRtNavTLFKwKsUi5TZSfbrjetZNsfDsUS2oj",
+   "reason": "holdings 12, below-$100K 7, value≥$5 0"
+  },
+  {
+   "address": "2rqmv4iwwPJTQkosoxPjnuHrwDoxfWhexbMgLWuvYM72",
+   "reason": "holdings 15, below-$100K 8, value≥$5 3"
+  },
+  {
+   "address": "GEDfbcT3p9kYYvYPtrKEbremff3yFxgChf7PWGr8eZy9",
+   "reason": "prescreen 24 token accounts"
+  },
+  {
+   "address": "HdxkiXqeN6qpK2YbG51W23QSWj3Yygc1eEk2zwmKJExp",
+   "reason": "holdings 2124, below-$100K 908, value≥$5 2"
+  },
+  {
+   "address": "Dx2sZSx6Lw8oexkdCVQipN2QJujzx6MuCka2b6a7aBXs",
+   "reason": "holdings 28, below-$100K 10, value≥$5 6"
+  },
+  {
+   "address": "9ET8NYgFBJzjH5HyjD11VAdz54Dr6nuS1Mdn43zAyAnh",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "FJu1ovsAdX4TyTabN3aymxmVk5sfazap4QqfRXes3MAo",
+   "reason": "prescreen 20 token accounts"
+  },
+  {
+   "address": "CfEfApHn6u2ZpaPRTnMzjemJBFFpAJv8o5DtZf5dhDbi",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "BACzkYxmWgu2ZYwLbnXHP222a5Y1tjVdRZ2DwtpVuPRA",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "H8LNf4JUfZ7rUErRoXZ3bgw4FkPpxd9AKi65ziiWjGPZ",
+   "reason": "prescreen 15 token accounts"
+  },
+  {
+   "address": "BYooqoobjBJ7hRaQQNb5YCyRcAit9K8GKS996VCVwqTw",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "6Ci3RwK7MJt2uFbezihFD8qbHfbt7g1Cw5VngndFQqg7",
+   "reason": "prescreen 23 token accounts"
+  },
+  {
+   "address": "GST6t7fKFwHBRuwoLRzQfPmjAsjwzUye5PpnqsXdD7Wr",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "CeoCwtBxFTDm23C3fbJrhDFkYzJaaXgR6qubif2BRBDo",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "FbLFKJjinHzsb46MzjxPTfZ7XrajwUV2Y3kY7Z3urDV",
+   "reason": "holdings 4, below-$100K 0, value≥$5 1"
+  },
+  {
+   "address": "DCAKxn5PFNN1mBREPWGdk1RXg5aVH9rPErLfBFEi2Emb",
+   "reason": "holdings 1020, below-$100K 555, value≥$5 4"
+  },
+  {
+   "address": "B9oKseVKRntTvfADyaUoH7oVmoyVbBfUf4NKyQc4KK2D",
+   "reason": "holdings 50, below-$100K 11, value≥$5 5"
+  },
+  {
+   "address": "7EXC2dNkhXu5AMai6S4kUVv5uLt3Jy57LJ6qNacfyy4t",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "4BPjzdBAsBbqPzubeRH6ksbUQjmP6ySvcufmLcaW8Yvj",
+   "reason": "holdings 442, below-$100K 324, value≥$5 1"
+  },
+  {
+   "address": "8u5J8ttqvCMogP2biv5tew8D7g3GcTX7cKg7uzFVPaAU",
+   "reason": "prescreen 28 token accounts"
+  },
+  {
+   "address": "7SajwYhAJSEyH2QWSDt5hGvnPwMfuciQw71fgKkXoQsf",
+   "reason": "prescreen 21 token accounts"
+  },
+  {
+   "address": "Gs14xp1gR3Yg1Tn54cpuUREB4PQF9WcfrnA1Tu9sQajS",
+   "reason": "holdings 121, below-$100K 78, value≥$5 0"
+  },
+  {
+   "address": "HYWo71Wk9PNDe5sBaRKazPnVyGnQDiwgXCFKvgAQ1ENp",
+   "reason": "holdings 576, below-$100K 329, value≥$5 14"
+  },
+  {
+   "address": "HvFdDWS3RqymRAVx1ZdoL2RjiC38r5dtt19Z8op5jqDK",
+   "reason": "holdings 5820, below-$100K 773, value≥$5 1"
+  },
+  {
+   "address": "CSJEoKG355deoZwJssNcJa3icY9a8ChonQ1rGAWHNMCF",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "AW8QqP1GZ8AkTG9NGjLpSBjvCgdwiabAaJhEwhbgn19C",
+   "reason": "holdings 207, below-$100K 105, value≥$5 1"
+  },
+  {
+   "address": "7Mfcbu65yp5DSyup4pwkYSPYUrdiffuwremrL2NJqdde",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "CuKL4xtmXJQY3AgX5HUndBNSmiEYzriYryHquQbAX71r",
+   "reason": "holdings 40, below-$100K 18, value≥$5 0"
+  },
+  {
+   "address": "8h8zPbirgnYbF4QSERABVam4PP7LunFo3ep9ZyLBNa1V",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "8s8QhHD8LWB9bUtMKNckUdPgjbVNaYVqb3LFMxz4u5JS",
+   "reason": "prescreen 29 token accounts"
+  },
+  {
+   "address": "GcMeNvLEREF6JvaNmcDL6xr4EaHZhuHaLw2EjuxsdTfL",
+   "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "89CZGhLtaW7p2PF9L5mhzeqXDhmk5mUczYdNRsCrEaVo",
+   "reason": "prescreen 20 token accounts"
+  },
+  {
+   "address": "G5azf5XPFgwFDj8nJrV22ZTwJcps9GWDiYdWwj4uDJCR",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "CRAgP9HtVWkBNtngEy626jprCzK9jhxvagpj1ZyXS59Q",
+   "reason": "holdings 26, below-$100K 11, value≥$5 0"
+  },
+  {
+   "address": "EnbM7QD5HeN51TS6J8qQqsuim5CcN5c7oS5f3Soqwrh3",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "CLx2WeDcuhMcq2opN62YRjtq6QEAj6LbxSozBe1gpb8L",
+   "reason": "holdings 52, below-$100K 22, value≥$5 0"
+  },
+  {
+   "address": "7tkKyegpy8ZYVhrcsM8NNUTSUtqUYxM2Jzz8LMUMojLM",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "3fAyWreS6dPh2GJJEUXXWd81mDL3QK8hwPZBzrYoQZ4D",
+   "reason": "holdings 223, below-$100K 76, value≥$5 11"
+  },
+  {
+   "address": "8CUtTNVFzicv5R5KxY4JCrkpkwTCupFKRDEvqVDVu9Ku",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "D4FHGruMX1x4E8xTHZDRaPsYXuaQX6o7xWPKdhU4vqRa",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "58QcVttBcp34kiWpyytTgD7p2QN5i3EXP1aDuBBXFQdk",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "8PzhKnUMXzB6c8xBPfBCrGZTZMdtSEGedFL69VRhuG2p",
+   "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "34oncF662oZDgbivnQaAVbHmSS3PHDzo2J4CmcjuPSaQ",
+   "reason": "prescreen 2 token accounts"
+  },
+  {
+   "address": "6SQ58vJZda3PrUg3WjGHQ9AMTgXoHrqzEU5qEjtneYUm",
+   "reason": "holdings 0, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "BLospTp7vGtCVW5yz1hAKu4hapE71DZFbBybXP97449u",
+   "reason": "prescreen 11 token accounts"
+  },
+  {
+   "address": "4AVzv8Tp3nFyALTKYHzdTjtN9GgTCKAJ6UE56Foft3Ak",
+   "reason": "holdings 22, below-$100K 11, value≥$5 2"
+  },
+  {
+   "address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+   "reason": "holdings 11557, below-$100K 751, value≥$5 2"
+  },
+  {
+   "address": "RaVenxw8kykBbW7KGBaBsb7fDkkBYK4uJVDSFun6ZxR",
+   "reason": "holdings 467, below-$100K 322, value≥$5 0"
+  },
+  {
+   "address": "68BfHVpHPPwPZo9TBULNESuqCvy2sYbqBmxZwcPEtbp9",
+   "reason": "holdings 30, below-$100K 17, value≥$5 18"
+  },
+  {
+   "address": "HWf2ADezWhM7ZjRVZ95nzXsJwote8Kh1Ug22S7dgMjVU",
+   "reason": "holdings 3, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "BTJxR6R647xr33PCNKr5jeQFA9gxuaGw3wHxugRj38tF",
+   "reason": "holdings 40, below-$100K 12, value≥$5 0"
+  },
+  {
+   "address": "F3X1e5ZoVUz9B6YVKSzvWVWcqwB6Lv5iH6WJPQyVTike",
+   "reason": "holdings 25, below-$100K 15, value≥$5 0"
+  },
+  {
+   "address": "2WKh5TUPZNjCbRBa4dvvaTAgQfCGj11kVLovHFQjP2qc",
+   "reason": "prescreen 3 token accounts"
+  },
+  {
+   "address": "9mhJxntCVm789K95Wz2hGdRgB6RmV2QyTZKA8d7YYvJv",
+   "reason": "prescreen 9 token accounts"
+  },
+  {
+   "address": "6a56rfiiGLy8FUCo1eEWWsgakr4y7u7m8EDRTGxtLQ1p",
+   "reason": "holdings 14, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "JD38n7ynKYcgPpF7k1BhXEeREu1KqptU93fVGy3S624k",
+   "reason": "holdings 1669, below-$100K 477, value≥$5 13"
+  },
+  {
+   "address": "HdFwcsg9L34wdM5KEbrSafmZyoV8J8AASc6xobJR4oCk",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "ANTHq3ePnxNMLVibWCAtt6X6ZjhNZQm6nctkqgk37DGB",
+   "reason": "holdings 424, below-$100K 243, value≥$5 3"
+  },
+  {
+   "address": "8h8A1KHKGXXP4uMYiU9myodo3xmuob5ctz3u1mMcHx6f",
+   "reason": "prescreen 10 token accounts"
+  },
+  {
+   "address": "HL2kH8yaDDQZxA35uc6TFTBoLpes731WKoPZUM2wUWVA",
+   "reason": "holdings 1027, below-$100K 793, value≥$5 0"
+  },
+  {
+   "address": "9dUCS13YBDisAUd64nJzpjkE5GbLF1RiDEPizV9s9vrD",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "EDJRqSyYHFsbKw79j59DnoG27wSJH13s4epYptmPiEBm",
+   "reason": "prescreen 14 token accounts"
+  },
+  {
+   "address": "HWH5ufhjnPDUGcY9kF72EAGmP2KRHAL1vLLXuBK6sk8v",
+   "reason": "holdings 257, below-$100K 99, value≥$5 0"
+  },
+  {
+   "address": "CunMK2pSgWncd8KppkK7YGYqakEBcFJotfe6113YAHjY",
+   "reason": "holdings 12, below-$100K 2, value≥$5 1"
+  },
+  {
+   "address": "GqJpZnAvH2FXqQrcY7Bktwf8js6aCBWuWAdApYr648yA",
+   "reason": "holdings 19, below-$100K 2, value≥$5 1"
+  },
+  {
+   "address": "AVYcBZN3kWqKhcrLgQoDHNkr3oJyMuz1RjGRjbZpmsLF",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "GXbc6g9JnZBpBFE1cV18iWCP3r91mx7pWtaZDb1gPv6d",
+   "reason": "holdings 72, below-$100K 46, value≥$5 11"
+  },
+  {
+   "address": "HnD5uTHpTh3mgPZsm5BP2zwtPtbLZVUPkDJgLhtHsULV",
+   "reason": "holdings 16, below-$100K 4, value≥$5 0"
+  },
+  {
+   "address": "ACpjFdiz7PV8jM9k1qUHrzzqgsvFjXSSRkTGft48kSBj",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "2Lj6CE3v3Mv78eBK3UsoGj5AMthPM9KeSo8NgoRtgmny",
+   "reason": "holdings 74, below-$100K 25, value≥$5 3"
+  },
+  {
+   "address": "6sTp2g45HucY949UuBmieedFtE1qa3f8MnexYDrz2Kp8",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "F7HFLNYmC1NA8LoqiCSFjH5NzLfJxUJRM756ph724xh4",
+   "reason": "prescreen 16 token accounts"
+  },
+  {
+   "address": "FjaLp3xvzP1twz6gJuTk4RH9DXnyxqRirAfNVUgQSJsD",
+   "reason": "holdings 71, below-$100K 29, value≥$5 2"
+  },
+  {
+   "address": "KtrMwNvtv1VimZsTR1chU1Ym3ococBk7X6AXRzaSaPd",
+   "reason": "holdings 11, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "DKAz3cbzo7s23AjLj5rdpEqjTEA39RJ6aNKgvGH6gTPW",
+   "reason": "prescreen 6 token accounts"
+  },
+  {
+   "address": "HR1dH6zzhmRJfmyuexm4tBxSbL66RMd47A31Kyj75rD1",
+   "reason": "holdings 83, below-$100K 66, value≥$5 16"
+  },
+  {
+   "address": "E296bYmGRNrcrgDdRZuJ65yXXg7SbEvFxK8QfVRA5aXs",
+   "reason": "prescreen 0 token accounts"
+  },
+  {
+   "address": "DcVjckLUGNvwVPfDxx7sKSgBYXok8cj1XiZ6PDpcmsp7",
+   "reason": "prescreen 7 token accounts"
+  },
+  {
+   "address": "J8x1soiC8PQqVfQdioowPLaYQYghAwX9Uac1iQDY2RVd",
+   "reason": "holdings 11, below-$100K 0, value≥$5 0"
+  },
+  {
+   "address": "4kBf6RvM32a7hAP46SD9qkit18ksRbodsxh39dxfdshD",
+   "reason": "prescreen 23 token accounts"
+  },
+  {
+   "address": "GKvLj5csTsNbfVhMVQysrzgb1PerpRN4x82DkrcmLokP",
+   "reason": "prescreen 12 token accounts"
+  },
+  {
+   "address": "Et1E1c6pKpbwW2E3wUoXkXZpW3JvuLeCL6u3hnNZUHfJ",
+   "reason": "prescreen 4 token accounts"
+  },
+  {
+   "address": "A4azQqrpx2fZfg552BoxwuAFkysAZW4EdTxE4k8zBcHM",
+   "reason": "prescreen 1 token accounts"
+  },
+  {
+   "address": "EoAa9Cddbw1JVvYXWTeuBpjZ9rybEyxk81wf7it1Yj9j",
+   "reason": "prescreen 19 token accounts"
   }
  ]
 }
