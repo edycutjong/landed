@@ -1,0 +1,831 @@
+{
+  "probe": "K5",
+  "started_at": "2026-12-11T20:26:06.321Z",
+  "finished_at": "2026-12-11T20:35:31.933Z",
+  "window_rule": "transfers/trades: default last 7 d; explicit from+to window <= 30 d; walked back up to 12 windows (~360 d) per token, stop at first hit",
+  "proxy": "top pool reserve_in_usd < $1,000 OR last_trade_timestamp > 30 d (CoinGecko fields only)",
+  "summary": {
+    "n": 30,
+    "remove_event_share": 0,
+    "remove_event_tracked_share": 0,
+    "inbound_transfer_share": 0.167,
+    "wallet_trades_share": 0.1,
+    "wallets": 2,
+    "calls_per_token_mean": 24.5,
+    "by_dex": {
+      "meteora": 10,
+      "raydium": 16,
+      "orca": 2,
+      "raydium-clmm": 2
+    }
+  },
+  "verdict": {
+    "remove_line": "FAIL — line cut from the UI (not faked)",
+    "inbound_transfer_line": "FAIL — line cut from the UI (not faked)"
+  },
+  "include_inactive_source": {
+    "n": 29,
+    "with_flag_returned": 29,
+    "without_flag_returned": 29,
+    "with_flag_top_pools": 29,
+    "without_flag_top_pools": 3
+  },
+  "coingecko_key": {
+    "used_before": 2971,
+    "used_after": 5336
+  },
+  "this_run_calls": {
+    "cg": 738,
+    "cgByPath": {
+      "/key": 0,
+      "/onchain/networks/solana/pools/{addr}/liquidity_events": 30,
+      "/onchain/networks/solana/wallets/{addr}/transfers": 351,
+      "/onchain/networks/solana/wallets/{addr}/trades": 355,
+      "/onchain/networks/solana/tokens/multi/{addr}": 2
+    },
+    "rpc": 0,
+    "jup": 0
+  },
+  "rows": [
+    {
+      "mint": "Be1FLsZBPPkDi5yjtS9g9rLwPtWua4hrGuC9QyPNpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "CjY5snPpNuWzDfYbqPmPB5ojNS4BsZzBSrxf6h5VRKcT",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 1267.2824,
+      "days_since_trade": 293.1,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 5,
+        "first": {
+          "tx_hash": "4E62v3kRc1gRFDtWcTYKUhmi4VR4h13FYTuQ4T9LkaSsGsfnLg9nwo7NQ4LAiYyHzdvPdBG3nnyNRsfKQGkAFS88",
+          "amount_raw": "1136500373396",
+          "amount": "1136500.373396",
+          "block_timestamp": "2026-03-14T21:36:28Z",
+          "from_address": "B3bNfTn2FDMqR67unPrTDHb7cUMpZnoLxPbpcN3uux75"
+        }
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 5,
+        "windows_walked": 10
+      },
+      "inbound_windows_walked": 10
+    },
+    {
+      "mint": "6WHfHUzrdACgqRSvudFsxJjA8ZWUG8kbwETBtQbPDMpC",
+      "wallet": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+      "top_pool": "5GiN19ipwZpX3jpwvtGYMnYgCxufJnczwj9zncgegMtU",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 1.0367,
+      "days_since_trade": 705.5,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "CRDhyUevseDnVk2jng3Lg4WuGBW7obz8TYKBQeYAftJy",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "GijMU8tsMmMxc5HtTe5iTLpL2KfkCiLa4J44Md1Gb7ch",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 632.5758,
+      "days_since_trade": 44.4,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "DU16Ea8MidPg8GcDYhCBx88THwYXSDiAXDnGA7xfe1HA",
+      "wallet": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+      "top_pool": "2Ji2MqvtmvypGueGSU9t9J1v9agHtBnqrrNBSSuQY8Wa",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 55.8752,
+      "days_since_trade": 747,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "5yyF5FZRKSpRYzFRgucHRiAUJmk77aW4U9gdkhRSpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "GHSsBuiAwdNT6rfLHos5UyqiaXPSJb5NQA3LqB9RjmTS",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 3460.3609,
+      "days_since_trade": 262.1,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 2,
+        "first": {
+          "tx_hash": "47CTAccyELToPQHWHyzscGrBTMXdB59K1nc8K6FhKQNFDGmEa1LjJcw3MuYAWgFpfCnSqTDBTjwEmnnKagAvEX3k",
+          "amount_raw": "1219595970066",
+          "amount": "1219595.970066",
+          "block_timestamp": "2026-03-29T05:37:14Z",
+          "from_address": "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL"
+        }
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 4,
+        "windows_walked": 9
+      },
+      "inbound_windows_walked": 9
+    },
+    {
+      "mint": "7uJQPmrQwwvrV8Zmz1PtLGrMa4tXSSaRW98yLmFzpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "99JBhPZTGVjjGV6GJNDFCDgzD3uGn6UjHuohmKsjkt6U",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 3296.6003,
+      "days_since_trade": 31.3,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "6txVUc4uUQNF7yoMCD8SnBcmr7CxoHHALoERkZT1pump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "98UJAXoPt25V6sbsepQ1WVhDxtYrZ5Dd6mvRCrffyZpJ",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 7374.1657,
+      "days_since_trade": 66.5,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "Hh18zhBu2qMACm52ThfMYnX6ks8B1zuQus3nxeZDpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "8VyELRaAjj66XhY9xTNAp1bHkXc2bnmfaSExyriRUBxn",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 6446.4781,
+      "days_since_trade": 64.1,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "4zUDFduzd6dWisjkrS7d7VSEw3EdrV3t7KkYPznZpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "HP9a26BzA4hJyrthqnQ8WFDKo4iuuwgg5gumiBVtNnhM",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 2818.5304,
+      "days_since_trade": 712.7,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "wzpeUomX2VNiswbyYMLqYsdN4nNFZSobNs5xuR7shit",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "GB1C6g4NxmFN8Fbzda8sHio6B93Qtfo1TopgZvCUPj47",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 35175.7716,
+      "days_since_trade": 802,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "8i9Ak4wieisvyYvk92S3tDGhZLjG3AzRdq4saUSWpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "8HH337aUCTRfHSji2AEueD6tjDP5gxxTtyooVbqAy6cL",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 189.0107,
+      "days_since_trade": 354.2,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 2,
+        "first": {
+          "tx_hash": "6oPxEQG1kHKKqKbSRVEfBm45U5Fqjv7PF8jNkzZUMvUmFvdMs6Xq3Y9AjRRMapEWxqxaXdHk65igjyWnXvKvdZu",
+          "amount_raw": "152150834360",
+          "amount": "152150.83436",
+          "block_timestamp": "2025-12-23T02:42:47Z",
+          "from_address": "2weEkaWAU2widBsE2oWwVBNqrb4sBrjqFHFzoZ4VjWdS"
+        }
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 1,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "DPc5aw1FEg71LuKU52RFehWmj38xFCNJ1VkJejbcqD8T",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "8PUz4EStARDvKtKNy77LcAJua36s22rmT2XK1H39Vs55",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 3012.1665,
+      "days_since_trade": 31.5,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "EYDUWfdirDPddpSdH7YfBTRePZReSg9V4FM8SkUbMBm8",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "HpQ7NDvaaRv3PNfVexxrMWtzF4B2UuewkPkMuQ79WtXJ",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 2061.2768,
+      "days_since_trade": 81.7,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "BDbhJUMgQBQ1bJTKhSS9NsxZdfaiBG6Hgp8qNKpc3YSX",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "7kUtQVUS2XZLGUU5xofh1sistQZtcF1ecdMYqBUtCxzS",
+      "dex": "orca",
+      "top_pool_reserve_usd": 1019.16,
+      "days_since_trade": 738.5,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "Co4gCN4fuQTqMwChRsYfckFZYhzBrRk2mBbJpW2zTMRr",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "EsqqmAHy8VfX42ygN2yzZ2tomgzwFvVJWjSZcMuh4pTy",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 1794.2662,
+      "days_since_trade": 58.4,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "Ef6Cw6MvyQFTiUyStRM7Eu6JKndgsUok6PsNQazFqTqC",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "4Uyr3UdqiXb73364XNKkv252CoXGuJ7KSLd5acinXNBB",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 1860.9824,
+      "days_since_trade": 58.4,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "CSr7HhUyBxatPMuTqAs3Z33fwQ4dx8cNAArMert1pump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "GuumM4Tvya75UvRthDhUSCzVrMit2ALptFaDeWM2mmSH",
+      "dex": "raydium-clmm",
+      "top_pool_reserve_usd": 231.9352,
+      "days_since_trade": 745.3,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "FD9m8Yk2HGhzWoNeQse1pm8H7foo5tWAfHeAwB3LHsN4",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "B1McCjSFSQxswBMRghNKyDJUeHPWPwZX79drHPH1k5un",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 829.7734,
+      "days_since_trade": 58.5,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "A21r5h19iHhQt6b7vzkgHNgMaSAR9YSazGeJedJepump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "Gqd6fBeP7oNk7YYK3n5cXczqRSbgyrayVpC85wHaCHcm",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 735.464,
+      "days_since_trade": 750.8,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "9yvjyzmzs2zKjeVxeirDEYnHhUfSmrMS4Y2zS48W6gW5",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "5oh6fbkhqEWUpjFWUuETSPEUmkiCia9LMZH9ktvDPJTc",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 596.4369,
+      "days_since_trade": 56.3,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "5PcE6pcaAdxUTYDf2kqrjjSKKtLwsxPQWamEmqGd7Zib",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "7g4oWXVKgxGJpSx9Y66M4YtgCwgVJQcq6tmMBZrbNwin",
+      "dex": "orca",
+      "top_pool_reserve_usd": 29.0543,
+      "days_since_trade": 0.1,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 2,
+        "first": {
+          "tx_hash": "46wimWEzwXGBLWMiLtJSAaxA2WLTkC561S4BjWp1E6mFwQaujUZbNVYkNx7LvKGY2p95oxC5rZYw1o6zK73DMY1J",
+          "amount_raw": "51000000000000",
+          "amount": "51000.0",
+          "block_timestamp": "2026-02-25T18:31:46Z",
+          "from_address": "C6RarBbo5zxMzFiVhYAvbGUWiJGuVsSczawdXdGzeEoj"
+        }
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 10
+    },
+    {
+      "mint": "7NwukWynkZap56CRwPjxde2HY7z4nFNzzVYTQ96Lpump",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "6TaymtqfviKg67KyrxuX5N2mMzc7VtG7cS3fdpLKJN4w",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 542.9405,
+      "days_since_trade": 705.3,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "CATEkkXvRpQdEZfd8z5uMEptkbmETbEfApPJEHBJDQrJ",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "8DhfruYZ5PRbhgVtU1yaJDE4rgLHDUN1dHTeMuNkn1iZ",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 1094.7494,
+      "days_since_trade": 33.4,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "EcePiW9qvwBazm9TowPC1PgFH6MwrDUqPV9WnmeVpBan",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "21bnfkQrFJMf15Yjnbg4VC3rTpDqfxZr2Dqgf2pJD7t3",
+      "dex": "raydium-clmm",
+      "top_pool_reserve_usd": 280.2702,
+      "days_since_trade": 908.3,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "AFL5UErAyDNZyHyUrMZBxeZYPJK3hfsnjovcdpYFME2k",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "CyM8s3bEBrkKm8dNb4X6uhWvPHX34ErYCBbyPx1wCoq6",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 284.9147,
+      "days_since_trade": 22.3,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "2SN4bq3HbNAexidHUMZtd6EkFoZSPeSs2Afh4dpCwCUM",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "Buqdi6B5YZQRsBQfL6mkvsbfHzfXRK31F4dcZwzZVRfB",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 870.6012,
+      "days_since_trade": 19.2,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "PAYD73jhNyJweSETnuy6UMR7DEPPqm16bKZ7qFQopsT",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "BtZrBRezqixvG4DRje9jSSSYHLbYaM3eMa9LJxBEo9HS",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 5326.7251,
+      "days_since_trade": 68.8,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "CpaLbvBSsNV9iQTfmUHHomawKH2jXt3HxT6umjcBpnWe",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "Chg7VNXdTEiyK1fCcfoNufzJfNYbQZ14TwS9QpkT73gZ",
+      "dex": "meteora",
+      "top_pool_reserve_usd": 8783.7199,
+      "days_since_trade": 903.1,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "71ERQrte6SRJ6unxRshgUKw5aJUbmtMoUcA8WHUegXkC",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "9tgC7kR99BzA1Pge25ybZUEVZMRcZCz7Y32vwggt9hdA",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 790.4552,
+      "days_since_trade": 32,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 0,
+        "first": null
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 12
+    },
+    {
+      "mint": "9nsMM4zAng8txeKyoyEMxXZq3GBjvGxAezid89GjAcBG",
+      "wallet": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "top_pool": "6rgeuu9oW7xVMuhAWhJSFvt1v4kUuzHfB8tUd8jVY9HP",
+      "dex": "raydium",
+      "top_pool_reserve_usd": 0.3038,
+      "days_since_trade": 23,
+      "remove_event": {
+        "status": 400,
+        "tracked": false,
+        "n": 0,
+        "err": "Liquidity events are not tracked for this network or DEX."
+      },
+      "inbound_transfer": {
+        "status": 200,
+        "n": 1,
+        "first": {
+          "tx_hash": "AGfzDrxudxTjiG1dPctXFk4cEETo8yNVG8VPPLAKumCRoRC3wzVmMVjZxQcEN5tLaxFWwCXZzZzvEs81SghymDy",
+          "amount_raw": "70000000000",
+          "amount": "70.0",
+          "block_timestamp": "2026-02-18T10:44:36Z",
+          "from_address": "25KRBBvQL78rTgcGEbkcDZwQwh2Z5RM6vfQ1VDRocARB"
+        }
+      },
+      "wallet_trades": {
+        "status": 200,
+        "n": 0,
+        "windows_walked": 12
+      },
+      "inbound_windows_walked": 10
+    }
+  ]
+}
