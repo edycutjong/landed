@@ -17,7 +17,7 @@ Words used below:
 |---|---|---|---|
 | **K0** | CoinGecko key, keyed Solana RPC, Jupiter quote + swap instructions, a 50-quote burst, routing through very small pools | **PASS** | `bench/k0-2026-12-11.json`, `fixtures/simulate/*.json` |
 | **K1** | Live data shapes on Solana: wallet balances, pool reserves, spot prices, fee field, launchpad fields, DEX types, wallet history endpoints, rent | **PARTIAL**: every field answered except the pool fee, which CoinGecko does not return on Solana (its unit, percent, was confirmed only on an Ethereum pool). The fee therefore comes from elsewhere (see "What changes") | `bench/k1-2026-12-11.json`, `bench/k1-dex-classes.json`, `bench/k1-credits-2026-12-11.json`, `bench/k5-2026-12-11.json` (inactive-source check) |
-| **K1c** | A bonding-curve account read over RPC vs CoinGecko's reserves for the same pool | **NOT RUN YET**: it only matters if bonding-curve pools pass the per-DEX model check, which needs the model. That is decided when the per-DEX accuracy check runs (next build step). | (none yet) |
+| **K1c** | A bonding-curve account read over RPC vs CoinGecko's reserves for the same pool | **NOT RUN YET**: it only matters if bonding-curve pools pass the per-DEX accuracy check, which needs the model. That is decided when the per-DEX accuracy check runs (next build step). | (none yet) |
 | **K4** | Close N empty token accounts in one transaction (simulated) | **PASS**: N = 26 for Token and for Token-2022 (bar: N ≥ 8) | `bench/k4-2026-12-11.json` |
 | **K5** | Coverage of the "why is it stuck" evidence lines | **FAIL**: remove-liquidity 0%, inbound transfer 16.7% (bar: 70% each). **Those lines are cut from the product. We don't fake them.** | `bench/k5-2026-12-11.json` |
 
