@@ -92,8 +92,9 @@ is derived from the routed rows of the two valid classes; `bench/PREDICTION.md` 
 ## The kill test (K2) — frozen, then run on holdout wallets
 
 The holdout list was re-drawn once before any K2 run: the first draw (`bench/sample-frame-v1.json`) could hold at
-most 162 positions worth $5 or more, so 200 was out of reach; the second adds one CoinGecko-only criterion (≥ 20
-holdings worth ≥ $5). The config (formula files, K1b verdicts, band, thresholds) was frozen and hashed into `bench/PREDICTION.md`
+most 162 positions worth $5 or more under the 40-per-wallet cap (`bench/sample-frame-v1-value5.json`), so 200 was out
+of reach; the second adds one CoinGecko-only criterion (≥ 20 holdings worth ≥ $5) and widens the token frame (60 → 180
+megafilter tokens, 2 → 3 queries). The config (formula files, K1b verdicts, band, thresholds) was frozen and hashed into `bench/PREDICTION.md`
 (`config-hash: 7d576c60…`) and pushed before the run; `scripts/bench.ts --k2` refuses to run on any other hash. Sample:
 holdout wallets (`seed/holdout-wallets.json`, chosen on CoinGecko fields only, never used in K1b or tuning), sorted by
 address; per wallet the 40 largest stamp-eligible positions (SOL/USDC/USDT pool, `valid` class, claim ≥ $5) in mint
@@ -126,8 +127,8 @@ every quote within 60 s of the scan (maximum 59 s). All numbers below: `bench/su
 - **The single pool under-counts, by less than the loose bound suggests.** Summing each position's second eligible
   pool output gives an upper bound on what a split could add: median $3,276.86 across the 15 holdout wallets, against a
   median band half-width of $255.38 (different wallets; the bound exceeds the wallet's whole modelled value in 4 of 15).
-  Measured against route quotes, a wallet's route total exceeded the model by at most 9.4% ($581.44), and the 3 wallets
-  outside the band all landed more than modelled. A split is not built before submission: it would be a second model
+  Measured against route quotes, a wallet's route total exceeded the model by at most 9.4% ($581.44 on that wallet;
+  the largest dollar gap was $684.48, 3.2%), and the 3 wallets outside the band all had route totals above it. A split is not built before submission: it would be a second model
   needing a new frozen config and a new K2 run.
 - **Material haircuts are under-sampled.** The thin-stratum supplement (claim ≥ 2% of the pool's reserve, outside the
   200) had 22 routed rows, below the 30 the plan asks for, so the spread is not presented as validating them.

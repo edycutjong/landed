@@ -1,0 +1,97 @@
+{
+ "fetchedAt": "2026-12-11T23:27:38.363Z",
+ "note": "v1 holdout wallets (seed v1, commit b1a166a): non-exit holdings with CoinGecko value_usd >= $5, capped at 40 per wallet. First measured 2026-12-11 ~22:10 UTC (sum 162, not saved then); this file is a re-fetch so the figure can be checked. Balances move, so the sum can differ.",
+ "sumCapped40": 162,
+ "wallets": [
+  {
+   "address": "MriyaNN8TMp6qRWjfr723PK7xgQK7yCt7Kg2v2PQu7X",
+   "totalHoldings": 249,
+   "value5": 5,
+   "capped40": 5
+  },
+  {
+   "address": "3inid2emN1AWogqHpinVDPGsrPyX6aaKJ3hQ53GCmBY3",
+   "totalHoldings": 60,
+   "value5": 0,
+   "capped40": 0
+  },
+  {
+   "address": "MRiYA4oN3158fCV8evhuCofrDzbHyYvYnGZUDJvoCsa",
+   "totalHoldings": 373,
+   "value5": 4,
+   "capped40": 4
+  },
+  {
+   "address": "F3LoK93XWUy1Z9gJkqxNsXXZB2SVE329axDAVuCJB3v3",
+   "totalHoldings": 51,
+   "value5": 17,
+   "capped40": 17
+  },
+  {
+   "address": "2fWyMU2S5ZJMwq9Ay2bwvnfRfiugkJbjWZ8WqKMtD8my",
+   "totalHoldings": 1241,
+   "value5": 4,
+   "capped40": 4
+  },
+  {
+   "address": "DjMDzaaQQyWNqmqQfcrBn7cKDcHNSeKqEYwBsghCAW4Q",
+   "totalHoldings": 91,
+   "value5": 0,
+   "capped40": 0
+  },
+  {
+   "address": "CpqMFccoYWMahfp8Mb5jz76yGX1pp6Hdr1dWnUbg3XzK",
+   "totalHoldings": 52,
+   "value5": 5,
+   "capped40": 5
+  },
+  {
+   "address": "6iBhdZVfXkCnhUQzcu1paVTuHmp9NuvxoGaQwimC8q6U",
+   "totalHoldings": 44,
+   "value5": 5,
+   "capped40": 5
+  },
+  {
+   "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+   "totalHoldings": 122,
+   "value5": 4,
+   "capped40": 4
+  },
+  {
+   "address": "EF8TfqzVn6LuzZUCWgnLwcW2vijJu3ycXTtsH11dMxfT",
+   "totalHoldings": 106,
+   "value5": 1,
+   "capped40": 1
+  },
+  {
+   "address": "61zL6bXggckHyyPxP13Xi9hUEBFD3SfL1enx1dE5hhfT",
+   "totalHoldings": 143,
+   "value5": 33,
+   "capped40": 33
+  },
+  {
+   "address": "29MCf9fM9XGqdDAgS7ESXVtkkJjbyYFRQRA2L79tSG7V",
+   "totalHoldings": 786,
+   "value5": 276,
+   "capped40": 40
+  },
+  {
+   "address": "pXGQ6J2ziRCvmYSLTT55FASf2jSHeCD6gju5xka31yV",
+   "totalHoldings": 297,
+   "value5": 4,
+   "capped40": 4
+  },
+  {
+   "address": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
+   "totalHoldings": 1093,
+   "value5": 228,
+   "capped40": 40
+  },
+  {
+   "address": "9EwQoN74Hzw747EM7wB3WtvgAdRGH1czaPtbqZj1qDj4",
+   "totalHoldings": 58,
+   "value5": 0,
+   "capped40": 0
+  }
+ ]
+}

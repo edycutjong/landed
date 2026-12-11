@@ -20,6 +20,6 @@ and is published.
 | 2 — only if 1 is not Sellable at send time | DITH | `E1kvzJNxShvvWTrudokpzuc789vRiDXfXG3duCuY6ooE` | cpmm · raydium | `AcgKhLgAew779Z9qCak5NAeVULaambzmJdZVuBUpnYDQ` | USDC |
 
 Why these: on a hypothetical $3 holding (`bench/buy-list-candidates-2026-12-11.json`, frozen model, fresh CoinGecko
-data fetched 2026-12-11 before 23:12 UTC) both were Sellable (modelled haircut 0.51%), in a `valid` class; a Jupiter
+data fetched 2026-12-11 between 23:08 and 23:14 UTC: the file carries no timestamp; the bounds are its latest last-trade time and the commit time) both were Sellable (modelled haircut 0.51%), in a `valid` class; a Jupiter
 buy route exists and the Jupiter sell route goes through the model pool, with model = route to within 0.01%; last trade under 1 hour old, USDC exit (no wSOL
 wrap to reconstruct). The order is fixed here; the fallback applies only if PEPE is not Sellable when the CLI runs.
