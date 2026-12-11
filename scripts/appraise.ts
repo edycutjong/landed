@@ -3,7 +3,7 @@
 //   npx tsx scripts/appraise.ts <address> [fraction]
 import "./env";
 import { writeFileSync } from "node:fs";
-import { scanWallet } from "../lib/scan";
+import { deepenScan, scanWallet } from "../lib/scan";
 import { appraise, networkFeeUsd } from "../lib/exit-model";
 import { PRE_K1B_VERDICTS } from "../lib/dex-class";
 import { summarize } from "../lib/slip";
@@ -14,7 +14,9 @@ async function main() {
   const fraction = Number(process.argv[3] ?? 1);
   if (!address) throw new Error("usage: tsx scripts/appraise.ts <address> [fraction]");
   const t0 = performance.now();
-  const scan = await scanWallet(address, { fresh: true });
+  const painted = await scanWallet(address, { fresh: true });
+  const paintMs = Math.round(performance.now() - t0);
+  const scan = await deepenScan(painted); // step 2 (after the paint in the app)
   const ms = Math.round(performance.now() - t0);
   const solPrice =
     scan.positions.find((p) => p.mint === NATIVE_SOL || p.mint === WSOL_MINT)?.priceUsd ??
@@ -23,9 +25,14 @@ async function main() {
   if (solPrice === null) throw new Error("no CoinGecko SOL price in this scan");
   const fee = networkFeeUsd(solPrice);
   const apps = scan.positions.map((p) => appraise(p, { fraction, verdicts: PRE_K1B_VERDICTS, networkFeeUsd: fee }));
-  const s = summarize(apps, { beyondCap: scan.beyondCap, empties: [] });
+  const s = summarize(apps, { beyondCap: scan.beyondCap, notScanned: scan.notScanned, empties: [] });
+  const s0 = summarize(
+    painted.positions.map((p) => appraise(p, { fraction, verdicts: PRE_K1B_VERDICTS, networkFeeUsd: fee })),
+    { beyondCap: painted.beyondCap, notScanned: painted.notScanned, empties: [] },
+  );
   const usd = (x: number) => "$" + x.toFixed(2);
-  console.log(`wallet ${address}  scanned ${scan.positions.length} positions in ${ms} ms, ${scan.meter.calls} CoinGecko calls, cache ${scan.cacheBackend}`);
+  console.log(`wallet ${address}  scanned ${scan.positions.length} positions: paint ${paintMs} ms (${painted.meter.calls} CoinGecko calls), step 2 done at ${ms} ms (${scan.meter.calls} calls total), fees on-chain ${scan.feesOnchain}, deepened ${scan.deepened}, cache ${scan.cacheBackend}`);
+  console.log(`  at paint: claim ${usd(s0.claimTotalUsd)} -> lands ${usd(s0.landsTotalUsd)}; other-quote ${s0.excluded["other-quote"].n} / ${usd(s0.excluded["other-quote"].claimUsd)}`);
   console.log(`COINGECKO PRICES IT AT ${usd(s.claimTotalUsd)}  →  ABOUT THIS WOULD LAND ${usd(s.landsTotalUsd)}  (gap ${usd(s.gapUsd)}, haircut ${((s.haircut ?? 0) * 100).toFixed(1)}%)`);
   console.log(`  gap = price basis ${usd(s.gapSplit.basisUsd)} + selling this much ${usd(s.gapSplit.sizeUsd)}; already landed ${usd(s.landedAlready.usd)} in ${s.landedAlready.n}`);
   console.log(`  sellable ${s.buckets.sellable.n} · thin ${s.buckets.thin.n} · stuck ${s.buckets.stuck.n} · dust ${s.dust.n} (${usd(s.dust.claimUsd)} → ${usd(s.dust.netUsd)})`);
@@ -48,11 +55,15 @@ async function main() {
         verdicts: "pre-K1b defaults (lib/dex-class.ts PRE_K1B_VERDICTS)",
         routeChecks: "none (B3)",
         solPriceUsd: solPrice,
+        paintMs,
         scanMs: ms,
+        feesOnchain: scan.feesOnchain,
+        deepened: scan.deepened,
+        atPaint: { claimTotalUsd: s0.claimTotalUsd, landsTotalUsd: s0.landsTotalUsd, otherQuote: s0.excluded["other-quote"] },
         coingeckoCalls: scan.meter.calls,
         meter: scan.meter.entries,
         summary: s,
-        positions: apps.map((a) => ({ mint: a.positionMint, claimUsd: a.claimUsd, netUsd: a.netUsd, haircut: a.haircut, bucket: a.bucket, excluded: a.excludedReason ?? null, pool: a.pool?.address ?? null, dex: a.pool?.dex ?? null, dexClass: a.dexClass, feePct: a.pool?.feePct ?? null, feeSource: a.pool?.feeSource ?? null })),
+        positions: apps.map((a) => ({ mint: a.positionMint, claimUsd: a.claimUsd, netUsd: a.netUsd, haircut: a.haircut, bucket: a.bucket, excluded: a.excludedReason ?? null, pool: a.pool?.address ?? null, dex: a.pool?.dex ?? null, dexClass: a.dexClass, feePct: a.pool?.feePct ?? null, feeSource: a.pool?.feeSource ?? null, anchorRatio: a.anchorRatio })),
       },
       null,
       1,

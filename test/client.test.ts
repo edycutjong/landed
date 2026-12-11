@@ -58,6 +58,27 @@ describe("CoinGecko client (official SDK + metered fetch)", () => {
   });
 });
 
+describe("per-scan meter", () => {
+  it("withMeter records only the requests made inside it", async () => {
+    const { withMeter, getPoolsMulti } = await import("../lib/cg");
+    await getPoolsMulti(["Poo1111111111111111111111111111111111111111"]);
+    const { entries } = await withMeter(async () => {
+      await getPoolsMulti(["Poo2222222222222222222222222222222222222222"]);
+      await getPoolsMulti(["Poo3333333333333333333333333333333333333333"]);
+    });
+    expect(entries).toHaveLength(2);
+    expect(entries.every((e) => e.endpoint === "/onchain/networks/solana/pools/multi/{addr}")).toBe(true);
+  });
+  it("LANDED_CG_RPM can lower the budget but never raise it above 100", async () => {
+    process.env.LANDED_CG_RPM = "500";
+    expect((await import("../lib/cg")).CG_RPM).toBe(100);
+    vi.resetModules();
+    process.env.LANDED_CG_RPM = "40";
+    expect((await import("../lib/cg")).CG_RPM).toBe(40);
+    delete process.env.LANDED_CG_RPM;
+  });
+});
+
 describe("scan cache without Upstash", () => {
   it("falls back to memory, keys are salted hashes (never the address), and entries expire after 10 minutes", async () => {
     const { cacheGet, cacheSet, hashKey, bumpScanCounter } = await import("../lib/scan-cache");
@@ -69,5 +90,14 @@ describe("scan cache without Upstash", () => {
     expect(await cacheGet("scan", addr, t + 599_000)).toMatchObject({ value: { v: 1 }, fetchedAt: "2026-12-12T00:00:00Z", backend: "memory" });
     expect(await cacheGet("scan", addr, t + 601_000)).toBeNull();
     expect(await bumpScanCounter(addr)).toBeNull(); // never a made-up count
+  });
+  it("in production without LANDED_KEY_SALT the shared store is never used", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.LANDED_KEY_SALT;
+    const { remoteAllowed } = await import("../lib/scan-cache");
+    expect(remoteAllowed()).toBe(false);
+    vi.stubEnv("LANDED_KEY_SALT", "s");
+    expect(remoteAllowed()).toBe(true);
+    vi.unstubAllEnvs();
   });
 });

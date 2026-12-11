@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { appraise, outTokens } from "../lib/exit-model";
+import { appraise, eligiblePools, outTokens } from "../lib/exit-model";
 import { PRE_K1B_VERDICTS } from "../lib/dex-class";
 import { summarize } from "../lib/slip";
-import { USDC_MINT, WSOL_MINT, NATIVE_SOL } from "../lib/mints";
+import { USDC_MINT, WSOL_MINT, NATIVE_SOL, outputAssetFor } from "../lib/mints";
 import type { DexClass, Pool, Position, Quote } from "../lib/types";
 import { pool, position } from "./helpers";
 
@@ -106,7 +106,10 @@ function build(i: number, g: Gen): { p: Position; route?: Quote } {
   if (!g.route) return { p };
   const outRaw = g.route === "ok" ? "1" : g.route === "ok-far" ? "999999999999999" : null;
   const status = (g.route.startsWith("ok") ? "ok" : g.route) as Quote["status"];
-  return { p, route: { inputMint: mint, outputMint: pools[0]?.quoteMint === USDC_MINT ? USDC_MINT : WSOL_MINT, inRaw: "1", outRaw, outDecimals: 9, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: "x", status } as Quote };
+  // the route layer quotes the model pool's exit asset with its decimals (output-asset contract)
+  const deepest = eligiblePools(p)[0];
+  const exit = (deepest && outputAssetFor(deepest.pool.quoteMint)) || { mint: WSOL_MINT, decimals: 9 };
+  return { p, route: { inputMint: mint, outputMint: exit.mint, inRaw: "1", outRaw, outDecimals: exit.decimals, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: "x", status } as Quote };
 }
 
 describe("I5 property: one set for stamp, claim, gap and haircut; every exclusion on its named line", () => {

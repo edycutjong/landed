@@ -47,6 +47,8 @@ export interface Position {
   /** Rank in CoinGecko's balances list sorted by value_usd desc (0-based). Positions with rank >= scan cap are not modelled. */
   rank: number;
   pools: Pool[];
+  /** top_pools references CoinGecko listed but did not return: depth cannot be ranked → unresolved (field rule). */
+  poolRefsMissing?: number;
 }
 
 export type QuoteStatus = "ok" | "no-route" | "no-route-at-exit" | "unavailable";
@@ -124,6 +126,8 @@ export interface Appraisal {
   spotUsd: number | null;
   /** Zero-size haircut pinned by the unit test: 1 − (1−f)·spot/price. */
   basisHaircut: number | null;
+  /** Diagnostic: x′ / reported sold-side reserve (1 on a true constant-product pool). Bench strata, never the figure. */
+  anchorRatio: number | null;
   quote?: Quote;
   /** (modelOut − routeOut)/routeOut at FULL size (does not move with the slider). */
   errorVsQuote?: number | null;
@@ -167,6 +171,8 @@ export interface SlipSummary {
   excluded: Record<Exclude<ExcludedReason, "dust" | "stuck" | "beyond-cap">, Line>;
   couldNotPrice: Line; // sum of the not-in-strike categories (unresolved, model-invalid, route-only, route-disagrees, not-appraised, other-quote)
   beyondCap: number;
+  /** CoinGecko holdings past the balances paging cap (never fetched): counted as "not scanned". */
+  notScanned: number;
   cgUnpriced: number;
   routeChecked: { n: number; of: number; modelOnlyUsd: number };
   rentBack: { lamports: number; accounts: number };
@@ -186,6 +192,12 @@ export interface Scan {
   positions: Position[];
   beyondCap: number;
   balancesComplete: boolean; // paged to the end of CoinGecko's list
+  totalHoldings: number;
+  notScanned: number; // totalHoldings − rows fetched (paging cap reached)
+  /** false when the on-chain fee read failed: fees fell back to DEX defaults or unresolved; such a scan is not cached. */
+  feesOnchain: boolean;
+  /** step 2 (deeper pool list) has run for the top positions and the other-quote ones */
+  deepened: boolean;
   meter: { calls: number; entries: MeterEntry[] };
   fetchedAt: string;
   cached: boolean;

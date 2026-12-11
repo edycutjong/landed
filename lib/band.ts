@@ -68,13 +68,15 @@ export function positionBand(
 
 /**
  * The stamp's band over the I5 set. Exit assets contribute exactly their value. Label: "likely between" only when
- * measured coverage ≥ 80% on ≥ 10 holdout wallets; "bench error range" with 5+ wallets otherwise; no label below 5.
- * When the band's upper end reaches the struck claim, no label is printed (insideError).
+ * measured coverage ≥ 80% on ≥ 10 holdout wallets; otherwise "bench error range" (complexity §2).
+ * When the band's upper end reaches the struck claim, no label is printed (insideError) — unless nothing but exit
+ * assets is in the set (their band is exact; there is no gap to be inside of).
  */
 export function headlineBand(apps: Appraisal[], cfg: BandConfig, claimTotalUsd: number): Band | null {
   let lo = 0;
   let hi = 0;
   let pooled = false;
+  let modelled = 0;
   for (const a of apps) {
     if (!a.eligible) continue;
     if (a.exitAsset) {
@@ -89,11 +91,10 @@ export function headlineBand(apps: Appraisal[], cfg: BandConfig, claimTotalUsd: 
     lo += pb.lo;
     hi += pb.hi;
     pooled ||= pb.pooled;
+    modelled++;
   }
   const cov = cfg.coverage;
-  let label: Band["label"] = null;
-  if (cov && cov.wallets >= 10 && cov.share >= 0.8) label = "likely between";
-  else if (cov && cov.wallets >= 5) label = "bench error range";
-  const insideError = hi >= claimTotalUsd && claimTotalUsd > 0;
+  const label: Band["label"] = cov && cov.wallets >= 10 && cov.share >= 0.8 ? "likely between" : "bench error range";
+  const insideError = modelled > 0 && claimTotalUsd > 0 && hi >= claimTotalUsd;
   return { lo, hi, benchDate: cfg.benchDate, label: insideError ? null : label, pooled, insideError };
 }

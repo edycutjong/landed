@@ -53,12 +53,20 @@ describe("headline band over the I5 set", () => {
     expect(b.lo).toBeCloseTo(a[0].netUsd / 1.05 + 50, 9);
     expect(b.hi).toBeCloseTo(a[0].netUsd / 0.95 + 50, 9);
   });
-  it('"likely between" only with coverage ≥ 80% on ≥ 10 holdout wallets', () => {
+  it('"likely between" only with coverage ≥ 80% on ≥ 10 holdout wallets; otherwise "bench error range"', () => {
     expect(headlineBand(apps(), cfg({ wallets: 10, share: 0.8 }), 1e9)!.label).toBe("likely between");
     expect(headlineBand(apps(), cfg({ wallets: 10, share: 0.79 }), 1e9)!.label).toBe("bench error range");
     expect(headlineBand(apps(), cfg({ wallets: 9, share: 1 }), 1e9)!.label).toBe("bench error range");
-    expect(headlineBand(apps(), cfg({ wallets: 4, share: 1 }), 1e9)!.label).toBeNull();
-    expect(headlineBand(apps(), cfg(null), 1e9)!.label).toBeNull();
+    expect(headlineBand(apps(), cfg({ wallets: 5, share: 1 }), 1e9)!.label).toBe("bench error range");
+    expect(headlineBand(apps(), cfg({ wallets: 4, share: 1 }), 1e9)!.label).toBe("bench error range");
+    expect(headlineBand(apps(), cfg(null), 1e9)!.label).toBe("bench error range");
+  });
+  it("an exit-assets-only set is exact: no insideError, the label stays", () => {
+    const only = [apps()[1]];
+    const b = headlineBand(only, cfg({ wallets: 12, share: 0.9 }), 50)!;
+    expect(b.lo).toBe(50);
+    expect(b.hi).toBe(50);
+    expect(b.insideError).toBe(false);
   });
   it("when the band's upper end reaches the struck claim, no band label is printed (gap inside measured error)", () => {
     const b = headlineBand(apps(), cfg({ wallets: 12, share: 0.9 }), 50)!;

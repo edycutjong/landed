@@ -6,8 +6,11 @@ import { redisPipeline } from "./upstash";
 export const SCAN_TTL_SECONDS = 600;
 const PREFIX = "landed:";
 
+/** In production the salt must be a secret (LANDED_KEY_SALT); without it the shared store is not used at all. */
+export const remoteAllowed = (): boolean => !!process.env.LANDED_KEY_SALT || process.env.NODE_ENV !== "production";
+
 export function hashKey(kind: string, value: string): string {
-  const salt = process.env.LANDED_KEY_SALT ?? "landed-v1";
+  const salt = process.env.LANDED_KEY_SALT ?? "landed-dev-salt";
   return PREFIX + kind + ":" + createHash("sha256").update(salt + ":" + value).digest("hex").slice(0, 40);
 }
 
@@ -22,7 +25,7 @@ export interface Cached<T> {
 
 export async function cacheGet<T>(kind: string, id: string, now = Date.now()): Promise<Cached<T> | null> {
   const key = hashKey(kind, id);
-  const remote = await redisPipeline([["GET", key]]);
+  const remote = remoteAllowed() ? await redisPipeline([["GET", key]]) : null;
   if (remote && typeof remote[0] === "string") {
     try {
       const e = JSON.parse(remote[0] as string) as { value: T; fetchedAt: string };
@@ -48,12 +51,13 @@ export async function cacheSet<T>(
   const key = hashKey(kind, id);
   memory.set(key, { value, fetchedAt, expires: now + ttlSeconds * 1000 });
   if (memory.size > 500) memory.delete(memory.keys().next().value as string);
-  const ok = await redisPipeline([["SET", key, JSON.stringify({ value, fetchedAt }), "EX", ttlSeconds]]);
+  const ok = remoteAllowed() ? await redisPipeline([["SET", key, JSON.stringify({ value, fetchedAt }), "EX", ttlSeconds]]) : null;
   return ok ? "upstash" : "memory";
 }
 
 /** Scan counter for /proof. Returns null when Upstash is unreachable: the page then says so, never a made-up count. */
 export async function bumpScanCounter(address: string): Promise<{ scans: number; wallets: number } | null> {
+  if (!remoteAllowed()) return null;
   const r = await redisPipeline([
     ["INCR", PREFIX + "count:scans"],
     ["PFADD", PREFIX + "count:wallets", hashKey("w", address)],

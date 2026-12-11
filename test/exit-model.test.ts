@@ -343,10 +343,9 @@ describe("route check (admissibility rule, A7)", () => {
     expect(a.eligible).toBe(true);
     expect(a.routeBadge).toBe("route check unavailable");
   });
-  it("a quote into a different asset is ignored, never compared", () => {
-    const a = appraise(position(), ctx({ route: quote({ outputMint: USDC_MINT, outRaw: "1" }) }));
-    expect(a.routeBadge).toBe("model only");
-    expect(a.eligible).toBe(true);
+  it("a quote into another asset or with other decimals is a caller bug: refused, never compared (output-asset contract)", () => {
+    expect(() => appraise(position(), ctx({ route: quote({ outputMint: USDC_MINT, outRaw: "1" }) }))).toThrow(/expected/);
+    expect(() => appraise(position(), ctx({ route: quote({ outDecimals: 6, outRaw: "1" }) }))).toThrow(/expected/);
   });
   it('"differs by" compares full-size model with the full-size quote and does not move with the slider', () => {
     const m = base().outAmountFull!;
@@ -355,6 +354,58 @@ describe("route check (admissibility rule, A7)", () => {
     const quarter = appraise(position(), ctx({ route: r, fraction: 0.25 }));
     expect(quarter.errorVsQuote).toBeCloseTo(full.errorVsQuote!, 12);
     expect(quarter.outAmount!).toBeLessThan(full.outAmount!);
+  });
+});
+
+describe("precedence: Stuck is by mechanism (QA round 1)", () => {
+  it("a model-invalid position whose route check found no route is Stuck, not just model-invalid", () => {
+    const a = appraise(position({ pools: [pool({ dexClass: "curve" })] }), ctx({ route: quote({ status: "no-route" }) }));
+    expect(a.stuckReason).toBe("no route at this size right now");
+  });
+  it("a zero-reserve curve pool with no route → Stuck \"no pool data and no route found\"", () => {
+    const a = appraise(position({ pools: [pool({ dexClass: "curve", quoteReserve: 0, reserveUsd: 0 })] }), ctx({ route: quote({ status: "no-route" }) }));
+    expect(a.stuckReason).toBe("no pool data and no route found");
+  });
+  it("only other-token pools and no route into the exit asset → Stuck", () => {
+    const a = appraise(position({ pools: [pool({ quoteMint: "BONK" })] }), ctx({ route: quote({ status: "no-route-at-exit" }) }));
+    expect(a.bucket).toBe("stuck");
+  });
+  it("a model-invalid position keeps its own line when the route exists", () => {
+    const a = appraise(position({ pools: [pool({ dexClass: "unknown" })] }), ctx({ route: quote({ outRaw: "5" }) }));
+    expect(a.excludedReason).toBe("model-invalid");
+    expect(a.routeBadge).toBe("route-checked");
+  });
+  it("a top_pools reference CoinGecko did not return → unresolved (depth cannot be ranked)", () => {
+    expect(appraise(position({ poolRefsMissing: 1 }), ctx({ route: quote({ status: "no-route" }) })).excludedReason).toBe("unresolved");
+  });
+  it("a completed launchpad pool with a missing destination makes the position unresolved even when another pool is deeper", () => {
+    const lp = pool({ reserveUsd: 10, launchpad: { completed: true, migratedTo: "Missing" } });
+    const deep = pool({ reserveUsd: 90_000 });
+    expect(appraise(position({ pools: [lp, deep] }), ctx()).excludedReason).toBe("unresolved");
+  });
+  it("anchorRatio reports x′ over the reported sold-side reserve (diagnostic only)", () => {
+    const a = appraise(position({ pools: [pool({ baseReserve: 2_000_000 })] }), ctx());
+    expect(a.anchorRatio).toBeCloseTo(0.5, 12);
+    expect(a.eligible).toBe(true);
+  });
+});
+
+describe("bucket boundaries are inclusive as specified", () => {
+  // choose CoinGecko's price so that h lands exactly on the boundary for this pool and size
+  const at = (h: number) => {
+    const p = position({ balance: 1_000 });
+    const usd = appraise(p, ctx()).usd;
+    const price = usd / (1 - h) / 1_000;
+    return appraise(position({ balance: 1_000, priceUsd: price, claimUsd: 1_000 * price }), ctx());
+  };
+  // exact equality is not representable after the float round trip, so each side is probed 1e-9 from the boundary
+  it("h at 5% is Sellable; just above is Thin", () => {
+    expect(at(0.05 - 1e-9).bucket).toBe("sellable");
+    expect(at(0.05 + 1e-9).bucket).toBe("thin");
+  });
+  it('h at 90% is Thin "loses"; just above is "almost nothing lands"', () => {
+    expect(at(0.9 - 1e-9).thinLabel).toBe("loses");
+    expect(at(0.9 + 1e-9).thinLabel).toBe("almost nothing lands");
   });
 });
 

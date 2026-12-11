@@ -1,20 +1,35 @@
 // CoinGecko client — server-only. The official SDK (@coingecko/coingecko-typescript) makes every call; this module
 // injects a metered, rate-limited fetch so each real HTTP request (SDK retries included) is limited and logged.
 // The key comes from process.env only and is never logged, returned or sent anywhere but CoinGecko (invariant I4).
+import { AsyncLocalStorage } from "node:async_hooks";
 import Coingecko from "@coingecko/coingecko-typescript";
 import { SlidingWindowLimiter } from "./limiter";
 import { redisPipeline } from "./upstash";
 import type { MeterEntry } from "./types";
 
 /** This entry's share of the key: <= 100 requests per minute (one Analyst key, 500 rpm, shared by four entries). */
-export const CG_RPM = Number(process.env.LANDED_CG_RPM ?? 100);
+export const CG_RPM = Math.min(100, Number(process.env.LANDED_CG_RPM ?? 100) || 100);
 /** Addresses per tokens/multi and pools/multi call (K1 ran at 30). */
 export const MULTI_BATCH = 30;
 export const BALANCES_PER_PAGE = 100;
 /** Balances are paged to the end of CoinGecko's list only to separate "beyond the scan cap" from "not priced". */
 export const BALANCES_MAX_PAGES = 10;
 
-const limiter = new SlidingWindowLimiter(Math.min(CG_RPM, 100), 60_000);
+const limiter = new SlidingWindowLimiter(CG_RPM, 60_000);
+
+/** Per-scan meter: requests made inside `withMeter` are also recorded on that scan's own list (concurrency-safe). */
+const scanMeter = new AsyncLocalStorage<MeterEntry[]>();
+export async function withMeter<T>(fn: () => Promise<T>): Promise<{ result: T; entries: MeterEntry[] }> {
+  const entries: MeterEntry[] = [];
+  const result = await scanMeter.run(entries, fn);
+  return { result, entries };
+}
+
+export class RateBudgetError extends Error {
+  constructor() {
+    super("CoinGecko rate budget for this app is spent across instances; retry in a minute");
+  }
+}
 
 // ---- call meter: every request this process made (endpoint family only; no key, no address) ----
 const RING = 20;
@@ -43,12 +58,14 @@ export function meterSnapshot(): { calls: number; entries: MeterEntry[]; waitedM
 export const callsSince = (mark: number) => meterState.calls - mark;
 
 function record(entry: MeterEntry) {
+  scanMeter.getStore()?.push(entry);
   meterState.calls++;
   meterState.entries.push(entry);
   if (meterState.entries.length > RING) meterState.entries.shift();
 }
 
-/** Cross-instance budget: a per-minute counter in Upstash. If the minute is spent, wait for the next one (max 2 tries). */
+/** Cross-instance budget: a per-minute counter in Upstash. If the minute is spent, wait for the next one; after two
+ * spent minutes, fail closed (the key is shared by four entries — never overspend it). */
 async function crossInstanceGate(): Promise<void> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const minute = Math.floor(Date.now() / 60_000);
@@ -61,6 +78,7 @@ async function crossInstanceGate(): Promise<void> {
     meterState.crossInstanceWaits++;
     await new Promise((res) => setTimeout(res, (minute + 1) * 60_000 - Date.now() + 50));
   }
+  throw new RateBudgetError();
 }
 
 const meteredFetch: typeof fetch = async (input, init) => {

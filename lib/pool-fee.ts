@@ -148,5 +148,5 @@ export function resolveFee(pool: Pick<Pool, "address" | "dex" | "feePct">, oncha
   return { pct: null, source: null, detail: "fee unknown" };
 }
 
-/** Percent → fraction: "0.05" (CoinGecko's unit) → 0.0005. */
-export const feeFraction = (pct: number) => pct / 100;
+// Percent → fraction lives in one place: exit-model.ts feeFraction. Byreal (REALQ…) has no decoder: its pools resolve
+// only through the CoinGecko field (null on Solana) and are otherwise unresolved — a stated limit.

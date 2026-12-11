@@ -125,7 +125,11 @@ export function buildPositions(input: PositionsInput): { positions: Position[]; 
     const seen = new Set<string>();
     for (const ref of top) {
       const pool = poolOf(strip(ref.id));
-      if (!pool || seen.has(pool.address)) continue;
+      if (!pool) {
+        p.poolRefsMissing = (p.poolRefsMissing ?? 0) + 1;
+        continue;
+      }
+      if (seen.has(pool.address)) continue;
       seen.add(pool.address);
       p.pools.push(pool);
       const dest = pool.launchpad?.completed ? pool.launchpad.migratedTo : null;
@@ -134,7 +138,7 @@ export function buildPositions(input: PositionsInput): { positions: Position[]; 
         if (d) {
           seen.add(d.address);
           p.pools.push(d);
-        }
+        } // a missing destination is caught by the model as missingMigration → unresolved
       }
     }
   }

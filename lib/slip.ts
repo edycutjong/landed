@@ -7,6 +7,8 @@ const line = (): Line => ({ n: 0, claimUsd: 0 });
 
 export interface SlipExtras {
   beyondCap: number;
+  /** Holdings CoinGecko lists past the balances paging cap (never fetched). */
+  notScanned?: number;
   /** Empty token accounts from RPC (Reclaim). Only closable ones count toward the rent line. */
   empties: EmptyAccount[];
   /** Lamports held by the wallet's token account(s) of each mint: a 100% sale of a stamped position empties them. */
@@ -36,6 +38,7 @@ export function summarize(apps: Appraisal[], extras: SlipExtras): SlipSummary {
     },
     couldNotPrice: line(),
     beyondCap: extras.beyondCap,
+    notScanned: extras.notScanned ?? 0,
     cgUnpriced: 0,
     routeChecked: { n: 0, of: 0, modelOnlyUsd: 0 },
     rentBack: { lamports: 0, accounts: 0 },

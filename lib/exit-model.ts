@@ -140,6 +140,7 @@ function base(pos: Position, fraction: number): Appraisal {
     feeFraction: null,
     spotUsd: null,
     basisHaircut: null,
+    anchorRatio: null,
     routeBadge: "model only",
     stale: null,
   };
@@ -173,17 +174,29 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
     return { ...a, excludedReason: "not-appraised", routeBadge: ctx.route?.status === "unavailable" ? "route check unavailable" : "model only" };
   };
 
+  const routeStuck = (x: Appraisal): Appraisal | null =>
+    ctx.route?.status === "no-route"
+      ? stuck({ ...x, routeBadge: "route-checked" }, "no route at this size right now")
+      : ctx.route?.status === "no-route-at-exit"
+        ? stuck({ ...x, routeBadge: "route-checked" }, "no route into the exit asset right now")
+        : null;
+
+  if ((pos.poolRefsMissing ?? 0) > 0) return { ...a, excludedReason: "unresolved" }; // a listed pool did not come back
   if (pos.pools.length === 0) return noPoolData();
   const eligible = eligiblePools(pos);
-  if (eligible.length === 0) return { ...a, excludedReason: "other-quote" };
+  // Stuck is by mechanism: a route check that found no route into the exit asset wins over the other-quote line
+  if (eligible.length === 0) return routeStuck(a) ?? { ...a, excludedReason: "other-quote" };
   if (eligible.some((c) => c.pool.reserveUsd === null)) return { ...a, excludedReason: "unresolved" }; // cannot rank depth
+  if (eligible.some((c) => c.missingMigration)) return { ...a, excludedReason: "unresolved" }; // a migrated pool is missing
   const deepest = eligible[0];
   a.pool = deepest.pool;
   a.dexClass = deepest.dexClass;
   a.classVerdict = ctx.verdicts[deepest.dexClass];
-  if (deepest.missingMigration) return { ...a, excludedReason: "unresolved" };
+  const soldReserve = deepest.pool.baseMint === pos.mint ? deepest.pool.baseReserve : deepest.pool.quoteReserve;
+  const recvReserve = deepest.pool.baseMint === pos.mint ? deepest.pool.quoteReserve : deepest.pool.baseReserve;
+  if (recvReserve === 0 || deepest.pool.reserveUsd === 0) return noPoolData(); // a reported zero, not a missing field
   if (a.classVerdict === "model-invalid") {
-    return { ...a, excludedReason: "model-invalid", routeBadge: ctx.route?.status === "ok" ? "route-checked" : "model only" };
+    return routeStuck(a) ?? { ...a, excludedReason: "model-invalid", routeBadge: ctx.route?.status === "ok" ? "route-checked" : "model only" };
   }
   const o = orient(deepest.pool, pos.mint);
   if (!o.ok) return o.reason === "zero-reserve" ? noPoolData() : { ...a, excludedReason: "unresolved" };
@@ -209,6 +222,7 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
     feeFraction: side.f,
     spotUsd: spotUsd(side),
     basisHaircut: basisHaircut(side, pos.priceUsd),
+    anchorRatio: soldReserve && soldReserve > 0 ? side.xVirt / soldReserve : null,
   } satisfies Partial<Appraisal>);
 
   // Dust leaves the stamp whatever its haircut, and is summed on its own line.
@@ -217,11 +231,16 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   // Route check at full size, into the same exit asset (output-asset contract). The route never becomes the figure.
   const r = ctx.route;
   if (r) {
-    if (r.status === "no-route") return stuck({ ...a, routeBadge: "route-checked" }, "no route at this size right now");
-    if (r.status === "no-route-at-exit") return stuck({ ...a, routeBadge: "route-checked" }, "no route into the exit asset right now");
+    const st = routeStuck(a);
+    if (st) return st;
     if (r.status === "unavailable") a.routeBadge = "route check unavailable";
-    if (r.status === "ok" && r.outRaw !== null && r.outputMint === out.mint) {
-      const routeOut = Number(r.outRaw) / 10 ** r.outDecimals;
+    if (r.status === "ok") {
+      // output-asset contract: the route layer must quote the model pool's exit asset with its decimals — anything else
+      // is a caller bug, never a comparison
+      if (r.outputMint !== out.mint || r.outDecimals !== out.decimals) {
+        throw new Error(`route quote for ${pos.mint} is in ${r.outputMint}/${r.outDecimals}, expected ${out.mint}/${out.decimals}`);
+      }
+      const routeOut = r.outRaw === null ? 0 : Number(r.outRaw) / 10 ** r.outDecimals;
       a.errorVsQuote = routeOut > 0 ? (outFull - routeOut) / routeOut : null;
       a.routeBadge = "route-checked";
       if (a.errorVsQuote === null || Math.abs(a.errorVsQuote) > ROUTE_DISAGREE) return { ...a, excludedReason: "route-disagrees" };
