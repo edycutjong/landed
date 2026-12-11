@@ -557,9 +557,30 @@ export function summarize(all: K2Row[], ctx: any) {
 }
 const count = (xs: string[]) => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
 
+// lib/k2-result.json: the few K2 numbers the product prints (band label, /proof). Generated from bench/summary.json —
+// kept out of the frozen config so recording an out-of-sample result never changes the config hash.
+function exportResult() {
+  const s = JSON.parse(readFileSync("bench/summary.json", "utf8"));
+  const out = {
+    source: "bench/summary.json",
+    date: s.date,
+    ranAt: s.ranAt,
+    configHash: s.configHash,
+    killTest: s.killTest,
+    unconditional: { n: s.unconditional.n, agree: s.unconditional.agree, share: s.unconditional.share },
+    noRoute: s.frame.noRoute,
+    walletsUsedFor200: s.frame.walletsUsedFor200,
+    bandCoverage: { wallets: s.bandCoverage.wallets, share: s.bandCoverage.share },
+    modelBeatsNaiveOnH5: s.baseline.modelBeatsNaiveOnH5,
+    splitExceedsHalfWidth: s.splitUpperBound.exceedsHalfWidth,
+  };
+  writeFileSync("lib/k2-result.json", JSON.stringify(out, null, 1) + "\n");
+  console.log("wrote lib/k2-result.json");
+}
+
 const mode = process.argv[2];
 if (/bench\.ts$/.test(process.argv[1] ?? ""))
-(mode === "--probe" ? probe() : mode === "--freeze" ? Promise.resolve(freeze(process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : `bench/k1b-${date}${TAG}.json`)) : mode === "--k2" ? k2() : Promise.reject(new Error("usage: bench.ts --probe | --freeze [k1b.json] | --k2"))).catch((e) => {
+(mode === "--probe" ? probe() : mode === "--freeze" ? Promise.resolve(freeze(process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : `bench/k1b-${date}${TAG}.json`)) : mode === "--k2" ? k2().then(exportResult) : mode === "--export" ? Promise.resolve(exportResult()) : Promise.reject(new Error("usage: bench.ts --probe | --freeze [k1b.json] | --k2"))).catch((e) => {
   console.error(e);
   process.exit(1);
 });

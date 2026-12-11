@@ -44,16 +44,84 @@ On Raydium's constant-product programs `x′` is within 1% of the reported reser
 within 1.5%), which also confirms that Raydium's reserves are UI-scaled. PumpSwap pools (also constant product)
 deviate by more than 1% on 15 of 19 recorded pools (`test/recorded.test.ts`).
 
-## Pre-registered: the per-class test (K1b, not yet run)
+## The per-class test (K1b) — pre-registered, then run
 
-Written down here before it runs. For each class (`cpmm`, `clmm`, `bin`, `curve`, `unknown`): at least 15 routed
-positions per class per size, from probe wallets that are never reused for the holdout benchmark, at 100% and 25% of
-the balance; signed error `e = (model − route)/route` against a same-size route quote into the same exit asset.
-A class is `valid` only if its median `|e|` ≤ 25% **and** its signed median `e` ≤ +10%; fewer than 15 routed positions
-at either size → `model-invalid`. A `model-invalid` class puts no dollars in the headline. PumpSwap is reported as its
-own stratum inside `cpmm`; rows whose route skips the model pool are reported as their own stratum. Until K1b runs,
-`curve` and `unknown` are treated as `model-invalid` and the other three as provisionally valid
-(`lib/dex-class.ts` `PRE_K1B_VERDICTS`).
+**The bar, written down before it ran** (commit fa6caee): for each class (`cpmm`, `clmm`, `bin`, `curve`, `unknown`), at
+least 15 routed positions per class per size, from probe wallets that are never reused for the holdout benchmark, at
+100% and 25% of the balance; signed error `e = (model − route)/route` against a same-size route quote into the same
+exit asset. A class is `valid` only if its median `|e|` ≤ 25% **and** its signed median `e` ≤ +10%; fewer than 15
+routed positions at either size → `model-invalid`. A `model-invalid` class puts no dollars in the headline. The bar is
+applied at each size separately (a class must pass at both).
+
+**Probe frame** (`bench/sample-frame.json`, `seed/probe-wallets.json`): wallets found through `top_traders` of thin
+pools, chosen on CoinGecko fields only; per wallet, every non-exit position with a model output and a CoinGecko claim
+of at least $1, at most the 15 largest per class; route = Jupiter quote. Route checks found no route for about half of
+these junk positions (`TOKEN_NOT_TRADABLE` mostly); those rows are not routed and do not count toward the 15.
+
+**Run 1** (`bench/k1b-2026-12-11.json`, 20 probe wallets, 450 rows, 232 routed): `cpmm` valid, `clmm` valid, `bin`
+model-invalid (14 and 13 routed rows), no `curve` or `unknown` rows. The medians were tight, but the tails were not:
+`clmm` P90 of `e` at 100% was +264%. Almost every large over-prediction had a **negative haircut**: the pool's
+own price was far above CoinGecko's price (mostly stale pools that the route did not use), so the model said more would
+land than CoinGecko's claim.
+
+**Tuning on the probe rows, before the freeze** — `pool-above-price` (`lib/exit-model.ts` `POOL_ABOVE_PRICE`): a model
+pool whose price after its fee is more than 10% above CoinGecko's price (basis haircut below −10%) is not trusted as
+depth. The position leaves the stamp on its own named line. The −10% mirrors the 10% route-agreement threshold. On the
+run-1 rows the result was the same for any threshold between −5% and −25%. A pool priced *below* CoinGecko is never
+excluded by this rule: that gap is what the slip exists to show.
+
+**Run 2, the one frozen** (`bench/k1b-2026-12-11-run2.json`, 21 probe wallets, new model, 414 rows, 218 routed;
+chosen before it ran):
+
+| Class | Size | Routed | Median \|e\| | Signed median | Within 10% | Verdict |
+|---|---|---|---|---|---|---|
+| cpmm | 100% / 25% | 63 / 63 | 1.0% / 0.95% | 0.0% / +0.1% | 88.9% / 88.9% | **valid** |
+| clmm | 100% / 25% | 37 / 37 | 0.5% / 0.6% | −0.1% / −0.0% | 83.8% / 81.1% | **valid** |
+| bin | 100% / 25% | 9 / 9 | 0.2% / 0.2% | −0.0% / −0.0% | 100% / 100% | model-invalid (9 < 15) |
+| curve, unknown | — | 0 | — | — | — | model-invalid (no rows) |
+
+PumpSwap inside `cpmm`: 29 routed rows at 100%, median `|e|` 1.0%, 96.6% within 10%, despite its reserve
+anchoring deviating on recorded pools. The 9 routed `bin` rows (Meteora DLMM) in run 2 all agreed within 10%,
+but the pre-registered count (15) was not met, so DLMM positions stay out of the stamp. The band (`lib/frozen-config.json`)
+is derived from the routed rows of the two valid classes; `bench/PREDICTION.md` holds the frozen config's hash.
+
+## The kill test (K2) — frozen, then run on holdout wallets
+
+The config (formula files, K1b verdicts, band, thresholds) was frozen and hashed into `bench/PREDICTION.md`
+(`config-hash: 7d576c60…`) and pushed before the run; `scripts/bench.ts --k2` refuses to run on any other hash. Sample:
+holdout wallets (`seed/holdout-wallets.json`, chosen on CoinGecko fields only, never used in K1b or tuning), sorted by
+address; per wallet the 40 largest stamp-eligible positions (SOL/USDC/USDT pool, `valid` class, claim ≥ $5) in mint
+order; the first 200 with a route. Model vs a Jupiter quote for the full balance, proceeds before the network fee,
+every quote within 60 s of the scan (maximum 59 s). All numbers below: `bench/summary.json`; raw rows:
+`bench/positions-2026-12-11.jsonl`.
+
+| Measure | Result |
+|---|---|
+| **Kill test: within 10% of the route** | **174 of 200 = 87.0% → PASS** (bar: ≥ 160) |
+| Sample frame | 8 holdout wallets reached 200; 260 positions sampled to get there |
+| Unconditional rate (no route = miss) | 174 of 260 = 66.9% |
+| No route | 60 positions: CoinGecko claim $4,055.76, the model said $3,258.26 would land (41 Sellable, 19 Thin) |
+| Per class | cpmm 145 of 171 (84.8%) · clmm 29 of 29 (100%) |
+| Same positions at 25% of the balance | 190 of 199 (95.5%) |
+| Error at 100% | median \|e\| 0.52%, P90 \|e\| 11.6%; signed P05 −19.9%, P95 +3.4% |
+| Invariant: P95 over-prediction ≤ 25% (Sellable + Thin) | +3.4% → holds |
+| By bucket | Sellable 135 of 138 (97.8%) · Thin 39 of 62 (62.9%) |
+| PumpSwap stratum | 64 of 84 (76.2%) |
+| Band coverage (wallet level, out of sample) | 12 of 15 holdout wallets (80%) |
+
+**What the numbers say against us, printed beside the pass:**
+
+- **The naive baseline does as well.** `claim · (1 − f)` (CoinGecko's price minus the pool fee, no depth) agrees on
+  177 of the same 200 (88.5%), and on the stratum where the model predicts a haircut above 5% it agrees on 42 of 62
+  (67.7%) vs the model's 39 of 62 (62.9%); on stale positions 15 of 17 vs 13 of 17. So on this sample the pool-depth
+  model does **not** beat the naive baseline where the haircut is material, and the README must say so.
+- **The misses are mostly under-prediction.** The signed tail is on the low side (P05 −19.9%, P95 +3.4%): on Thin
+  positions the route usually found more than the model's single pool gives.
+- **The single pool under-counts.** For the median holdout wallet, the second eligible pool's own output adds up to
+  $3,276.86, far above the band's half-width ($255.38). A multi-pool split is not built before submission (spec rule);
+  the README states that the single-pool figure can under-count by up to that bound.
+- **Material haircuts are under-sampled.** The thin-stratum supplement (claim ≥ 2% of the pool's reserve, outside the
+  200) had 22 routed rows, below the 30 the plan asks for, so the spread is not presented as validating them.
 
 ## Pool fee
 

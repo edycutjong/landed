@@ -1,0 +1,26 @@
+{
+ "source": "bench/summary.json",
+ "date": "2026-12-11",
+ "ranAt": "2026-12-11T23:07:58.292Z",
+ "configHash": "7d576c603aecc1518a2d651883d2f9e4afaffab110c8401364c9f96150b5cd21",
+ "killTest": {
+  "n": 200,
+  "agree": 174,
+  "share": 0.87,
+  "pass": true,
+  "verdict": "PASS"
+ },
+ "unconditional": {
+  "n": 260,
+  "agree": 174,
+  "share": 0.6692
+ },
+ "noRoute": 60,
+ "walletsUsedFor200": 8,
+ "bandCoverage": {
+  "wallets": 15,
+  "share": 0.8
+ },
+ "modelBeatsNaiveOnH5": false,
+ "splitExceedsHalfWidth": true
+}

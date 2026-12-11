@@ -6,8 +6,10 @@ yet). Real test sells will be published as receipts, whatever they show. Landed 
 
 > Status: being built for the Superteam Long Tail hackathon (Consumer Apps). The day-0 probes are done: every data
 > source the app depends on was called live on Solana mainnet before any product code was written (K0 pass, K1 partial,
-> K4 pass, K5 fail). The accuracy check and the first real sell are still to run.
-> Results: [`docs/KILL-TEST.md`](docs/KILL-TEST.md) · raw rows: [`bench/`](bench/).
+> K4 pass, K5 fail). **Accuracy check (K2): PASS: 174 of 200 positions within 10% of a live route quote (87.0%)**, on
+> holdout wallets, with the model config frozen and hashed before the run (`bench/PREDICTION.md`). Counting the 60
+> sampled positions that had no route as misses, the rate is 174 of 260 (66.9%). The first real sell (K3) is still to run.
+> Results: [`docs/KILL-TEST.md`](docs/KILL-TEST.md) · how it was measured: [`docs/MODEL.md`](docs/MODEL.md) · raw rows: [`bench/`](bench/).
 
 ## Limits (known so far)
 
@@ -21,5 +23,13 @@ yet). Real test sells will be published as receipts, whatever they show. Landed 
 - **Routes:** for thin tokens, Jupiter's route often uses a different pool from the one CoinGecko lists first. 22 of
   50 sampled long-tail mints had no route at all; those holdings will show "no route" and get no price (the exit model
   has the branch; route checks are not wired in yet).
+- **Pool depth vs the naive estimate:** on the same 200 positions, CoinGecko's price minus the pool fee (no depth at
+  all) agreed with the route 177 times (88.5%), and on positions where the model predicts a haircut above 5% it did
+  better than the model (42 vs 39 of 62). On this sample, the depth model does not yet beat the naive estimate where the
+  haircut is material (`bench/summary.json`).
+- **One pool per token:** the model sells into the deepest eligible pool only. For the median holdout wallet, a second
+  pool could add up to $3,276.86, more than the band's half-width ($255.38), so the figure can under-count by up to that.
+- **Meteora DLMM, bonding curves and unknown DEX types** are not in the stamp: they did not reach the pre-registered 15
+  routed positions per size in the per-class test (DLMM: 9).
 
 On-chain data provided by GeckoTerminal · Powered by CoinGecko API · Solana RPC by RPC Fast · Routes by Jupiter.
