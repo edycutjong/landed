@@ -1,0 +1,68 @@
+{
+ "frozenAt": "2026-12-11T22:57:47.032Z",
+ "source": "bench/k1b-2026-12-11-run2.json",
+ "verdicts": {
+  "cpmm": "valid",
+  "clmm": "valid",
+  "bin": "model-invalid",
+  "curve": "model-invalid",
+  "unknown": "model-invalid"
+ },
+ "band": {
+  "cells": {
+   "cpmm:100": {
+    "p10": -0.018779999999999998,
+    "p90": 0.06768000000000013,
+    "n": 63
+   },
+   "clmm:100": {
+    "p10": -0.0204,
+    "p90": 0.13811999999999994,
+    "n": 37
+   },
+   "cpmm:25": {
+    "p10": -0.01222,
+    "p90": 0.07846000000000002,
+    "n": 63
+   },
+   "clmm:25": {
+    "p10": -0.0178,
+    "p90": 0.14813999999999997,
+    "n": 37
+   }
+  },
+  "pooled": {
+   "25": {
+    "p10": -0.013659999999999999,
+    "p90": 0.1272500000000001,
+    "n": 100
+   },
+   "100": {
+    "p10": -0.019559999999999998,
+    "p90": 0.08378000000000033,
+    "n": 100
+   }
+  },
+  "benchDate": "2026-12-11",
+  "coverage": null
+ },
+ "bandRows": "routed K1b rows of valid classes only (a model-invalid class never reaches the stamp)",
+ "thresholds": {
+  "SELLABLE_MAX_HAIRCUT": 0.05,
+  "THIN_MAX_HAIRCUT": 0.9,
+  "DUST_USD": 1,
+  "ROUTE_DISAGREE": 0.1,
+  "STALE_SECONDS": 604800
+ },
+ "k1bBar": "per class, at EACH size (100% and 25%): ≥ 15 routed positions, median |e| ≤ 25% and signed median e ≤ +10% → valid; otherwise model-invalid (docs/MODEL.md, pre-registered)",
+ "k2": {
+  "target": 200,
+  "passShare": 0.8,
+  "agreeWithin": 0.1,
+  "claimFloorUsd": 5,
+  "perWalletCap": 40,
+  "thinShare": 0.02,
+  "thinMax": 50,
+  "thinMin": 30
+ }
+}
