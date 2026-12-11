@@ -36,6 +36,7 @@ import { VERDICTS } from "../lib/frozen";
 import { WSOL_MINT } from "../lib/mints";
 import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, gitPush, confirmTyped, confirmHelp, fail, bigintJson } from "./cli-util";
 import { k3SendBlocker, readK3Records } from "../lib/k3-guard";
+import { base58Encode } from "../lib/base58";
 
 const VALUED = ["plan", "mint", "owner", "fraction", "slippage-bps", "keyfile", "record-fixture", "out"];
 const FLAGS = ["no-close", "unwrap", "no-unwrap", "send", "yes", "no-commit", "preregister", "help"];
@@ -44,6 +45,8 @@ const K3_MAX_USD = 5;
 /** The prediction must be younger than this when the transaction is signed ("fetched immediately before sending"). */
 const MAX_PREDICTION_AGE_MS = 90_000;
 const MATERIAL_BAND = [0.1, 0.3] as const;
+/** time that must remain in the window before the prediction is committed (commit ≤ ~1 s + push ≤ 15 s + margin) */
+const COMMIT_MARGIN_MS = 25_000;
 
 const usage = () => {
   const lines = readFileSync(__filename, "utf8").split("\n");
@@ -118,6 +121,11 @@ async function main() {
   }
 
   const root = repoRoot();
+  if (send && args.values.has("out")) fail("--send always writes to receipts/ (where the K3 guard looks); drop --out");
+  if (send && adhocMint) {
+    const k3 = parsePlan(readFileSync(join(root, "receipts", "K3-PLAN.md"), "utf8"), "k3");
+    if (k3.candidates.some((c) => c.mint === adhocMint)) fail(`${adhocMint} is a K3-PLAN mint: sell it with --plan k3 (one guarded fill), not --mint`);
+  }
   if (send && planKind === "k3") {
     const blocker = k3SendBlocker(readK3Records(join(root, "receipts")));
     if (blocker) fail(blocker);
@@ -227,6 +235,8 @@ async function main() {
     closesInput: built.closesInput,
     closeSkipped: built.closeSkipped ?? null,
     txBytes: built.bytes,
+    blockhash: built.blockhash,
+    lastValidBlockHeight: built.lastValidBlockHeight,
     writableAccounts: sim.snapshot.addresses.length,
     lookupTables: built.lookupTables.map((t) => t.key.toBase58()),
     noFeeAccount: true,
@@ -305,7 +315,9 @@ async function main() {
   }
   if (Date.now() > deadline) fail(`the prediction is older than ${MAX_PREDICTION_AGE_MS / 1000} s; re-run (nothing was sent or committed)`);
   if (!(await conn.isBlockhashValid(built.blockhash, { commitment: "confirmed" })).value) fail("the transaction's blockhash expired; re-run (nothing was sent or committed)");
-  // pre-registration: the prediction is committed (and pushed, best effort) after you confirmed and BEFORE broadcast
+  // pre-registration: the prediction is committed (and pushed, best effort) after you confirmed and BEFORE broadcast.
+  // Commit + push can take up to ~16 s, so at least COMMIT_MARGIN_MS must remain or nothing is committed at all.
+  if (deadline - Date.now() < COMMIT_MARGIN_MS) fail(`only ${Math.max(0, Math.round((deadline - Date.now()) / 1000))} s of the prediction's window left, not enough to commit and send; re-run (nothing was sent or committed)`);
   let preregistration: Record<string, unknown> = { committed: null, pushed: false };
   if (!args.flags.has("no-commit")) {
     try {
@@ -319,11 +331,21 @@ async function main() {
   }
   if (Date.now() > deadline) fail(`committing took too long: the prediction is now older than ${MAX_PREDICTION_AGE_MS / 1000} s; re-run (nothing was sent)`);
   built.tx.sign([signer!]);
-  const sig = await conn.sendRawTransaction(built.tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 5 });
-  record.sent = { signature: sig, at: new Date().toISOString() };
+  // the signature is known before broadcast: write the "sent" marker FIRST, so a crash or an RPC error during the send
+  // can never leave a landed K3 without a marker (a re-run refuses until this signature has a receipt)
+  const sig = base58Encode(built.tx.signatures[0]);
+  record.sent = { signature: sig, at: new Date().toISOString(), state: "signed, broadcasting" };
   record.preregistration = preregistration;
-  writeOut(planFile, record); // the "sent" marker: a re-run refuses until this signature has a receipt
+  writeOut(planFile, record);
   const recover = `npx tsx scripts/receipt.ts ${sig} --prediction ${rel(planFile)}`;
+  try {
+    const echoed = await conn.sendRawTransaction(built.tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 5 });
+    if (echoed !== sig) throw new Error(`RPC returned signature ${echoed}, expected ${sig}`);
+  } catch (e) {
+    fail(`broadcast error (${(e as Error).message}). The transaction ${sig} MAY still land: do NOT re-run; in a minute run: ${recover}`, 4);
+  }
+  record.sent = { signature: sig, at: (record.sent as { at: string }).at, state: "broadcast" };
+  writeOut(planFile, record);
   console.log(`  sent ${sig} · https://solscan.io/tx/${sig}`);
   let confErr: unknown = null;
   try {

@@ -68,6 +68,15 @@ describe("keyfile guard", () => {
     expect(r.stderr).toMatch(/refused: the keyfile is inside the repository/);
   });
 
+  it("--send refuses --out (the K3 guard reads receipts/) and --mint on a K3-PLAN mint (K3 goes through --plan k3)", () => {
+    const a = cli("sell-cli.ts", ["--mint", "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK", "--send", "--keyfile", outside]);
+    expect(a.status).not.toBe(0);
+    expect(a.stderr).toMatch(/is a K3-PLAN mint: sell it with --plan k3/);
+    const b = cli("sell-cli.ts", ["--plan", "k3", "--send", "--keyfile", outside, "--out", outsideDir]);
+    expect(b.status).not.toBe(0);
+    expect(b.stderr).toMatch(/drop --out/);
+  });
+
   it("a keyfile is never read without --send, and --send never runs without one", () => {
     const a = cli("sell-cli.ts", ["--plan", "k3", "--keyfile", outside]);
     expect(a.status).not.toBe(0);

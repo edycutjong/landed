@@ -36,7 +36,21 @@ async function main() {
 
   const conn = rpcConnection();
   const tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
-  if (!tx) fail(`transaction ${sig} not found (not confirmed yet, or pruned by this RPC)`);
+  if (!tx) {
+    // Not on chain. If its blockhash has expired it can never land: write a "never landed" receipt (not a fill), which
+    // is what unblocks the K3 guard after a broadcast that did not make it. Otherwise it may still land: wait.
+    const status = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0];
+    const lvbh: number | undefined = pred?.build?.lastValidBlockHeight;
+    const height = await conn.getBlockHeight("confirmed");
+    if (status) fail(`transaction ${sig} has status ${JSON.stringify(status.confirmationStatus)} but is not readable yet; retry in a minute`);
+    if (lvbh === undefined) fail(`transaction ${sig} not found and no blockhash expiry is known (no --prediction plan); check https://solscan.io/tx/${sig}`);
+    if (height <= lvbh) fail(`transaction ${sig} not found yet; it can still land until block height ${lvbh} (now ${height}). Retry in a minute`);
+    const never = { signature: sig, kind, fill: false, neverLanded: true, err: `not found; blockhash expired (block height ${height} > last valid ${lvbh})`, checkedAt: new Date().toISOString(), prediction: pf ?? null };
+    const file = pf ? resolve(pf).replace(/\.plan\.json$/, ".receipt.json") : join(args.values.get("out") ?? join(root, "receipts"), `${kind}-${sig.slice(0, 8)}.receipt.json`);
+    writeOut(file, never);
+    console.log(`${kind} ${sig}\n  NEVER LANDED: not on chain and its blockhash expired. Not a fill, not a K3 result; nothing was spent.\n  wrote ${file.slice(root.length + 1)} — commit it: git add receipts && git commit -m "never landed ${sig.slice(0, 8)}" && git push`);
+    return;
+  }
   // CoinGecko's price of the output token now, shown beside the token amounts (the comparison itself is in token units)
   let price: number | null = null;
   const priceAt = new Date().toISOString();
@@ -67,10 +81,14 @@ async function main() {
   const dir = args.values.get("out") ?? join(root, "receipts");
   const file = pf ? resolve(pf).replace(/\.plan\.json$/, ".receipt.json") : join(dir, `${kind}-${sig.slice(0, 8)}.receipt.json`);
   writeOut(file, out);
+  if (!r.fill) {
+    console.log(`${kind} ${sig}\n  NOT A FILL: the transaction failed on chain (${JSON.stringify(r.err)}); only the network fee (${r.networkFeeLamports} lamports) was spent. Not a K3 result.\n  wrote ${file.slice(root.length + 1)} — commit it: git add receipts && git commit -m "failed tx ${sig.slice(0, 8)}" && git push`);
+    return;
+  }
   console.log(
     `${kind} ${sig}\n  landed ${r.landedOutUi} (${r.landedOut} raw ${outMint === WSOL_MINT ? "lamports" : ""}) · fee ${r.networkFeeLamports} lamports · net ATA rent ${r.ataRentLamports}` +
       (r.deltaPct !== null ? `\n  predicted ${r.predictedOut} · Δ ${r.deltaPct}%${r.k3 ? ` · K3 ${r.k3.pass ? "PASS" : "FAIL"} (|Δ| ≤ ${r.k3.tolerancePct}%)` : ""}` : "") +
-      `\n  wrote ${file.slice(root.length + 1)}`,
+      `\n  wrote ${file.slice(root.length + 1)} — commit it: git add receipts && git commit -m "${kind} receipt ${sig.slice(0, 8)}" && git push`,
   );
 }
 

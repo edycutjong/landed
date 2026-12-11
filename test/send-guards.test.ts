@@ -6,6 +6,7 @@ import { readFixture } from "./helpers";
 import { buildReceipt } from "../lib/receipt";
 import { k3SendBlocker } from "../lib/k3-guard";
 import { base58Decode, parseSecret } from "../lib/keyfile";
+import { base58Encode } from "../lib/base58";
 import { WSOL_MINT } from "../lib/mints";
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -51,8 +52,10 @@ describe("K3 is a single fill", () => {
   it("blocks a broadcast that has no receipt yet, and names the recovery command", () => {
     expect(k3SendBlocker([plan("k3-PEPE-1", "S1")])).toMatch(/receipt\.ts S1 --prediction receipts\/k3-PEPE-1\.plan\.json/);
   });
-  it("a failed transaction (fill:false) does not block a retry", () => {
+  it("a failed transaction, or one that never landed (both fill:false), does not block a retry", () => {
     expect(k3SendBlocker([plan("k3-PEPE-1", "S1"), receipt("k3-PEPE-1", false, "S1")])).toBeNull();
+    const never = { file: "receipts/k3-PEPE-1.receipt.json", json: { signature: "S1", fill: false, neverLanded: true } };
+    expect(k3SendBlocker([plan("k3-PEPE-1", "S1"), never])).toBeNull();
   });
 });
 
@@ -64,6 +67,13 @@ describe("keyfile formats (throwaway key generated here)", () => {
   it("base58 private-key export (Phantom / Solflare), with surrounding whitespace", () => {
     const text = `\n ${b58encode(kp.secretKey)} \n`;
     expect(Keypair.fromSecretKey(parseSecret(text)).publicKey.equals(kp.publicKey)).toBe(true);
+  });
+  it("base58Encode matches web3.js on real keys (the signature marker uses it)", () => {
+    for (let i = 0; i < 20; i++) {
+      const k = Keypair.generate().publicKey;
+      expect(base58Encode(k.toBytes())).toBe(k.toBase58());
+    }
+    expect(base58Encode(new Uint8Array(32))).toBe("11111111111111111111111111111111");
   });
   it("base58 decode round-trips leading zero bytes", () => {
     const bytes = Uint8Array.from([0, 0, 7, 255, 1]);

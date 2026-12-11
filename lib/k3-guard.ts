@@ -18,7 +18,7 @@ export function k3SendBlocker(records: K3Record[]): string | null {
   for (const p of records.filter((r) => r.file.endsWith(".plan.json") && r.json.sent?.signature)) {
     const rf = p.file.replace(/\.plan\.json$/, ".receipt.json");
     if (!receipts.some((r) => r.file === rf)) {
-      return `a K3 sell was broadcast (${p.json.sent!.signature}) but has no receipt yet. Check it first: npx tsx scripts/receipt.ts ${p.json.sent!.signature} --prediction ${p.file}`;
+      return `a K3 sell was signed for broadcast (${p.json.sent!.signature}) but has no receipt yet. Check it first: npx tsx scripts/receipt.ts ${p.json.sent!.signature} --prediction ${p.file} (it writes a receipt — a fill, a failed transaction, or "never landed" once its blockhash expired — and that unblocks this)`;
     }
   }
   return null;
@@ -28,5 +28,11 @@ export function readK3Records(receiptsDir: string): K3Record[] {
   if (!existsSync(receiptsDir)) return [];
   return readdirSync(receiptsDir)
     .filter((f) => /^k3-.*\.(plan|receipt)\.json$/.test(f))
-    .map((f) => ({ file: `receipts/${f}`, json: JSON.parse(readFileSync(join(receiptsDir, f), "utf8")) }));
+    .map((f) => {
+      try {
+        return { file: `receipts/${f}`, json: JSON.parse(readFileSync(join(receiptsDir, f), "utf8")) };
+      } catch (e) {
+        throw new Error(`receipts/${f} is not valid JSON (${(e as Error).message}); inspect it before sending — the K3 guard cannot tell whether a K3 already ran`);
+      }
+    });
 }

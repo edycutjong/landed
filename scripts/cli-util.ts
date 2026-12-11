@@ -61,7 +61,7 @@ export function gitCommit(paths: string | string[], message: string): string {
 /** Best-effort push of the current branch; returns null on success, else the reason (never throws). */
 export function gitPush(): string | null {
   try {
-    git(["push", "-q"], 20_000);
+    git(["push", "-q"], 15_000);
     return null;
   } catch (e) {
     return (e as Error).message;
