@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.next/
+out/
+dist/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+# kitchen never enters this repo
+.claude/
+CLAUDE.md
+AGENTS.md
+.entire/
+graphify-out/

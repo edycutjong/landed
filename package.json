@@ -1,0 +1,35 @@
+{
+  "name": "landed",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3101",
+    "build": "next build",
+    "start": "next start -p 3101",
+    "lint": "eslint",
+    "probe:k0": "tsx scripts/b0/k0.ts",
+    "probe:k0-simulate": "tsx scripts/b0/k0-simulate.ts",
+    "probe:k1": "tsx scripts/b0/k1.ts",
+    "probe:k4": "tsx scripts/b0/k4.ts",
+    "probe:k5": "tsx scripts/b0/k5.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@coingecko/coingecko-typescript": "^9.1.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
