@@ -65,7 +65,7 @@ export function position(over: Partial<Position> = {}): Position {
     cgCoinId: null,
     lastTradeAt: null,
     rank: 0,
-    pools: [pool()],
+    pools: [pool({ baseMint: over.mint ?? "TKN" })],
     ...over,
   };
 }

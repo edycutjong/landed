@@ -55,7 +55,8 @@ export function orient(pool: Pool, mint: string): Orientation {
 export function outTokens(delta: number, side: Pick<Side, "y" | "xVirt" | "f">): number {
   if (!(delta > 0)) return 0;
   const d = delta * (1 - side.f);
-  return (side.y * d) / (side.xVirt + d);
+  // y · (d / (x′ + d)): the ratio is ≤ 1 under IEEE rounding, so the output can never exceed the reserve
+  return side.y * (d / (side.xVirt + d));
 }
 
 /** Pool spot of the sold token in USD. */

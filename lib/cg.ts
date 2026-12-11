@@ -27,9 +27,12 @@ export function endpointFamily(url: string): string {
   } catch {
     /* already a path */
   }
+  // any long path segment (an address, or a comma list of them) becomes {addr}: the meter never holds an address
   return path
     .replace(/^\/api\/v3/, "")
-    .replace(/[1-9A-HJ-NP-Za-km-z]{32,44}(%2C[1-9A-HJ-NP-Za-km-z]{32,44}|,[1-9A-HJ-NP-Za-km-z]{32,44})*/g, "{addr}");
+    .split("/")
+    .map((seg) => (seg.length >= 25 ? "{addr}" : seg))
+    .join("/");
 }
 
 export function meterSnapshot(): { calls: number; entries: MeterEntry[]; waitedMs: number; crossInstanceWaits: number } {

@@ -18,7 +18,6 @@ const DEFAULT_WALLETS = [
 ];
 const MAX_MINTS_PER_WALLET = 80;
 const ROOT = process.cwd();
-const date = new Date().toISOString().slice(0, 10);
 const strip = (id: string) => id.replace(/^solana_/, "");
 const DROP = new Set(["transactions", "volume_usd", "price_change_percentage", "image_url", "fdv_usd", "market_cap_usd", "volume_breakdown", "gt_score_details"]);
 
