@@ -46,6 +46,12 @@ describe("slip lines", () => {
       ]),
     });
     expect(s.rentBack).toEqual({ lamports: 4_078_560, accounts: 2 });
+    // a partial sale leaves the input account open: its rent is not reclaimable at 25%
+    const partial = summarize(
+      apps().map((a) => (a.positionMint === "A" ? appraise(position({ mint: "A", balance: 1_000, claimUsd: 10 }), { ...c, fraction: 0.25 }) : a)),
+      { beyondCap: 0, empties: [], inputAccountLamports: new Map([["A", { lamports: 2_039_280, accounts: 1 }]]) },
+    );
+    expect(partial.rentBack).toEqual({ lamports: 0, accounts: 0 });
     expect(s.landsTotalUsd).toBe(base.landsTotalUsd);
     expect(s.claimTotalUsd).toBe(base.claimTotalUsd);
   });

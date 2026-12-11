@@ -129,9 +129,11 @@ export function decodeDlmmBaseFee(data: Uint8Array): DecodedFee & { baseFactor: 
  * Per-DEX defaults, used only when the fee is not read on-chain. Each value states where it came from;
  * `measured` values are fee/in ratios Jupiter reported for direct swaps through that DEX's pools (fixtures/fees/).
  */
-export const DEX_DEFAULT_FEE: Readonly<Record<string, { pct: number; source: string }>> = {
-  raydium: { pct: 0.25, source: "Raydium AMM v4 swap fee 25/10000 (read on-chain on all 41 recorded AMM v4 pools)" },
-  pumpswap: { pct: 0.3, source: "PumpSwap GlobalConfig 20+5+5 bps (read on-chain 2026-12-12; market-cap tiers not read)" },
+export const DEX_DEFAULT_FEE: Readonly<Record<string, { pct: number; source: string; program: string; ownerRequired: boolean }>> = {
+  // GeckoTerminal's "raydium" id also covers Raydium CPMM (tiers up to 1%+), so the AMM v4 default needs the owner read
+  raydium: { pct: 0.25, source: "Raydium AMM v4 swap fee 25/10000 (read on-chain on all 41 recorded AMM v4 pools)", program: PROGRAMS.raydiumAmmV4, ownerRequired: true },
+  // "pumpswap" is one program, so its default also applies when the owner could not be read
+  pumpswap: { pct: 0.3, source: "PumpSwap GlobalConfig 20+5+5 bps (read on-chain 2026-12-12; market-cap tiers not read)", program: PROGRAMS.pumpSwap, ownerRequired: false },
 };
 
 export interface ResolvedFee {
@@ -141,12 +143,16 @@ export interface ResolvedFee {
 }
 
 /** CoinGecko field first (if it ever appears on Solana), then on-chain, then the DEX default; else null → unresolved. */
-export function resolveFee(pool: Pick<Pool, "address" | "dex" | "feePct">, onchain?: ReadonlyMap<string, DecodedFee>): ResolvedFee {
+export function resolveFee(
+  pool: Pick<Pool, "address" | "dex" | "feePct">,
+  onchain?: ReadonlyMap<string, DecodedFee>,
+  owner?: string,
+): ResolvedFee {
   if (pool.feePct != null && Number.isFinite(pool.feePct)) return { pct: pool.feePct, source: "coingecko", detail: "pool_fee_percentage" };
   const oc = onchain?.get(pool.address);
   if (oc) return { pct: oc.pct, source: "onchain", detail: oc.detail };
   const d = DEX_DEFAULT_FEE[pool.dex];
-  if (d) return { pct: d.pct, source: "dex-default", detail: d.source };
+  if (d && (owner ? owner === d.program : !d.ownerRequired)) return { pct: d.pct, source: "dex-default", detail: d.source };
   return { pct: null, source: null, detail: "fee unknown" };
 }
 

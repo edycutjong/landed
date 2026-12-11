@@ -82,7 +82,22 @@ describe("resolveFee order", () => {
   it("CoinGecko field first, then on-chain, then the DEX default, else null (→ unresolved)", () => {
     expect(resolveFee({ address: "P", dex: "raydium", feePct: 0.05 }, oc)).toMatchObject({ pct: 0.05, source: "coingecko" });
     expect(resolveFee({ address: "P", dex: "raydium", feePct: null }, oc)).toMatchObject({ pct: 1, source: "onchain" });
-    expect(resolveFee({ address: "Q", dex: "raydium", feePct: null }, oc)).toMatchObject({ pct: 0.25, source: "dex-default" });
+    expect(resolveFee({ address: "Q", dex: "raydium", feePct: null }, oc, PROGRAMS.raydiumAmmV4)).toMatchObject({ pct: 0.25, source: "dex-default" });
     expect(resolveFee({ address: "Q", dex: "orca", feePct: null }, oc)).toMatchObject({ pct: null, source: null });
+  });
+});
+
+describe("labelled default needs the owning program where the DEX id is ambiguous", () => {
+  it("raydium: AMM v4 owner → 0.25% default; CPMM owner or unknown owner → null (unresolved)", () => {
+    const pl = { address: "Q", dex: "raydium", feePct: null };
+    expect(resolveFee(pl, new Map(), PROGRAMS.raydiumAmmV4)).toMatchObject({ pct: 0.25, source: "dex-default" });
+    expect(resolveFee(pl, new Map(), PROGRAMS.raydiumCpmm)).toMatchObject({ pct: null, source: null });
+    expect(resolveFee(pl, new Map())).toMatchObject({ pct: null, source: null });
+  });
+  it("pumpswap is one program: its default holds without an owner read, never for another owner", () => {
+    const pl = { address: "Q", dex: "pumpswap", feePct: null };
+    expect(resolveFee(pl, new Map())).toMatchObject({ pct: 0.3, source: "dex-default" });
+    expect(resolveFee(pl, new Map(), PROGRAMS.pumpSwap)).toMatchObject({ pct: 0.3 });
+    expect(resolveFee(pl, new Map(), PROGRAMS.orca)).toMatchObject({ pct: null });
   });
 });

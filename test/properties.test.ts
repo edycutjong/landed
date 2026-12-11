@@ -109,7 +109,7 @@ function build(i: number, g: Gen): { p: Position; route?: Quote } {
   // the route layer quotes the model pool's exit asset with its decimals (output-asset contract)
   const deepest = eligiblePools(p)[0];
   const exit = (deepest && outputAssetFor(deepest.pool.quoteMint)) || { mint: WSOL_MINT, decimals: 9 };
-  return { p, route: { inputMint: mint, outputMint: exit.mint, inRaw: "1", outRaw, outDecimals: exit.decimals, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: "x", status } as Quote };
+  return { p, route: { inputMint: mint, outputMint: exit.mint, inRaw: p.balanceRaw, outRaw, outDecimals: exit.decimals, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: "x", status } as Quote };
 }
 
 describe("I5 property: one set for stamp, claim, gap and haircut; every exclusion on its named line", () => {
@@ -138,7 +138,8 @@ describe("I5 property: one set for stamp, claim, gap and haircut; every exclusio
             expect(a.eligible !== (a.excludedReason !== undefined)).toBe(true);
             expect(a.netUsd).toBeGreaterThanOrEqual(0);
             if (a.eligible && !a.exitAsset) {
-              expect(a.netUsd).toBeGreaterThanOrEqual(1); // dust never in the stamp
+              // dust never in the stamp; under $1 net only as Thin "almost nothing lands" on a $1+ claim (O10)
+              if (a.netUsd < 1) expect(a.thinLabel === "almost nothing lands" && a.claimUsd >= 1).toBe(true);
               expect(a.classVerdict).toBe("valid");
               expect(a.bucket === "sellable" || a.bucket === "thin").toBe(true);
             }

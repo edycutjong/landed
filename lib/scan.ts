@@ -32,6 +32,9 @@ export async function store(scan: Scan, now = Date.now()): Promise<Scan> {
   return { ...scan, cacheBackend: await cacheSet<Cached>("scan", address, value, scan.fetchedAt, ttl, now) };
 }
 
+/** True when every pool fee came from CoinGecko or on-chain state (a labelled default degrades the scan). */
+export const allFeesOnchain = (positions: Position[]) => !positions.some((p) => p.pools.some((pl) => pl.feeSource === "dex-default"));
+
 async function fees(poolAddresses: string[]): Promise<{ fees: Map<string, DecodedFee>; owners: Map<string, string>; ok: boolean }> {
   if (!poolAddresses.length) return { fees: new Map(), owners: new Map(), ok: true };
   try {
@@ -77,7 +80,7 @@ export async function scanWallet(address: string, opts: { fresh?: boolean } = {}
     balancesComplete: balances.complete,
     totalHoldings: balances.totalHoldings,
     notScanned: Math.max(0, balances.totalHoldings - balances.rows.length),
-    feesOnchain: feesOk,
+    feesOnchain: feesOk && allFeesOnchain(built.positions),
     deepened: false,
     deepenSkipped: 0,
     meter: { calls: entries.length, entries },
@@ -161,6 +164,7 @@ export async function deepenScan(scan: Scan, now = Date.now()): Promise<Scan> {
       ...scan,
       positions: ok ? positions : scan.positions,
       deepened: ok,
+      feesOnchain: scan.feesOnchain && (!ok || allFeesOnchain(positions)),
       deepenSkipped: ok ? skipped : 0,
       cached: scan.cached && entries.length === 0,
       meter: { calls: scan.meter.calls + entries.length, entries: [...scan.meter.entries, ...entries] },

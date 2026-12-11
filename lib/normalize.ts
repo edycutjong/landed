@@ -34,7 +34,7 @@ export function toPool(
   const quoteMint = strip(rel.quote_token?.data?.id);
   if (!address || !baseMint || !quoteMint) return null;
   const lp = a.launchpad_details as { completed?: boolean; migrated_destination_pool_address?: string | null } | null | undefined;
-  const fee = resolveFee({ address, dex: dex ?? "", feePct: num(a.pool_fee_percentage) }, fees);
+  const fee = resolveFee({ address, dex: dex ?? "", feePct: num(a.pool_fee_percentage) }, fees, owners?.get(address));
   return {
     address,
     dex: dex ?? "unknown",

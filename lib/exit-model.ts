@@ -48,6 +48,7 @@ export function orient(pool: Pool, mint: string): Orientation {
   if (y === 0 || pool.reserveUsd === 0) return { ok: false, reason: "zero-reserve" };
   if (y === null || p === null || outPrice === null || pool.feePct === null) return { ok: false, reason: "unresolved" };
   if (!(y > 0) || !(p > 0) || !(outPrice > 0) || pool.feePct < 0 || pool.feePct >= 100) return { ok: false, reason: "unresolved" };
+  if (!Number.isFinite(y / p)) return { ok: false, reason: "unresolved" }; // a denormal spot would read as "$0 lands"
   return { ok: true, side: { pool, y, p, xVirt: y / p, f: feeFraction(pool.feePct), outMint, outPriceUsd: outPrice } };
 }
 
@@ -157,7 +158,7 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
 
   // Exit assets: never sold, the slider never applies, counted at CoinGecko's price on both sides (haircut 0).
   if (isExitAsset(pos.mint)) {
-    if (claimFull === null || pos.priceUsd === null) return { ...a, exitAsset: true, excludedReason: "unpriced" };
+    if (claimFull === null || pos.priceUsd === null || !(pos.priceUsd > 0)) return { ...a, exitAsset: true, excludedReason: "unpriced" };
     return { ...a, exitAsset: true, fraction: 1, claimUsd: claimFull, usd: claimFull, netUsd: claimFull, haircut: 0, bucket: "landed", eligible: true };
   }
   if (claimFull === null || pos.priceUsd === null || !(pos.priceUsd > 0)) return { ...a, excludedReason: "unpriced" };
@@ -165,19 +166,22 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   a.claimUsd = claimFull * fraction;
   const t = pos.lastTradeAt;
   a.stale = t === null ? null : (ctx.nowSec ?? Math.floor(Date.now() / 1000)) - t > STALE_SECONDS;
-  if (ctx.route) a.quote = ctx.route;
+  let route = ctx.route;
+  if (route && (route.inputMint !== pos.mint || route.inRaw !== pos.balanceRaw)) route = undefined; // another size or token
+  if (ctx.route && !route) a.staleQuote = true;
+  if (route) a.quote = route;
   if (ctx.simulation?.kind === "token-specific") return stuck(a, "cannot be transferred or sold");
 
   const noPoolData = (): Appraisal => {
-    if (ctx.route?.status === "ok") return { ...a, excludedReason: "route-only", routeBadge: "route-checked" };
-    if (ctx.route?.status === "no-route") return stuck({ ...a, routeBadge: "route-checked" }, "no pool data and no route found");
-    return { ...a, excludedReason: "not-appraised", routeBadge: ctx.route?.status === "unavailable" ? "route check unavailable" : "model only" };
+    if (route?.status === "ok") return { ...a, excludedReason: "route-only", routeBadge: "route-checked" };
+    if (route?.status === "no-route") return stuck({ ...a, routeBadge: "route-checked" }, "no pool data and no route found");
+    return { ...a, excludedReason: "not-appraised", routeBadge: route?.status === "unavailable" ? "route check unavailable" : "model only" };
   };
 
   const routeStuck = (x: Appraisal, allowAtExit = true): Appraisal | null =>
-    ctx.route?.status === "no-route"
+    route?.status === "no-route"
       ? stuck({ ...x, routeBadge: "route-checked" }, "no route at this size right now")
-      : allowAtExit && ctx.route?.status === "no-route-at-exit"
+      : allowAtExit && route?.status === "no-route-at-exit"
         ? stuck({ ...x, routeBadge: "route-checked" }, "no route into the exit asset right now")
         : null;
 
@@ -190,6 +194,16 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   if (eligible.some((c) => c.pool.reserveUsd === null)) return { ...a, excludedReason: "unresolved" }; // cannot rank depth
   if (eligible.some((c) => c.missingMigration)) return { ...a, excludedReason: "unresolved" }; // a migrated pool is missing
   const deepest = eligible[0];
+  {
+    // output-asset contract, checked before ANY route decision (stuck, badge, compare): a check fetched for another
+    // exit asset (e.g. before step 2 changed the model pool) is stale — dropped, never read as "no route"
+    const want = outputAssetFor(deepest.pool.baseMint === pos.mint ? deepest.pool.quoteMint : deepest.pool.baseMint);
+    if (route && (!want || route.outputMint !== want.mint || (route.status === "ok" && route.outDecimals !== want.decimals))) {
+      route = undefined;
+      a.quote = undefined;
+      a.staleQuote = true;
+    }
+  }
   a.pool = deepest.pool;
   a.dexClass = deepest.dexClass;
   a.classVerdict = ctx.verdicts[deepest.dexClass];
@@ -202,7 +216,7 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   const recvPrice = deepest.pool.baseMint === pos.mint ? deepest.pool.quotePriceUsd : deepest.pool.basePriceUsd;
   if (recvReserve === null || spotField === null || recvPrice === null) return { ...a, excludedReason: "unresolved" };
   if (a.classVerdict === "model-invalid") {
-    return routeStuck(a) ?? { ...a, excludedReason: "model-invalid", routeBadge: ctx.route?.status === "ok" ? "route-checked" : "model only" };
+    return routeStuck(a) ?? { ...a, excludedReason: "model-invalid", routeBadge: route?.status === "ok" ? "route-checked" : "model only" };
   }
   const o = orient(deepest.pool, pos.mint);
   if (!o.ok) return o.reason === "zero-reserve" ? noPoolData() : { ...a, excludedReason: "unresolved" };
@@ -231,17 +245,13 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
     anchorRatio: soldReserve && soldReserve > 0 ? side.xVirt / soldReserve : null,
   } satisfies Partial<Appraisal>);
 
-  // Dust leaves the stamp whatever its haircut, and is summed on its own line.
-  if (net < DUST_USD) return { ...a, excludedReason: "dust" };
+  // Dust: net < $1 leaves the stamp and is summed on its own line (A8) — unless the claim is $1+ and almost nothing
+  // lands (h > 90%): that is O10's Thin "almost nothing lands", the loss the slip exists to show, so it stays in.
+  if (net < DUST_USD && !(a.claimUsd >= DUST_USD && h !== null && h > THIN_MAX_HAIRCUT)) return { ...a, excludedReason: "dust" };
 
   // Route check at full size, into the same exit asset (output-asset contract). The route never becomes the figure.
-  const r = ctx.route;
+  const r = route;
   if (r) {
-    if (r.outputMint !== out.mint || (r.status === "ok" && r.outDecimals !== out.decimals)) {
-      // output-asset contract: a check for another asset (e.g. fetched before step 2 changed the model pool) is stale —
-      // dropped, never compared, never read as "no route"; the row waits for a fresh check
-      return { ...a, eligible: true, ...bucketOf(h), quote: undefined, staleQuote: true, routeBadge: "checking" };
-    }
     const st = routeStuck(a);
     if (st) return st;
     if (r.status === "unavailable") a.routeBadge = "route check unavailable";
@@ -253,6 +263,7 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
     }
   }
 
+  if (a.staleQuote) return { ...a, eligible: true, ...bucketOf(h), routeBadge: "checking" }; // waits for a fresh check
   return { ...a, eligible: true, ...bucketOf(h) };
 }
 

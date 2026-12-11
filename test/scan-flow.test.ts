@@ -212,8 +212,8 @@ describe("shared CoinGecko budget across instances", () => {
     for (let i = 0; i < 40; i++) await vi.advanceTimersByTimeAsync(15_000); // 10 minutes, covering SDK retries
     const out = await settled;
     expect(out).toBeInstanceOf(Error);
-    expect(String((out as Error).message) + String((out as { cause?: unknown }).cause)).toMatch(/rate budget|Connection error/i);
-    expect(RateBudgetError).toBeDefined();
+    const chain = [out, (out as { cause?: unknown }).cause];
+    expect(chain.some((e) => e instanceof RateBudgetError)).toBe(true); // the budget error reaches the caller
     expect(requests.filter((u) => u.includes("coingecko"))).toHaveLength(0);
   });
 });

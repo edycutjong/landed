@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  appraise,
+  appraise as appraiseModel,
   basisHaircut,
   canAct,
   eligiblePools,
@@ -16,6 +16,14 @@ import { NATIVE_SOL, USDC_MINT, USDT_MINT, WSOL_MINT } from "../lib/mints";
 import type { Quote } from "../lib/types";
 import { pool, position, usdcPool } from "./helpers";
 
+const appraise: typeof appraiseModel = (p, c) =>
+  appraiseModel(
+    p,
+    c.route
+      ? { ...c, route: { ...c.route, inputMint: c.route.inputMint === "SAME" ? p.mint : c.route.inputMint, inRaw: c.route.inRaw === "FULL" ? p.balanceRaw : c.route.inRaw } }
+      : c,
+  );
+
 const ctx = (over: Partial<AppraiseContext> = {}): AppraiseContext => ({
   fraction: 1,
   verdicts: { ...PRE_K1B_VERDICTS },
@@ -23,10 +31,11 @@ const ctx = (over: Partial<AppraiseContext> = {}): AppraiseContext => ({
   ...over,
 });
 
+// "SAME" / "FULL": the route layer quotes this position's own mint at its full balance (filled in by appraise below)
 const quote = (over: Partial<Quote> = {}): Quote => ({
-  inputMint: "TKN",
+  inputMint: "SAME",
   outputMint: WSOL_MINT,
-  inRaw: "0",
+  inRaw: "FULL",
   outRaw: null,
   outDecimals: 9,
   outUsd: null,
@@ -446,5 +455,44 @@ describe("network fee and I7", () => {
     expect(canAct("B", "A")).toEqual({ canAct: false, mode: "watch-only" });
     expect(canAct(null, "A").mode).toBe("watch-only");
     expect(canAct("", "A").canAct).toBe(false);
+  });
+});
+
+describe("round-3 QA: dust vs almost-nothing-lands, stale route checks, price 0", () => {
+  // y = 1 SOL against a big token price: a $500 claim lands cents — the loss the slip exists to show
+  const tinyPool = pool({ quoteReserve: 0.001, baseReserve: 1e9, spotQuotePerBase: 1e-12, quotePriceUsd: 100, reserveUsd: 0.2 });
+  it("a $1+ claim where almost nothing lands stays in the stamp as Thin (O10), not dust", () => {
+    const a = appraise(position({ balance: 10_000, priceUsd: 0.05, pools: [tinyPool] }), ctx());
+    expect(a.netUsd).toBeLessThan(1);
+    expect(a.claimUsd).toBe(500);
+    expect(a.excludedReason).toBeUndefined();
+    expect(a.eligible).toBe(true);
+    expect(a.bucket).toBe("thin");
+    expect(a.thinLabel).toBe("almost nothing lands");
+  });
+  it("a sub-$1 claim is still dust whatever the haircut", () => {
+    const a = appraise(position({ balance: 10, priceUsd: 0.05, pools: [tinyPool] }), ctx());
+    expect(a.excludedReason).toBe("dust");
+  });
+  it("a check for another size or token is stale: never compared, never read as no route", () => {
+    const pos = position();
+    const other = appraise(pos, ctx({ route: quote({ inRaw: "1", status: "no-route", outRaw: null }) }));
+    expect(other.stuckReason).toBeUndefined();
+    expect(other.staleQuote).toBe(true);
+    expect(other.routeBadge).toBe("checking");
+    const otherMint = appraise(pos, ctx({ route: quote({ inputMint: "OTHER", status: "ok", outRaw: "1" }) }));
+    expect(otherMint.excludedReason).toBeUndefined();
+    expect(otherMint.errorVsQuote).toBeUndefined();
+  });
+  it("a stale check for another exit asset is not read as no-route on a model-invalid position", () => {
+    const curve = pool({ dex: "pump-fun", dexClass: "curve" });
+    const a = appraise(position({ pools: [curve] }), ctx({ route: quote({ outputMint: USDC_MINT, outDecimals: 6, status: "no-route-at-exit" }) }));
+    expect(a.excludedReason).toBe("model-invalid");
+    expect(a.staleQuote).toBe(true);
+    expect(a.routeBadge).not.toBe("route-checked");
+  });
+  it("an exit asset reported at price 0 is unpriced, not $0 landed", () => {
+    const a = appraise(position({ mint: USDC_MINT, balance: 5, priceUsd: 0, claimUsd: 0, pools: [] }), ctx());
+    expect(a.excludedReason).toBe("unpriced");
   });
 });

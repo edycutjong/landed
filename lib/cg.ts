@@ -8,7 +8,8 @@ import { redisPipeline } from "./upstash";
 import type { MeterEntry } from "./types";
 
 /** This entry's share of the key: <= 100 requests per minute (one Analyst key, 500 rpm, shared by four entries). */
-export const CG_RPM = Math.min(100, Number(process.env.LANDED_CG_RPM ?? 100) || 100);
+const rpmEnv = Math.floor(Number(process.env.LANDED_CG_RPM ?? 100));
+export const CG_RPM = Number.isFinite(rpmEnv) && rpmEnv >= 1 ? Math.min(100, rpmEnv) : 100;
 /** Addresses per tokens/multi and pools/multi call (K1 ran at 30). */
 export const MULTI_BATCH = 30;
 export const BALANCES_PER_PAGE = 100;

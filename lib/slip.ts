@@ -66,7 +66,7 @@ export function summarize(apps: Appraisal[], extras: SlipExtras): SlipSummary {
       s.routeChecked.of++;
       if (a.routeBadge === "route-checked") s.routeChecked.n++;
       else s.routeChecked.modelOnlyUsd += a.netUsd;
-      const acct = extras.inputAccountLamports?.get(a.positionMint);
+      const acct = a.fraction === 1 ? extras.inputAccountLamports?.get(a.positionMint) : undefined; // only a 100% sale empties it
       if (acct) {
         s.rentBack.lamports += acct.lamports;
         s.rentBack.accounts += acct.accounts;

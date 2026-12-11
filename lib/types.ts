@@ -4,7 +4,7 @@ export type DexClass = "cpmm" | "clmm" | "bin" | "curve" | "unknown";
 export type ClassVerdict = "valid" | "model-invalid";
 export type ClassVerdicts = Record<DexClass, ClassVerdict>;
 
-/** Where a pool's fee fraction came from. CoinGecko's `pool_fee_percentage` is null on Solana (K1: 0/96 pools). */
+/** Where a pool's fee fraction came from. CoinGecko's `pool_fee_percentage` is null on Solana (null on all 94 day-0 pools and all 149 recorded). */
 export type FeeSource = "coingecko" | "onchain" | "dex-default";
 
 export interface Pool {
