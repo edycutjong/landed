@@ -24,11 +24,14 @@ yet). Real test sells will be published as receipts, whatever they show. Landed 
   50 sampled long-tail mints had no route at all; those holdings will show "no route" and get no price (the exit model
   has the branch; route checks are not wired in yet).
 - **Pool depth vs the naive estimate:** on the same 200 positions, CoinGecko's price minus the pool fee (no depth at
-  all) agreed with the route 177 times (88.5%), and on positions where the model predicts a haircut above 5% it did
-  better than the model (42 vs 39 of 62). On this sample, the depth model does not yet beat the naive estimate where the
-  haircut is material (`bench/summary.json`).
-- **One pool per token:** the model sells into the deepest eligible pool only. For the median holdout wallet, a second
-  pool could add up to $3,276.86, more than the band's half-width ($255.38), so the figure can under-count by up to that.
+  all) was within 10% of the route 177 times (88.5%) vs the model's 174. On Sellable positions they tie (135 of 138);
+  on positions where the model predicts a haircut above 5% the naive estimate did better (42 vs 39 of 62). On this
+  sample the depth model does not beat the naive estimate anywhere (`bench/summary.json`).
+- **One pool per token:** the model sells into the deepest eligible pool only, and its misses are mostly
+  under-predictions. Summing each position's second-pool output gives a loose upper bound on what a split could add:
+  median $3,276.86 across the 15 holdout wallets, against a median band half-width of $255.38 (different wallets; the
+  bound exceeds the wallet's whole modelled value in 4 of 15). Measured against route quotes, a wallet's route total
+  exceeded the model by at most 9.4% ($581.44), and the 3 wallets outside the band all landed more than modelled.
 - **Meteora DLMM, bonding curves and unknown DEX types** are not in the stamp: they did not reach the pre-registered 15
   routed positions per size in the per-class test (DLMM: 9).
 

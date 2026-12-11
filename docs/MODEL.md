@@ -60,18 +60,22 @@ these junk positions (`TOKEN_NOT_TRADABLE` mostly); those rows are not routed an
 
 **Run 1** (`bench/k1b-2026-12-11.json`, 20 probe wallets, 450 rows, 232 routed): `cpmm` valid, `clmm` valid, `bin`
 model-invalid (14 and 13 routed rows), no `curve` or `unknown` rows. The medians were tight, but the tails were not:
-`clmm` P90 of `e` at 100% was +264%. Almost every large over-prediction had a **negative haircut**: the pool's
-own price was far above CoinGecko's price (mostly stale pools that the route did not use), so the model said more would
-land than CoinGecko's claim.
+`clmm` P90 of `e` at 100% was +264%. Most large over-predictions had a **negative haircut** (9 of the 13 routed rows
+above +25% at 100%): the pool's own price was far above CoinGecko's price (mostly stale pools that the route did not
+use), so the model said more would land than CoinGecko's claim. The other four (two CA rows, BOBO, GTASOL) did not, and
+the rule below does not catch them.
 
 **Tuning on the probe rows, before the freeze** — `pool-above-price` (`lib/exit-model.ts` `POOL_ABOVE_PRICE`): a model
 pool whose price after its fee is more than 10% above CoinGecko's price (basis haircut below −10%) is not trusted as
 depth. The position leaves the stamp on its own named line. The −10% mirrors the 10% route-agreement threshold. On the
-run-1 rows the result was the same for any threshold between −5% and −25%. A pool priced *below* CoinGecko is never
+run-1 rows, approximated by dropping positions whose full-size haircut was below the threshold (a proxy: the rule itself
+was not re-run on run 1), the `clmm` and `bin` statistics were identical for every threshold from −5% to −25% (`clmm`
+P95 of `e` +473% → +61%); `cpmm` moved slightly (P95 +3.2% to +4.7%, 55 to 59 routed rows). A pool priced *below* CoinGecko is never
 excluded by this rule: that gap is what the slip exists to show.
 
-**Run 2, the one frozen** (`bench/k1b-2026-12-11-run2.json`, 21 probe wallets, new model, 414 rows, 218 routed;
-chosen before it ran):
+**Run 2, the one frozen** (`bench/k1b-2026-12-11-run2.json`): the first run after the seed re-draw (commit bb51562),
+on the model of commit fe4364b, unchanged through the freeze; 21 probe wallets (20 contributed rows), 414 rows, 218
+routed; frozen 18 s after it finished:
 
 | Class | Size | Routed | Median \|e\| | Signed median | Within 10% | Verdict |
 |---|---|---|---|---|---|---|
@@ -87,7 +91,9 @@ is derived from the routed rows of the two valid classes; `bench/PREDICTION.md` 
 
 ## The kill test (K2) — frozen, then run on holdout wallets
 
-The config (formula files, K1b verdicts, band, thresholds) was frozen and hashed into `bench/PREDICTION.md`
+The holdout list was re-drawn once before any K2 run: the first draw (`bench/sample-frame-v1.json`) could hold at
+most 162 positions worth $5 or more, so 200 was out of reach; the second adds one CoinGecko-only criterion (≥ 20
+holdings worth ≥ $5). The config (formula files, K1b verdicts, band, thresholds) was frozen and hashed into `bench/PREDICTION.md`
 (`config-hash: 7d576c60…`) and pushed before the run; `scripts/bench.ts --k2` refuses to run on any other hash. Sample:
 holdout wallets (`seed/holdout-wallets.json`, chosen on CoinGecko fields only, never used in K1b or tuning), sorted by
 address; per wallet the 40 largest stamp-eligible positions (SOL/USDC/USDT pool, `valid` class, claim ≥ $5) in mint
@@ -117,9 +123,12 @@ every quote within 60 s of the scan (maximum 59 s). All numbers below: `bench/su
   model does **not** beat the naive baseline where the haircut is material, and the README must say so.
 - **The misses are mostly under-prediction.** The signed tail is on the low side (P05 −19.9%, P95 +3.4%): on Thin
   positions the route usually found more than the model's single pool gives.
-- **The single pool under-counts.** For the median holdout wallet, the second eligible pool's own output adds up to
-  $3,276.86, far above the band's half-width ($255.38). A multi-pool split is not built before submission (spec rule);
-  the README states that the single-pool figure can under-count by up to that bound.
+- **The single pool under-counts, by less than the loose bound suggests.** Summing each position's second eligible
+  pool output gives an upper bound on what a split could add: median $3,276.86 across the 15 holdout wallets, against a
+  median band half-width of $255.38 (different wallets; the bound exceeds the wallet's whole modelled value in 4 of 15).
+  Measured against route quotes, a wallet's route total exceeded the model by at most 9.4% ($581.44), and the 3 wallets
+  outside the band all landed more than modelled. A split is not built before submission: it would be a second model
+  needing a new frozen config and a new K2 run.
 - **Material haircuts are under-sampled.** The thin-stratum supplement (claim ≥ 2% of the pool's reserve, outside the
   200) had 22 routed rows, below the 30 the plan asks for, so the spread is not presented as validating them.
 

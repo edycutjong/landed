@@ -99,7 +99,7 @@ async function main() {
   }
   const date = new Date().toISOString().slice(0, 10);
   const file = `bench/buy-list-candidates-${date}.json`;
-  writeFileSync(file, JSON.stringify({ date, usd, solPrice, note: "hypothetical holding of ~$" + usd + " per token; model = frozen config; quotes = Jupiter lite; nothing bought", rows: out }, null, 1) + "\n");
+  writeFileSync(file, JSON.stringify({ date, generatedAt: new Date().toISOString(), usd, solPrice, note: "hypothetical holding of ~$" + usd + " per token; model = frozen config; quotes = Jupiter lite; nothing bought", rows: out }, null, 1) + "\n");
   for (const r of out.sort((x, y) => y.haircut - x.haircut)) console.log(`${r.symbol.padEnd(10)} ${r.class}/${r.dex} h ${r.haircut}% ${r.bucket} buy ${r.buyRoutes} sell ${r.sellRoutes} e ${r.sellE}% last ${r.lastTradeAt?.slice(0, 10)}`);
   console.log("wrote " + file);
 }
