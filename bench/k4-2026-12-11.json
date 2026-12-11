@@ -1,0 +1,794 @@
+{
+  "probe": "K4",
+  "started_at": "2026-12-11T20:21:31.410Z",
+  "finished_at": "2026-12-11T20:23:28.252Z",
+  "method": "simulateTransaction(sigVerify:false, replaceRecentBlockhash:true), v0 message, 1 setComputeUnitLimit + N closeAccount(dest=owner)",
+  "largest_clean_n": {
+    "token": 26,
+    "token-2022": 26
+  },
+  "max_bytes_seen": 1222,
+  "pass": true,
+  "non_closable_reasons": {
+    "Program log: Error: An account can only be closed if its withheld fee balance is zero, harvest fees to the mint and try again": 1,
+    "frozen (owner cannot close a frozen account)": 1,
+    "Program log: Error: owner does not match": 5
+  },
+  "control": {
+    "case": "close a non-zero account (must fail)",
+    "n": 1,
+    "bytes": 247,
+    "fits": true,
+    "err": "{\"InstructionError\":[1,{\"Custom\":11}]}",
+    "units": 366,
+    "lamports_returned": 2039280,
+    "log_tail": [
+      "Program log: Error: Non-native account can only be closed if its balance is zero",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 216 of 199850 compute units",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0xb"
+    ]
+  },
+  "wallets": [
+    {
+      "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+      "empties": 18,
+      "by_program": {
+        "token": {
+          "empties": 17,
+          "frozen": 0,
+          "with_close_authority": 0
+        },
+        "token-2022": {
+          "empties": 1,
+          "frozen": 0,
+          "with_close_authority": 0
+        }
+      },
+      "batches": {
+        "token": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 270,
+            "lamports_returned": 2039280
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": null,
+            "units": 630,
+            "lamports_returned": 8157120
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": null,
+            "units": 1110,
+            "lamports_returned": 16314240
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": null,
+            "units": 1590,
+            "lamports_returned": 24471360
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": null,
+            "units": 2070,
+            "lamports_returned": 32628480
+          }
+        ],
+        "token-2022": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 1616,
+            "lamports_returned": 2074080
+          }
+        ]
+      },
+      "singles": [],
+      "largest_clean_n_token": 16,
+      "singles_checked_token": 17,
+      "largest_clean_n_token-2022": 1,
+      "singles_checked_token-2022": 1
+    },
+    {
+      "owner": "5gCiy381njT1z7zg7mfcNcWyUe3kkJoDnBBV1Dbs3JAk",
+      "empties": 615,
+      "by_program": {
+        "token": {
+          "empties": 517,
+          "frozen": 0,
+          "with_close_authority": 0
+        },
+        "token-2022": {
+          "empties": 98,
+          "frozen": 0,
+          "with_close_authority": 0
+        }
+      },
+      "batches": {
+        "token": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 270,
+            "lamports_returned": 2039280
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": null,
+            "units": 630,
+            "lamports_returned": 8157120
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": null,
+            "units": 1110,
+            "lamports_returned": 16314240
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": null,
+            "units": 1590,
+            "lamports_returned": 24471360
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": null,
+            "units": 2070,
+            "lamports_returned": 32628480
+          },
+          {
+            "n": 20,
+            "bytes": 988,
+            "fits": true,
+            "err": null,
+            "units": 2550,
+            "lamports_returned": 40785600
+          },
+          {
+            "n": 22,
+            "bytes": 1066,
+            "fits": true,
+            "err": null,
+            "units": 2790,
+            "lamports_returned": 44864160
+          },
+          {
+            "n": 24,
+            "bytes": 1144,
+            "fits": true,
+            "err": null,
+            "units": 3030,
+            "lamports_returned": 48942720
+          },
+          {
+            "n": 26,
+            "bytes": 1222,
+            "fits": true,
+            "err": null,
+            "units": 3270,
+            "lamports_returned": 53021280
+          },
+          {
+            "n": 28,
+            "bytes": null,
+            "fits": false,
+            "err": "too large to serialize (> 1232 bytes)"
+          }
+        ],
+        "token-2022": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 1616,
+            "lamports_returned": 2074080
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": null,
+            "units": 6253,
+            "lamports_returned": 8379840
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": null,
+            "units": 12117,
+            "lamports_returned": 16676160
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": null,
+            "units": 17981,
+            "lamports_returned": 24972480
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": null,
+            "units": 23845,
+            "lamports_returned": 33268800
+          },
+          {
+            "n": 20,
+            "bytes": 988,
+            "fits": true,
+            "err": null,
+            "units": 29709,
+            "lamports_returned": 41565120
+          },
+          {
+            "n": 22,
+            "bytes": 1066,
+            "fits": true,
+            "err": null,
+            "units": 32641,
+            "lamports_returned": 45713280
+          },
+          {
+            "n": 24,
+            "bytes": 1144,
+            "fits": true,
+            "err": null,
+            "units": 35573,
+            "lamports_returned": 49861440
+          },
+          {
+            "n": 26,
+            "bytes": 1222,
+            "fits": true,
+            "err": null,
+            "units": 38505,
+            "lamports_returned": 54009600
+          },
+          {
+            "n": 28,
+            "bytes": null,
+            "fits": false,
+            "err": "too large to serialize (> 1232 bytes)"
+          }
+        ]
+      },
+      "singles": [],
+      "largest_clean_n_token": 26,
+      "singles_checked_token": 25,
+      "largest_clean_n_token-2022": 26,
+      "singles_checked_token-2022": 25
+    },
+    {
+      "owner": "FUEL3Te8gvaohxwQMapfMTeJVHh2z1BL9fvTCcHZeYEh",
+      "empties": 2989,
+      "by_program": {
+        "token": {
+          "empties": 373,
+          "frozen": 1,
+          "with_close_authority": 0
+        },
+        "token-2022": {
+          "empties": 2615,
+          "frozen": 0,
+          "with_close_authority": 0
+        }
+      },
+      "batches": {
+        "token": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 270,
+            "lamports_returned": 754475
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": null,
+            "units": 630,
+            "lamports_returned": 3017900
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": null,
+            "units": 1110,
+            "lamports_returned": 6035800
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": null,
+            "units": 1590,
+            "lamports_returned": 9053700
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": null,
+            "units": 2070,
+            "lamports_returned": 12071600
+          },
+          {
+            "n": 20,
+            "bytes": 988,
+            "fits": true,
+            "err": null,
+            "units": 2550,
+            "lamports_returned": 15089500
+          },
+          {
+            "n": 22,
+            "bytes": 1066,
+            "fits": true,
+            "err": null,
+            "units": 2790,
+            "lamports_returned": 16598450
+          },
+          {
+            "n": 24,
+            "bytes": 1144,
+            "fits": true,
+            "err": null,
+            "units": 3030,
+            "lamports_returned": 18107400
+          },
+          {
+            "n": 26,
+            "bytes": 1222,
+            "fits": true,
+            "err": null,
+            "units": 3270,
+            "lamports_returned": 19616350
+          },
+          {
+            "n": 28,
+            "bytes": null,
+            "fits": false,
+            "err": "too large to serialize (> 1232 bytes)"
+          }
+        ],
+        "token-2022": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 1616,
+            "lamports_returned": 767350
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": null,
+            "units": 6014,
+            "lamports_returned": 3069400
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": null,
+            "units": 11878,
+            "lamports_returned": 6138800
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": null,
+            "units": 18174,
+            "lamports_returned": 9231375
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": null,
+            "units": 24470,
+            "lamports_returned": 12323950
+          },
+          {
+            "n": 20,
+            "bytes": 988,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":35}]}",
+            "units": 30611,
+            "lamports_returned": 15424250,
+            "log_tail": [
+              "Program log: Error: An account can only be closed if its withheld fee balance is zero, harvest fees to the mint and try again",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1743 of 171132 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x23"
+            ]
+          },
+          {
+            "n": 22,
+            "bytes": 1066,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":35}]}",
+            "units": 30611,
+            "lamports_returned": 16958950,
+            "log_tail": [
+              "Program log: Error: An account can only be closed if its withheld fee balance is zero, harvest fees to the mint and try again",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1743 of 171132 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x23"
+            ]
+          },
+          {
+            "n": 24,
+            "bytes": 1144,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":35}]}",
+            "units": 30611,
+            "lamports_returned": 18493650,
+            "log_tail": [
+              "Program log: Error: An account can only be closed if its withheld fee balance is zero, harvest fees to the mint and try again",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1743 of 171132 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x23"
+            ]
+          },
+          {
+            "n": 26,
+            "bytes": 1222,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":35}]}",
+            "units": 30611,
+            "lamports_returned": 20028350,
+            "log_tail": [
+              "Program log: Error: An account can only be closed if its withheld fee balance is zero, harvest fees to the mint and try again",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1743 of 171132 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x23"
+            ]
+          },
+          {
+            "n": 28,
+            "bytes": null,
+            "fits": false,
+            "err": "too large to serialize (> 1232 bytes)"
+          }
+        ]
+      },
+      "singles": [
+        {
+          "pubkey": "GYVnE21ACBsUJUZsmd3BEz2vAu9sK8hJuf2wE4yXqDK",
+          "program": "token-2022",
+          "extensions": [
+            "immutableOwner",
+            "transferFeeAmount"
+          ],
+          "err": "{\"InstructionError\":[1,{\"Custom\":35}]}",
+          "reason": "Program log: Error: An account can only be closed if its withheld fee balance is zero, harvest fees to the mint and try again"
+        }
+      ],
+      "largest_clean_n_token": 26,
+      "singles_checked_token": 25,
+      "largest_clean_n_token-2022": 16,
+      "singles_checked_token-2022": 25
+    },
+    {
+      "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "empties": 1421,
+      "by_program": {
+        "token": {
+          "empties": 353,
+          "frozen": 0,
+          "with_close_authority": 38
+        },
+        "token-2022": {
+          "empties": 1068,
+          "frozen": 0,
+          "with_close_authority": 170
+        }
+      },
+      "batches": {
+        "token": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 270,
+            "lamports_returned": 2039280
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": null,
+            "units": 630,
+            "lamports_returned": 7422569
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": null,
+            "units": 1110,
+            "lamports_returned": 15028849
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": null,
+            "units": 1590,
+            "lamports_returned": 23185969
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": null,
+            "units": 2070,
+            "lamports_returned": 30241409
+          },
+          {
+            "n": 20,
+            "bytes": 988,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":4}]}",
+            "units": 2659,
+            "lamports_returned": 38398529,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 229 of 197570 compute units",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 22,
+            "bytes": 1066,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":4}]}",
+            "units": 2659,
+            "lamports_returned": 42293378,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 229 of 197570 compute units",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 24,
+            "bytes": 1144,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":4}]}",
+            "units": 2659,
+            "lamports_returned": 46004516,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 229 of 197570 compute units",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 26,
+            "bytes": 1222,
+            "fits": true,
+            "err": "{\"InstructionError\":[20,{\"Custom\":4}]}",
+            "units": 2659,
+            "lamports_returned": 49532236,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 229 of 197570 compute units",
+              "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 28,
+            "bytes": null,
+            "fits": false,
+            "err": "too large to serialize (> 1232 bytes)"
+          }
+        ],
+        "token-2022": [
+          {
+            "n": 1,
+            "bytes": 247,
+            "fits": true,
+            "err": null,
+            "units": 1616,
+            "lamports_returned": 2074080
+          },
+          {
+            "n": 4,
+            "bytes": 364,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 7689751,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 8,
+            "bytes": 520,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 15986071,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 12,
+            "bytes": 676,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 23367351,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 16,
+            "bytes": 832,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 30604151,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 20,
+            "bytes": 988,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 38402871,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 22,
+            "bytes": 1066,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 41491511,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 24,
+            "bytes": 1144,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 45528821,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 26,
+            "bytes": 1222,
+            "fits": true,
+            "err": "{\"InstructionError\":[4,{\"Custom\":4}]}",
+            "units": 6438,
+            "lamports_returned": 49177701,
+            "log_tail": [
+              "Program log: Error: owner does not match",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1219 of 194781 compute units",
+              "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb failed: custom program error: 0x4"
+            ]
+          },
+          {
+            "n": 28,
+            "bytes": null,
+            "fits": false,
+            "err": "too large to serialize (> 1232 bytes)"
+          }
+        ]
+      },
+      "singles": [
+        {
+          "pubkey": "27q8nRDnBEuaWZYjRg3vWYqjCsCEkKcD2YQcKTRMWZqY",
+          "program": "token",
+          "extensions": [],
+          "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+          "reason": "Program log: Error: owner does not match"
+        },
+        {
+          "pubkey": "134pJkVmFMq7BhXYTjmndrXdFxSLiY3cAUkED3PJ9jSV",
+          "program": "token-2022",
+          "extensions": [
+            "immutableOwner"
+          ],
+          "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+          "reason": "Program log: Error: owner does not match"
+        },
+        {
+          "pubkey": "13pkp1MTpthXQT9CLvYspvhR1UdjdF1JRWWSUegVuy8u",
+          "program": "token-2022",
+          "extensions": [
+            "immutableOwner"
+          ],
+          "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+          "reason": "Program log: Error: owner does not match"
+        },
+        {
+          "pubkey": "61n2Jc9WSketmjxjBtYEy3gqT3SRCFqG5aM5aHRTjRr",
+          "program": "token-2022",
+          "extensions": [
+            "immutableOwner",
+            "transferFeeAmount"
+          ],
+          "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+          "reason": "Program log: Error: owner does not match"
+        },
+        {
+          "pubkey": "9Y4QtoAsPq5Pw5NAM4zSeZAXxb6X8CueqEzsTivFN7A",
+          "program": "token-2022",
+          "extensions": [
+            "immutableOwner",
+            "transferFeeAmount"
+          ],
+          "err": "{\"InstructionError\":[1,{\"Custom\":4}]}",
+          "reason": "Program log: Error: owner does not match"
+        }
+      ],
+      "largest_clean_n_token": 16,
+      "singles_checked_token": 25,
+      "largest_clean_n_token-2022": 1,
+      "singles_checked_token-2022": 25
+    }
+  ]
+}
