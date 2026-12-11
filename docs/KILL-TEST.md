@@ -2,7 +2,7 @@
 
 Before any product code was written, every external service Landed depends on was called live on Solana mainnet,
 and the data shapes were checked against what the design assumes. Nothing below is mocked. The raw rows are
-committed in `bench/`, and every number in this file can be found there. Each probe can be re-run (see "Reproduce").
+committed in `bench/`, and nearly every number in this file can be found there. The exceptions are stated where they occur: a hand-sampled Jupiter header check, the call counts of the first probe runs, and about 45 calls made by hand. K0–K5 are the probe names from our build plan. Each probe can be re-run (see "Reproduce").
 
 Run window: **2026-12-11 20:12 → 20:48 UTC**. File dates in `bench/` are UTC.
 
@@ -16,8 +16,8 @@ Words used below:
 | Probe | What it checks | Verdict | Evidence |
 |---|---|---|---|
 | **K0** | CoinGecko key, keyed Solana RPC, Jupiter quote + swap instructions, a 50-quote burst, routing through very small pools | **PASS** | `bench/k0-2026-12-11.json`, `fixtures/simulate/*.json` |
-| **K1** | Live data shapes on Solana: wallet balances, pool reserves, spot prices, fee field, launchpad fields, DEX types, wallet history endpoints, rent | **PARTIAL**: every field answered except the pool fee, which CoinGecko does not return on Solana (its unit, percent, was confirmed only on an Ethereum pool). The fee therefore comes from elsewhere (see "What changes") | `bench/k1-2026-12-11.json`, `bench/k1-dex-classes.json`, `bench/k1-credits-2026-12-11.json` |
-| **K1c** | A bonding-curve account read over RPC vs CoinGecko's reserves for the same pool | **NOT RUN YET**: it only matters if bonding-curve pools pass the per-DEX model check, which needs the model. That is decided when the model check runs. | (none yet) |
+| **K1** | Live data shapes on Solana: wallet balances, pool reserves, spot prices, fee field, launchpad fields, DEX types, wallet history endpoints, rent | **PARTIAL**: every field answered except the pool fee, which CoinGecko does not return on Solana (its unit, percent, was confirmed only on an Ethereum pool). The fee therefore comes from elsewhere (see "What changes") | `bench/k1-2026-12-11.json`, `bench/k1-dex-classes.json`, `bench/k1-credits-2026-12-11.json`, `bench/k5-2026-12-11.json` (inactive-source check) |
+| **K1c** | A bonding-curve account read over RPC vs CoinGecko's reserves for the same pool | **NOT RUN YET**: it only matters if bonding-curve pools pass the per-DEX model check, which needs the model. That is decided when the per-DEX accuracy check runs (next build step). | (none yet) |
 | **K4** | Close N empty token accounts in one transaction (simulated) | **PASS**: N = 26 for Token and for Token-2022 (bar: N ≥ 8) | `bench/k4-2026-12-11.json` |
 | **K5** | Coverage of the "why is it stuck" evidence lines | **FAIL**: remove-liquidity 0%, inbound transfer 16.7% (bar: 70% each). **Those lines are cut from the product. We don't fake them.** | `bench/k5-2026-12-11.json` |
 
@@ -44,18 +44,18 @@ All calls returned without an error. Three of the six junk wallets hold more emp
 (up to 2,979 empties). No rent column is given for funded accounts, because their lamports include wrapped SOL.
 
 **Jupiter** (`lite-api.jup.ag/swap/v1`, no key needed): quote 200 in 53 ms, `swap-instructions` 200 in 54 ms
-(`platformFee: null`). **Rate limit, measured from the response headers: 100 requests per sliding 10-second window
-per client.** A run of spaced requests showed `x-ratelimit-reset` sitting 10 s after the first request, then
-1–2 s ahead once the window was sliding.
+(`platformFee: null`). **Rate limit: the response headers report 100 requests per window** (`x-ratelimit-current` +
+`x-ratelimit-remaining` = 100). A hand-sampled run of spaced requests (not committed) showed `x-ratelimit-reset`
+10 s after the first request, which suggests a 10-second window. We never reached the limit: the burst used 51 of
+the 100.
 
 **50-quote burst** (one quote for each of 50 long-tail mints held by the sample wallets, fired within 1,008 ms, an
 achieved rate of ≈ 2,977 requests/min for that second): **0 × 429**, p50 25 ms, p90 41 ms. **22 of the 50 sampled
-mints (44%) returned no route**: 21 `TOKEN_NOT_TRADABLE` and 1 `NO_ROUTES_FOUND`. The burst used 51 of the 100
-requests in the window. Route checks in the app will therefore run at most 50 at a time and at most 80 per 10 s.
+mints (44%) returned no route**: 21 `TOKEN_NOT_TRADABLE` and 1 `NO_ROUTES_FOUND`. Route checks in the app will therefore run at most 50 at a time and at most 80 per 10 s.
 
 **Very small pools** (the 8 smallest SOL/USDC-quoted pools from `megafilter`: ~$300 reserve, quote side ~$150, sell
 of ~$1): 4 of 8 tokens returned a route (Orca, Meteora DAMM v2, Raydium CLMM, Raydium). **None of those 4 routes went
-through the probed pool**: Jupiter used a deeper pool for the same token. The other 4 tokens (old Raydium AMM v4
+through the probed pool**: Jupiter used a different pool for the same token (the depth of that pool was not recorded). The other 4 tokens (old Raydium AMM v4
 pools) returned `TOKEN_NOT_TRADABLE`.
 
 **The swap path works end to end (simulated).** Two real `swap-instructions` payloads were simulated on mainnet with
@@ -83,8 +83,8 @@ The pre- and post-state is recorded in `fixtures/simulate/`. No direct-DEX fallb
 | `last_trade_timestamp` | **Unix seconds as a string** (e.g. `"1718545537"`), not ISO-8601. 34 of 90 sampled tokens had no trade in > 30 days. |
 | DEX ids (`/onchain/networks/solana/dexes`) | 40 ids, sorted by hand into constant-product 5 · concentrated 5 · bins 3 · bonding curve 11 · unknown 16 (`bench/k1-dex-classes.json`). The program that owns a live pool was checked for each id seen. **GeckoTerminal's `meteora` id is the DLMM program** (`LBUZKhRx…`, a bin pool), not a constant-product pool. |
 | `liquidity_events` | **Tracked only for PumpSwap and Meteora DAMM v2.** Raydium, Orca, Raydium CLMM, Meteora DLMM, Byreal and pump.fun return 400 "Liquidity events are not tracked for this network or DEX". Even on the two tracked DEXes, the sampled pools had no remove event. |
-| Wallet `transfers` / `trades` | Return Solana data, newest first, with a cursor. **Without `from`/`to` they cover only the last 7 days, and an explicit window may not exceed 30 days.** History goes back at least ~2 years in 30-day windows. Default 7-day call per wallet: `5gCiy3…` 0 transfers / 0 trades, `FUEL3T…` 20 / 20 (page full), `Evi9u3…` 20 / 20 (page full), `3bxWw2…` 0 / 0. |
-| Credits per call | **Not isolable today.** `GET /key` deltas around a single call (3 samples per endpoint) read 6/2/4 for `pools/multi`, 6/5/2 for `tokens/multi` and 4/2/0 for `balances` while other projects of ours used the same key. The meter also lags: one sample read 0 after a call. The budget below assumes 1–2 credits per call. |
+| Wallet `transfers` / `trades` | Return Solana data, newest first, with a cursor. **Without `from`/`to` they cover only the last 7 days, and an explicit window may not exceed 30 days.** Our deepest committed walk reached ~360 days back (12 windows), and inbound transfers turned up in windows 9–12. Default 7-day call per wallet: `5gCiy3…` 0 transfers / 0 trades, `FUEL3T…` 20 / 20 (page full), `Evi9u3…` 20 / 20 (page full), `3bxWw2…` 0 / 0. |
+| Credits per call | **Not isolable today.** `GET /key` deltas around a single call (3 samples per endpoint) read 6/2/4 for `pools/multi`, 6/5/2 for `tokens/multi` and 4/2/0 for `balances` while other users of the same key were active. A control with no call between two `/key` reads moved by 1/5/1, and one sample read 0 after a call, so the meter is both shared and lagging. **1 credit per call was never observed in isolation.** Whole-run meters (also shared) read 307 for 19 calls (K0), 227 for 68 (K1) and 2,365 for 738 (K5, ≈ 3.2 per call). The budget below is sized on the worst rate seen. |
 | Rent | `getMinimumBalanceForRentExemption(165)` = **754,475 lamports** today, but existing empty accounts hold the deposit from when they were created (mean ≈ 2.04M lamports on `5gCiy3…`). **The Reclaim figure must add up each account's own lamports, never N × today's minimum.** |
 
 ## K4: Reclaim batch (simulated)
@@ -94,14 +94,14 @@ instruction + N `closeAccount` (destination = owner), N in {1, 4, 8, 12, 16, 20,
 
 - **Largest clean N: 26 for Token and 26 for Token-2022** (1,222 bytes at N = 26). At N = 28 the transaction no longer fits in 1,232 bytes.
 - Per wallet, largest clean batch, Token / Token-2022: `GMG7x9…` 16 / 1 (it has only 17 and 1 empties), `5gCiy3…` 26 / 26, `FUEL3T…` 26 / 16, `Evi9u3…` 16 / 1. Where a batch stopped short, one account in the next step could not be closed. **Non-closable accounts have to be filtered out before batching.**
-- Simulating 168 empties one at a time found 6 that cannot be closed (3.6%), plus 1 frozen account that was not simulated. Reasons: another close authority is set (`owner does not match`): 5. Token-2022 **withheld transfer-fee balance not zero**: 1. **Frozen**: 1 (the owner cannot close a frozen account).
+- Simulating a sample of 168 empties one at a time (up to 25 per program per wallet) found 6 that cannot be closed (3.6%), plus 1 frozen account that was not simulated. The rate varies by wallet: 0/18 `GMG7x9…`, 0/50 `5gCiy3…`, 1/50 `FUEL3T…`, 5/50 `Evi9u3…` (10%). Reasons: another close authority is set (`owner does not match`): 5. Token-2022 **withheld transfer-fee balance not zero**: 1. **Frozen**: 1 (the owner cannot close a frozen account).
 - Control: closing a non-zero account fails as it should (`Custom: 11`, "non-native account can only be closed if its balance is zero").
 
 ## K5: why-lines coverage (CoinGecko-only stand-in for Stuck)
 
 This uses 30 tokens from the sample wallets whose top pool has `reserve_in_usd` < $1,000 or no trade in > 30 days
 (Raydium 16, Meteora DLMM 10, Orca 2, Raydium CLMM 2). Wallet history was walked in 30-day windows back to
-~360 days, stopping at the first hit:
+~360 days, stopping at the first hit. The coverage below is therefore a lower bound for older history, but even doubling it would not reach the bar:
 
 | Line | Coverage | Bar | Result |
 |---|---:|---:|---|
@@ -120,15 +120,15 @@ Caveat: all 30 tokens came from 2 of the sample wallets, because that is where t
   - 264-holding wallet: 3 + 9 + 9 = **21 calls**.
 - **Budget for Landed: 100,000 of the key's 500,000 monthly calls.**
   - 75,000 for building and benchmarking, through 2026-12-15.
-  - 25,000 kept for judging week: ≈ 1,190 scans of a 264-holding wallet at 1 credit per call, or ≈ 595 at 2.
+  - 25,000 kept for judging week: **≈ 370 scans of a 264-holding wallet at 3.2 credits per call** (the worst rate seen). It would be ≈ 1,190 if a call costs 1 credit.
 - App-side limiter: **≤ 100 CoinGecko requests per minute**.
 
 ## What changes because of this
 
-1. **Pool fee.** CoinGecko has no fee on Solana. The model reads it from the pool's own on-chain state where that is a single fixed field, and uses the DEX's published default otherwise. The slip shows which one was used, and the README lists this as a limit.
+1. **Pool fee.** CoinGecko has no fee on Solana. The model reads it from the pool's own on-chain state where that is a single fixed field, and uses the DEX's published default otherwise. The result card shows which one was used, and the README lists this as a limit.
 2. **Inactive tokens.** Every `tokens/multi` call sends `include_inactive_source=true`, and `last_trade_timestamp` is parsed as unix seconds.
-3. **Concentrated and bin pools.** Their reported reserves are vault totals, so the per-DEX model check decides whether the Sell estimate is valid for each pool type.
-4. **No route is a first-class outcome.** 22 of the 50 sampled mints had none. Those holdings are shown as Stuck with the reason "no route", and the app never guesses a price for them. Route quotes record which pools they went through, because for thin tokens Jupiter often skips the pool CoinGecko lists first.
+3. **Concentrated and bin pools.** Their reported reserves are vault totals, so the per-DEX accuracy check (the next build step) decides whether the Sell estimate is valid for each pool type.
+4. **No route is a first-class outcome.** 22 of the 50 sampled mints had none. Those holdings are shown as Stuck with the reason "no route", and the app never guesses a price for them. Route quotes record which pools they went through, because for thin tokens Jupiter often used a different pool from the one CoinGecko lists first.
 5. **The swap safety check** treats the wSOL cleanup unwrap as wSOL becoming native SOL, not as a loss. The app requests `wrapAndUnwrapSol: false` when the wallet already holds wSOL.
 6. **Reclaim** runs in batches of ≤ 26 closes per transaction, after filtering out frozen accounts, accounts with another close authority and accounts with withheld fees (each listed with its reason). The figure adds up each account's own lamports.
 7. **No "why is it stuck" lines.** K5 failed both bars, so no why text ships.

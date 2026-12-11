@@ -1,10 +1,22 @@
 # Landed
 
-**Paste a Solana wallet and see what would actually land if you sold.** The figure comes from CoinGecko pool
-depth and is checked against a live route quote. Real test sells will be published as receipts, whatever they show. Landed also closes the empty token accounts that hold your rent.
+**For a Solana wallet full of long-tail tokens, Landed will show what would actually land if you sold.** The figure
+comes from CoinGecko pool depth and is checked against a live route quote. Real test sells will be published as
+receipts, whatever they show. Landed will also close the empty token accounts that hold your rent.
 
-> Status: work in progress for the Superteam Long Tail hackathon (Consumer Apps). The day-0 kill test is done:
-> every data source the app depends on was called live on Solana mainnet before any product code was written.
+> Status: being built for the Superteam Long Tail hackathon (Consumer Apps). The day-0 probes are done: every data
+> source the app depends on was called live on Solana mainnet before any product code was written (K0 pass, K1 partial,
+> K4 pass, K5 fail). The accuracy check and the first real sell are still to run.
 > Results: [`docs/KILL-TEST.md`](docs/KILL-TEST.md) · raw rows: [`bench/`](bench/).
+
+## Limits (known so far)
+
+- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on 96 of 96 checked). The fee
+  comes from the pool's on-chain state where it is a single field, and from the DEX's published default otherwise.
+  Each estimate says which.
+- **No "why is it stuck" lines:** remove-liquidity events are not tracked for most Solana DEXes, and wallet history
+  comes in 30-day windows. Coverage was 0% and 16.7% against a 70% bar, so these lines were cut.
+- **Routes:** for thin tokens, Jupiter's route often uses a different pool from the one CoinGecko lists first. 22 of
+  50 sampled long-tail mints had no route at all; those holdings show "no route" and get no price.
 
 On-chain data provided by GeckoTerminal · Powered by CoinGecko API · Solana RPC by RPC Fast · Routes by Jupiter.
