@@ -1,0 +1,199 @@
+// CoinGecko client — server-only. The official SDK (@coingecko/coingecko-typescript) makes every call; this module
+// injects a metered, rate-limited fetch so each real HTTP request (SDK retries included) is limited and logged.
+// The key comes from process.env only and is never logged, returned or sent anywhere but CoinGecko (invariant I4).
+import Coingecko from "@coingecko/coingecko-typescript";
+import { SlidingWindowLimiter } from "./limiter";
+import { redisPipeline } from "./upstash";
+import type { MeterEntry } from "./types";
+
+/** This entry's share of the key: <= 100 requests per minute (one Analyst key, 500 rpm, shared by four entries). */
+export const CG_RPM = Number(process.env.LANDED_CG_RPM ?? 100);
+/** Addresses per tokens/multi and pools/multi call (K1 ran at 30). */
+export const MULTI_BATCH = 30;
+export const BALANCES_PER_PAGE = 100;
+/** Balances are paged to the end of CoinGecko's list only to separate "beyond the scan cap" from "not priced". */
+export const BALANCES_MAX_PAGES = 10;
+
+const limiter = new SlidingWindowLimiter(Math.min(CG_RPM, 100), 60_000);
+
+// ---- call meter: every request this process made (endpoint family only; no key, no address) ----
+const RING = 20;
+const meterState = { calls: 0, entries: [] as MeterEntry[], waitedMs: 0, crossInstanceWaits: 0 };
+
+export function endpointFamily(url: string): string {
+  let path = url;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    /* already a path */
+  }
+  return path
+    .replace(/^\/api\/v3/, "")
+    .replace(/[1-9A-HJ-NP-Za-km-z]{32,44}(%2C[1-9A-HJ-NP-Za-km-z]{32,44}|,[1-9A-HJ-NP-Za-km-z]{32,44})*/g, "{addr}");
+}
+
+export function meterSnapshot(): { calls: number; entries: MeterEntry[]; waitedMs: number; crossInstanceWaits: number } {
+  return { calls: meterState.calls, entries: [...meterState.entries], waitedMs: meterState.waitedMs, crossInstanceWaits: meterState.crossInstanceWaits };
+}
+
+/** Calls made since `mark` (a value returned earlier by meterSnapshot().calls). */
+export const callsSince = (mark: number) => meterState.calls - mark;
+
+function record(entry: MeterEntry) {
+  meterState.calls++;
+  meterState.entries.push(entry);
+  if (meterState.entries.length > RING) meterState.entries.shift();
+}
+
+/** Cross-instance budget: a per-minute counter in Upstash. If the minute is spent, wait for the next one (max 2 tries). */
+async function crossInstanceGate(): Promise<void> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const minute = Math.floor(Date.now() / 60_000);
+    const r = await redisPipeline([
+      ["INCR", `landed:rl:cg:${minute}`],
+      ["EXPIRE", `landed:rl:cg:${minute}`, 120],
+    ]);
+    if (!r) return; // Upstash unreachable: the in-process limiter still holds this instance to the budget
+    if (Number(r[0]) <= CG_RPM) return;
+    meterState.crossInstanceWaits++;
+    await new Promise((res) => setTimeout(res, (minute + 1) * 60_000 - Date.now() + 50));
+  }
+}
+
+const meteredFetch: typeof fetch = async (input, init) => {
+  meterState.waitedMs += await limiter.acquire();
+  await crossInstanceGate();
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const t0 = performance.now();
+  try {
+    const res = await fetch(input, { ...init, cache: "no-store" });
+    record({ at: new Date().toISOString(), endpoint: endpointFamily(url), status: res.status, ms: Math.round(performance.now() - t0), cached: false });
+    return res;
+  } catch (err) {
+    record({ at: new Date().toISOString(), endpoint: endpointFamily(url), status: 0, ms: Math.round(performance.now() - t0), cached: false });
+    throw err;
+  }
+};
+
+let client: Coingecko | null = null;
+export function cg(): Coingecko {
+  if (client) return client;
+  const key = process.env.COINGECKO_API_KEY;
+  if (!key) throw new Error("COINGECKO_API_KEY is not set (server env)");
+  client = new Coingecko({
+    proAPIKey: key,
+    environment: "pro",
+    baseURL: process.env.COINGECKO_BASE_URL || undefined,
+    fetch: meteredFetch,
+    maxRetries: 2, // the SDK backs off on 429/5xx; each retry passes through the limiter and the meter
+    timeout: 20_000,
+  });
+  return client;
+}
+
+// ---- the calls the product makes (architecture "Data flow for one scan") ----
+
+export type BalanceRow = {
+  address: string;
+  balance: string | null;
+  balance_raw: string;
+  coingecko_coin_id: string | null;
+  decimals: number;
+  name: string;
+  network: string;
+  price_usd: string | null;
+  symbol: string;
+  token_type: string;
+  total_reserve_in_usd: string | null;
+  value_usd: string | null;
+};
+
+export interface BalancesResult {
+  rows: BalanceRow[];
+  totalHoldings: number;
+  totalValueUsd: string | null;
+  pages: number;
+  /** true when paging reached the end of CoinGecko's list (needed before counting "not priced" vs "not scanned"). */
+  complete: boolean;
+}
+
+/** Step 1: GET /onchain/wallets/{address}/balances?networks=solana, sorted by value desc, paged to the end (≤ 10 pages). */
+export async function getBalances(address: string, maxPages = BALANCES_MAX_PAGES): Promise<BalancesResult> {
+  const rows: BalanceRow[] = [];
+  let total = 0;
+  let totalValue: string | null = null;
+  let pages = 0;
+  for (let page = 1; page <= maxPages; page++) {
+    const r = await cg().onchain.wallets.balances.get(address, {
+      networks: "solana",
+      sort: "value_usd_desc",
+      per_page: BALANCES_PER_PAGE,
+      page,
+    });
+    pages++;
+    const a = r.data.attributes;
+    total = a.total_holdings;
+    totalValue = a.total_value_usd ?? null;
+    const batch = (a.balances ?? []).filter((b) => b.network === "solana") as BalanceRow[];
+    rows.push(...batch);
+    if (rows.length >= total || (a.balances ?? []).length < BALANCES_PER_PAGE) break;
+  }
+  return { rows, totalHoldings: total, totalValueUsd: totalValue, pages, complete: rows.length >= total };
+}
+
+function chunk<T>(xs: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
+  return out;
+}
+
+/** JSON:API resource as CoinGecko's on-chain endpoints return it. */
+export type Resource = { id: string; type: string; attributes: Record<string, unknown>; relationships?: Record<string, { data: { id: string; type: string } | null }> };
+
+/** Step 3: tokens/multi with top pools, per-side reserves and inactive sources (K1: required for idle tokens). */
+export async function getTokensMulti(mints: string[]): Promise<{ data: Resource[]; included: Resource[] }> {
+  const data: Resource[] = [];
+  const included: Resource[] = [];
+  for (const c of chunk([...new Set(mints)], MULTI_BATCH)) {
+    const r = (await cg().onchain.networks.tokens.multi.getAddresses(c.join(","), {
+      network: "solana",
+      include: "top_pools",
+      include_composition: true,
+      include_inactive_source: true,
+    })) as unknown as { data?: Resource[]; included?: Resource[] };
+    data.push(...(r.data ?? []));
+    included.push(...(r.included ?? []));
+  }
+  return { data, included };
+}
+
+/** Step 4: pools/multi with DEX, composition (reserves) and launchpad details. */
+export async function getPoolsMulti(pools: string[]): Promise<{ data: Resource[]; included: Resource[] }> {
+  const data: Resource[] = [];
+  const included: Resource[] = [];
+  for (const c of chunk([...new Set(pools)], MULTI_BATCH)) {
+    const r = (await cg().onchain.networks.pools.multi.getAddresses(c.join(","), {
+      network: "solana",
+      include: "dex,base_token,quote_token",
+      include_composition: true,
+    })) as unknown as { data?: Resource[]; included?: Resource[] };
+    data.push(...(r.data ?? []));
+    included.push(...(r.included ?? []));
+  }
+  return { data, included };
+}
+
+/** Step 2: the deeper pool list of one token (reserve_in_usd only; new pools go through getPoolsMulti for reserves). */
+export async function getTokenPools(mint: string): Promise<{ data: Resource[] }> {
+  const r = (await cg().onchain.networks.tokens.pools.get(mint, {
+    network: "solana",
+    include_inactive_source: true,
+    include: "dex,base_token,quote_token",
+  })) as unknown as { data?: Resource[] };
+  return { data: r.data ?? [] };
+}
+
+/** GET /key — account-wide (shared by four entries); never attributed to one scan. */
+export async function getKeyUsage() {
+  return cg().key.get();
+}
