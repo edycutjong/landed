@@ -88,7 +88,10 @@ async function main() {
   }
   // ---- on-chain fee state for every pool, and its decoded fee ----
   const conn = rpcConnection();
-  const poolAddrs = pools.data.map((p) => p.attributes.address as string);
+  // + three reference pools whose fee tier is public (Orca SOL/USDC 0.04%, Raydium CLMM SOL/USDC 0.04%, Raydium AMM v4
+  // SOL/USDC 0.25%) so the decoder tests check a known answer, not only internal consistency.
+  const REFERENCE = ["Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE", "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv", "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2"];
+  const poolAddrs = [...pools.data.map((p) => p.attributes.address as string), ...REFERENCE];
   const { fees, accounts, configs } = await readOnchainFees(conn, poolAddrs);
   const keepOwners = new Set(Object.values(PROGRAMS));
   const recAcc = (a: { address: string; owner: string; data: Uint8Array }) => ({
@@ -100,6 +103,7 @@ async function main() {
   });
   save(`fees/accounts.json`, {
     fetchedAt: new Date().toISOString(),
+    reference: { orcaSolUsdc004: REFERENCE[0], raydiumClmmSolUsdc004: REFERENCE[1], raydiumAmmV4SolUsdc025: REFERENCE[2] },
     owners: Object.fromEntries(accounts.map((a) => [a.address, a.owner])),
     accounts: accounts.filter((a) => keepOwners.has(a.owner as never)).map(recAcc),
     configs: configs.map(recAcc),

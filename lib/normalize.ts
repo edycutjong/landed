@@ -70,8 +70,9 @@ export interface PositionsInput {
 }
 
 /**
- * Rows are merged by mint first (I6: a wallet can hold one mint in several token accounts — CoinGecko then returns one
- * row per account, e.g. two USDC rows on Evi9u3… in the 2026-12-12 recording). The scan cap applies to merged positions.
+ * Rows are merged by mint first (I6: identity is the mint, so a mint can never appear as two positions — the recorded
+ * wallets have no duplicate rows, but nothing in the API contract promises one row per mint). The scan cap applies to
+ * merged positions.
  */
 export function buildPositions(input: PositionsInput): { positions: Position[]; beyondCap: number; totalPositions: number } {
   const cap = input.scanCap ?? SCAN_CAP;
