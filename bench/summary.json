@@ -1,0 +1,650 @@
+{
+ "date": "2026-12-11",
+ "ranAt": "2026-12-11T23:07:58.292Z",
+ "commit": "82808dc",
+ "configHash": "7d576c603aecc1518a2d651883d2f9e4afaffab110c8401364c9f96150b5cd21",
+ "test": "first 200 stamp-eligible routed positions from holdout wallets (sorted by address; per wallet the 40 largest by claim, in mint order); agree = |model − route|/route ≤ 10% at 100%, proceeds before the network fee; pass = ≥ 80%",
+ "killTest": {
+  "n": 200,
+  "agree": 174,
+  "share": 0.87,
+  "pass": true,
+  "verdict": "PASS"
+ },
+ "frame": {
+  "holdoutWallets": 15,
+  "walletsUsedFor200": 8,
+  "sampledPositions": 260,
+  "noRoute": 60,
+  "noRouteStatus": {
+   "no-route": 60,
+   "unavailable": 0
+  }
+ },
+ "noRouteModelSaid": {
+  "positions": 60,
+  "claimUsd": 4055.76,
+  "modelNetUsd": 3258.26,
+  "buckets": {
+   "sellable": 41,
+   "thin": 19
+  }
+ },
+ "unconditional": {
+  "n": 260,
+  "agree": 174,
+  "share": 0.6692,
+  "note": "every sampled position up to the 200th routed; no route = miss"
+ },
+ "perClass": {
+  "cpmm": {
+   "n": 171,
+   "agree": 145,
+   "share": 0.848
+  },
+  "clmm": {
+   "n": 29,
+   "agree": 29,
+   "share": 1
+  },
+  "bin": {
+   "n": 0,
+   "agree": 0,
+   "share": null
+  },
+  "curve": {
+   "n": 0,
+   "agree": 0,
+   "share": null
+  },
+  "unknown": {
+   "n": 0,
+   "agree": 0,
+   "share": null
+  }
+ },
+ "size25": {
+  "n": 199,
+  "agree": 190,
+  "share": 0.9548,
+  "note": "the same positions at 25% of the balance (reported, not gated)"
+ },
+ "errors": {
+  "at100": {
+   "n": 200,
+   "medianAbs": 0.0052,
+   "p90Abs": 0.1158,
+   "medianSigned": -0.0019,
+   "p05": -0.1987,
+   "p10": -0.1102,
+   "p25": -0.0084,
+   "p75": 0.0026,
+   "p90": 0.0112,
+   "p95": 0.0344,
+   "within10": 0.87
+  },
+  "at25": {
+   "n": 199,
+   "medianAbs": 0.0051,
+   "p90Abs": 0.0707,
+   "medianSigned": -0.0016,
+   "p05": -0.0852,
+   "p10": -0.035,
+   "p25": -0.0052,
+   "p75": 0.0044,
+   "p90": 0.013,
+   "p95": 0.055,
+   "within10": 0.9548
+  }
+ },
+ "signedQuantilesByClassSize": {
+  "cpmm:100": {
+   "n": 349,
+   "medianAbs": 0.0033,
+   "p90Abs": 0.0862,
+   "medianSigned": -0.0014,
+   "p05": -0.1209,
+   "p10": -0.0404,
+   "p25": -0.0038,
+   "p75": 0.0026,
+   "p90": 0.0157,
+   "p95": 0.0289,
+   "within10": 0.9112
+  },
+  "cpmm:25": {
+   "n": 349,
+   "medianAbs": 0.0031,
+   "p90Abs": 0.0523,
+   "medianSigned": 0,
+   "p05": -0.0549,
+   "p10": -0.0221,
+   "p25": -0.003,
+   "p75": 0.0035,
+   "p90": 0.0208,
+   "p95": 0.0442,
+   "within10": 0.957
+  },
+  "clmm:100": {
+   "n": 55,
+   "medianAbs": 0.0045,
+   "p90Abs": 0.0455,
+   "medianSigned": -0.0026,
+   "p05": -0.1276,
+   "p10": -0.0279,
+   "p25": -0.0087,
+   "p75": 0.0001,
+   "p90": 0.0032,
+   "p95": 0.0071,
+   "within10": 0.9455
+  },
+  "clmm:25": {
+   "n": 55,
+   "medianAbs": 0.0044,
+   "p90Abs": 0.0262,
+   "medianSigned": -0.0021,
+   "p05": -0.0474,
+   "p10": -0.0183,
+   "p25": -0.0085,
+   "p75": 0.0006,
+   "p90": 0.0069,
+   "p95": 0.0086,
+   "within10": 0.9818
+  }
+ },
+ "baseline": {
+  "formula": "naive_usd = claim · (1 − f), scored against the same route quotes",
+  "overall": {
+   "model": {
+    "n": 200,
+    "agree": 174,
+    "share": 0.87
+   },
+   "naive": {
+    "n": 200,
+    "agree": 177,
+    "share": 0.885
+   }
+  },
+  "haircutOver5": {
+   "model": {
+    "n": 62,
+    "agree": 39,
+    "share": 0.629
+   },
+   "naive": {
+    "n": 62,
+    "agree": 42,
+    "share": 0.6774
+   }
+  },
+  "stale": {
+   "model": {
+    "n": 17,
+    "agree": 13,
+    "share": 0.7647
+   },
+   "naive": {
+    "n": 17,
+    "agree": 15,
+    "share": 0.8824
+   }
+  },
+  "modelBeatsNaiveOnH5": false
+ },
+ "strata": {
+  "routeOtherPool": {
+   "n": 28,
+   "agree": 24,
+   "share": 0.8571
+  },
+  "routeUsedModelPool": {
+   "n": 172,
+   "agree": 150,
+   "share": 0.8721
+  },
+  "pumpswap": {
+   "n": 84,
+   "agree": 64,
+   "share": 0.7619
+  },
+  "byBucket": {
+   "sellable": {
+    "n": 138,
+    "agree": 135,
+    "share": 0.9783
+   },
+   "thin": {
+    "n": 62,
+    "agree": 39,
+    "share": 0.629
+   }
+  }
+ },
+ "invariant": {
+  "rule": "P95 over-prediction ≤ 25% on Sellable + Thin routed rows (100%)",
+  "n": 200,
+  "p95": 0.0344,
+  "holds": true
+ },
+ "thinSupplement": {
+  "rule": "claim ≥ 2% of the pool's reserve_in_usd, not in the 200, same holdout wallets, fixed order, up to 50",
+  "n": 50,
+  "routed": 22,
+  "underSampled": true,
+  "byBucket": {
+   "sellable": {
+    "n": 9,
+    "medianAbs": 0.0018,
+    "p90Abs": 0.0199,
+    "medianSigned": 0.0014,
+    "p05": -0.0011,
+    "p10": -0.0004,
+    "p25": 0,
+    "p75": 0.011,
+    "p90": 0.0199,
+    "p95": 0.0206,
+    "within10": 1
+   },
+   "thin": {
+    "n": 13,
+    "medianAbs": 0.005,
+    "p90Abs": 0.2143,
+    "medianSigned": -0.0043,
+    "p05": -0.3262,
+    "p10": -0.2143,
+    "p25": -0.0886,
+    "p75": -0.0022,
+    "p90": -0.001,
+    "p95": 0.0016,
+    "within10": 0.7692
+   }
+  },
+  "agree": {
+   "n": 22,
+   "agree": 19,
+   "share": 0.8636
+  }
+ },
+ "bandCoverage": {
+  "wallets": 15,
+  "covered": 12,
+  "share": 0.8,
+  "note": "truth = Σ route proceeds − network fee per position over the wallet's routed K2-frame positions; band frozen from K1b"
+ },
+ "splitUpperBound": {
+  "medianWalletUsd": 3276.86,
+  "medianBandHalfWidthUsd": 255.38,
+  "exceedsHalfWidth": true,
+  "note": "Σ over positions of the second eligible pool's own single-pool output at full size (complexity §2); not built"
+ },
+ "perWallet": [
+  {
+   "wallet": "29MCf9fM9XGqdDAgS7ESXVtkkJjbyYFRQRA2L79tSG7V",
+   "positions": 19,
+   "modelNetUsd": 2291.86,
+   "routeNetUsd": 2268.42,
+   "band": {
+    "lo": 2146.58,
+    "hi": 2335.73
+   },
+   "covered": true,
+   "halfWidthUsd": 94.57,
+   "splitUpperBoundUsd": 19.08,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "2T46y49hhfZ5878bmCVamEAZC59QmMDcKcqXx2WgaRXg",
+   "positions": 34,
+   "modelNetUsd": 6188.91,
+   "routeNetUsd": 6770.35,
+   "band": {
+    "lo": 5796.6,
+    "hi": 6307.36
+   },
+   "covered": false,
+   "halfWidthUsd": 255.38,
+   "splitUpperBoundUsd": 0,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "37VSxo5MzWymxUZExMQqqs2hKYzajEWgESDGL65BzRWv",
+   "positions": 37,
+   "modelNetUsd": 5805.79,
+   "routeNetUsd": 5821.69,
+   "band": {
+    "lo": 5437.76,
+    "hi": 5916.91
+   },
+   "covered": true,
+   "halfWidthUsd": 239.57,
+   "splitUpperBoundUsd": 5344.72,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "4fKvuTKTAee6GRv8mabH7j81m67R6V9cjv1qx6Ay15su",
+   "positions": 40,
+   "modelNetUsd": 20624.54,
+   "routeNetUsd": 20774.67,
+   "band": {
+    "lo": 19236.21,
+    "hi": 21021.64
+   },
+   "covered": true,
+   "halfWidthUsd": 892.71,
+   "splitUpperBoundUsd": 20877.44,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "4suNYdgLYL1CfP6sdsVe8zJEQ9ZBiPcZtFrKzNiWRWS1",
+   "positions": 30,
+   "modelNetUsd": 559.07,
+   "routeNetUsd": 557.9,
+   "band": {
+    "lo": 502.71,
+    "hi": 570.38
+   },
+   "covered": true,
+   "halfWidthUsd": 33.83,
+   "splitUpperBoundUsd": 3276.86,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "61zL6bXggckHyyPxP13Xi9hUEBFD3SfL1enx1dE5hhfT",
+   "positions": 9,
+   "modelNetUsd": 267.99,
+   "routeNetUsd": 265.06,
+   "band": {
+    "lo": 251,
+    "hi": 273.12
+   },
+   "covered": true,
+   "halfWidthUsd": 11.06,
+   "splitUpperBoundUsd": 64,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "6JKsihiTDLf5aHUY9YgX359J2y7hdFHpoyj2JVXTkjfD",
+   "positions": 21,
+   "modelNetUsd": 6877.73,
+   "routeNetUsd": 7039.81,
+   "band": {
+    "lo": 6438.05,
+    "hi": 7009.47
+   },
+   "covered": false,
+   "halfWidthUsd": 285.71,
+   "splitUpperBoundUsd": 2182.47,
+   "networkFeeUsd": 0.0002
+  },
+  {
+   "wallet": "7UAtsYVMnj4HCcG8v5QzQ31kCnjXfhc17Sp6MbYyz5c4",
+   "positions": 37,
+   "modelNetUsd": 21567.57,
+   "routeNetUsd": 22252.05,
+   "band": {
+    "lo": 19831.88,
+    "hi": 21991.07
+   },
+   "covered": false,
+   "halfWidthUsd": 1079.59,
+   "splitUpperBoundUsd": 3387.78,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "9pAGsc5QaKC9oR2p47GqAe4fdofut8uqFgRrYeBWR3sh",
+   "positions": 36,
+   "modelNetUsd": 11327.73,
+   "routeNetUsd": 11276.07,
+   "band": {
+    "lo": 10609.66,
+    "hi": 11544.53
+   },
+   "covered": true,
+   "halfWidthUsd": 467.43,
+   "splitUpperBoundUsd": 7223.66,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
+   "positions": 22,
+   "modelNetUsd": 1290.04,
+   "routeNetUsd": 1236.81,
+   "band": {
+    "lo": 1208.26,
+    "hi": 1314.73
+   },
+   "covered": true,
+   "halfWidthUsd": 53.23,
+   "splitUpperBoundUsd": 3.16,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "BXq2xEHQ4ad31CwbXQvfFVDch3QYoL2GyKp6gTsZLgcm",
+   "positions": 40,
+   "modelNetUsd": 11924.65,
+   "routeNetUsd": 11919.08,
+   "band": {
+    "lo": 11168.75,
+    "hi": 12152.88
+   },
+   "covered": true,
+   "halfWidthUsd": 492.07,
+   "splitUpperBoundUsd": 31903.43,
+   "networkFeeUsd": 0.0002
+  },
+  {
+   "wallet": "CJn2KF3BTtYwd1owmhycA3Ym8AHwMc6uN4cR7UP6UnAh",
+   "positions": 17,
+   "modelNetUsd": 4199.49,
+   "routeNetUsd": 4202.04,
+   "band": {
+    "lo": 3933.29,
+    "hi": 4279.87
+   },
+   "covered": true,
+   "halfWidthUsd": 173.29,
+   "splitUpperBoundUsd": 1831.84,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "EPJKvidniLWzd32gAj4Dmo8cndNhEpWzA18d7QACbcfp",
+   "positions": 8,
+   "modelNetUsd": 857.09,
+   "routeNetUsd": 853.46,
+   "band": {
+    "lo": 759.98,
+    "hi": 874.74
+   },
+   "covered": true,
+   "halfWidthUsd": 57.38,
+   "splitUpperBoundUsd": 170.23,
+   "networkFeeUsd": 0.0003
+  },
+  {
+   "wallet": "ERuysDxYnHLmAuBxCsrpn3wakFNSs9S8VxYZn8ZgJVjt",
+   "positions": 16,
+   "modelNetUsd": 37909.63,
+   "routeNetUsd": 38481.92,
+   "band": {
+    "lo": 33448.35,
+    "hi": 38695.04
+   },
+   "covered": true,
+   "halfWidthUsd": 2623.35,
+   "splitUpperBoundUsd": 43441.36,
+   "networkFeeUsd": 0.0002
+  },
+  {
+   "wallet": "j1opmdubY84LUeidrPCsSGskTCYmeJVzds1UWm6nngb",
+   "positions": 38,
+   "modelNetUsd": 5372.82,
+   "routeNetUsd": 5468.63,
+   "band": {
+    "lo": 4876.39,
+    "hi": 5480.18
+   },
+   "covered": true,
+   "halfWidthUsd": 301.89,
+   "splitUpperBoundUsd": 3748.78,
+   "networkFeeUsd": 0.0003
+  }
+ ],
+ "coingecko": {
+  "calls": 441,
+  "perScan": {
+   "median": 29,
+   "max": 44
+  },
+  "keyUsage": {
+   "before": {
+    "plan": "Other",
+    "rate_limit_request_per_minute": 500,
+    "monthly_call_credit": 500000,
+    "current_total_monthly_calls": 13064,
+    "current_remaining_monthly_calls": 486936,
+    "api_key_rate_limit_request_per_minute": 500,
+    "api_key_monthly_call_credit": 500000,
+    "api_key_current_total_monthly_calls": 13064
+   },
+   "after": {
+    "plan": "Other",
+    "rate_limit_request_per_minute": 500,
+    "monthly_call_credit": 500000,
+    "current_total_monthly_calls": 13696,
+    "current_remaining_monthly_calls": 486304,
+    "api_key_rate_limit_request_per_minute": 500,
+    "api_key_monthly_call_credit": 500000,
+    "api_key_current_total_monthly_calls": 13696
+   }
+  }
+ },
+ "jupiter": {
+  "calls": 1128,
+  "query": "slippageBps=300 (default routing: multi-hop, all DEXes, no platform fee)",
+  "maxLagSec": 59,
+  "lagOver60": 0
+ },
+ "rowsFile": "bench/positions-2026-12-11.jsonl",
+ "scanWallets": [
+  {
+   "wallet": "29MCf9fM9XGqdDAgS7ESXVtkkJjbyYFRQRA2L79tSG7V",
+   "positions": 150,
+   "qualifying": 86,
+   "quoted": 41,
+   "calls": 41,
+   "scanSec": 34
+  },
+  {
+   "wallet": "2T46y49hhfZ5878bmCVamEAZC59QmMDcKcqXx2WgaRXg",
+   "positions": 79,
+   "qualifying": 43,
+   "quoted": 43,
+   "calls": 18,
+   "scanSec": 16
+  },
+  {
+   "wallet": "37VSxo5MzWymxUZExMQqqs2hKYzajEWgESDGL65BzRWv",
+   "positions": 126,
+   "qualifying": 48,
+   "quoted": 42,
+   "calls": 25,
+   "scanSec": 23
+  },
+  {
+   "wallet": "4fKvuTKTAee6GRv8mabH7j81m67R6V9cjv1qx6Ay15su",
+   "positions": 150,
+   "qualifying": 101,
+   "quoted": 40,
+   "calls": 39,
+   "scanSec": 48
+  },
+  {
+   "wallet": "4suNYdgLYL1CfP6sdsVe8zJEQ9ZBiPcZtFrKzNiWRWS1",
+   "positions": 150,
+   "qualifying": 42,
+   "quoted": 40,
+   "calls": 37,
+   "scanSec": 31
+  },
+  {
+   "wallet": "61zL6bXggckHyyPxP13Xi9hUEBFD3SfL1enx1dE5hhfT",
+   "positions": 143,
+   "qualifying": 23,
+   "quoted": 23,
+   "calls": 24,
+   "scanSec": 22
+  },
+  {
+   "wallet": "6JKsihiTDLf5aHUY9YgX359J2y7hdFHpoyj2JVXTkjfD",
+   "positions": 126,
+   "qualifying": 27,
+   "quoted": 27,
+   "calls": 22,
+   "scanSec": 19
+  },
+  {
+   "wallet": "7UAtsYVMnj4HCcG8v5QzQ31kCnjXfhc17Sp6MbYyz5c4",
+   "positions": 150,
+   "qualifying": 126,
+   "quoted": 44,
+   "calls": 29,
+   "scanSec": 27
+  },
+  {
+   "wallet": "9pAGsc5QaKC9oR2p47GqAe4fdofut8uqFgRrYeBWR3sh",
+   "positions": 150,
+   "qualifying": 101,
+   "quoted": 62,
+   "calls": 33,
+   "scanSec": 29
+  },
+  {
+   "wallet": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
+   "positions": 150,
+   "qualifying": 64,
+   "quoted": 41,
+   "calls": 44,
+   "scanSec": 38
+  },
+  {
+   "wallet": "BXq2xEHQ4ad31CwbXQvfFVDch3QYoL2GyKp6gTsZLgcm",
+   "positions": 51,
+   "qualifying": 41,
+   "quoted": 40,
+   "calls": 13,
+   "scanSec": 15
+  },
+  {
+   "wallet": "CJn2KF3BTtYwd1owmhycA3Ym8AHwMc6uN4cR7UP6UnAh",
+   "positions": 95,
+   "qualifying": 20,
+   "quoted": 20,
+   "calls": 20,
+   "scanSec": 18
+  },
+  {
+   "wallet": "EPJKvidniLWzd32gAj4Dmo8cndNhEpWzA18d7QACbcfp",
+   "positions": 150,
+   "qualifying": 46,
+   "quoted": 40,
+   "calls": 25,
+   "scanSec": 23
+  },
+  {
+   "wallet": "ERuysDxYnHLmAuBxCsrpn3wakFNSs9S8VxYZn8ZgJVjt",
+   "positions": 78,
+   "qualifying": 20,
+   "quoted": 20,
+   "calls": 33,
+   "scanSec": 26
+  },
+  {
+   "wallet": "j1opmdubY84LUeidrPCsSGskTCYmeJVzds1UWm6nngb",
+   "positions": 150,
+   "qualifying": 113,
+   "quoted": 41,
+   "calls": 38,
+   "scanSec": 33
+  }
+ ]
+}
