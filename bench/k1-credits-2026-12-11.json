@@ -1,0 +1,43 @@
+{
+  "probe": "K1 credits per call",
+  "measured_at": "2026-12-11T20:46:45.497Z",
+  "method": "GET /key before and after ONE call, 3 samples; min = estimate (key shared with other projects)",
+  "rows": [
+    {
+      "family": "/key only (no call between)",
+      "deltas": [
+        1,
+        5,
+        1
+      ],
+      "min": 1
+    },
+    {
+      "family": "pools/multi, 5 addresses, include_composition",
+      "deltas": [
+        6,
+        2,
+        4
+      ],
+      "min": 2
+    },
+    {
+      "family": "tokens/multi, 5 addresses, include=top_pools + include_inactive_source",
+      "deltas": [
+        6,
+        5,
+        2
+      ],
+      "min": 2
+    },
+    {
+      "family": "wallets/balances, per_page=100",
+      "deltas": [
+        4,
+        2,
+        0
+      ],
+      "min": 0
+    }
+  ]
+}
