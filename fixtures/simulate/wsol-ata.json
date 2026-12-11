@@ -1,0 +1,77 @@
+{
+  "name": "wsol-ata",
+  "recorded_at": "2026-12-11T20:36:15.050Z",
+  "source": "mainnet simulateTransaction (sigVerify:false, replaceRecentBlockhash:true) of a real Jupiter /swap-instructions payload; nothing signed or sent",
+  "network": "solana-mainnet",
+  "owner": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+  "input": {
+    "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+    "account": "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi",
+    "program": "token",
+    "decimals": 6,
+    "amount_in": "47437282"
+  },
+  "output": {
+    "mint": "So11111111111111111111111111111111111111112",
+    "wrapAndUnwrapSol": false,
+    "wsol_ata": "A4WyLCFZfgsFY7qkLAgtTrd2ZsttxZrci7VDzzyL4rN1"
+  },
+  "quote": {
+    "inAmount": "47437282",
+    "outAmount": "978",
+    "otherAmountThreshold": "949",
+    "slippageBps": 300,
+    "platformFee": null,
+    "routeLabels": [
+      "Raydium CP"
+    ]
+  },
+  "tx_bytes": 409,
+  "simulation": {
+    "err": null,
+    "unitsConsumed": 31309,
+    "logs_tail": [
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 invoke [2]",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 91 of 8225 compute units",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 31159 of 38665 compute units",
+      "Program return: JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 0gMAAAAAAAA=",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success"
+    ]
+  },
+  "pre": {
+    "owner_lamports": 1088609413,
+    "input_account": {
+      "amount": "94874565",
+      "decimals": 6,
+      "uiAmount": 94.874565,
+      "uiAmountString": "94.874565"
+    },
+    "wsol_ata": {
+      "amount": "21809347461",
+      "decimals": 9,
+      "uiAmount": 21.809347461,
+      "uiAmountString": "21.809347461"
+    }
+  },
+  "post_accounts": [
+    {
+      "address": "GMG7x922cTmn8TNHAGJzXVeSineQCKXZ8ztQP5fdPBiV",
+      "lamports": 1088604413,
+      "owner": "11111111111111111111111111111111",
+      "data_base64": ""
+    },
+    {
+      "address": "4w2rEJLLwaXMcyTHe3tXCT8K36YC9AjeX3Hg5MSqqGi",
+      "lamports": 2039280,
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "data_base64": "KK4tqk1vf7spGdRS7eDwwPoHGu8dxe4xQHl0H1vFxv3kEAQhThGMPrDi9eB+gL3hFqg3w2SVodh2HAT9RF25PuPV0wIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "address": "A4WyLCFZfgsFY7qkLAgtTrd2ZsttxZrci7VDzzyL4rN1",
+      "lamports": 21811387719,
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "data_base64": "BpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAHkEAQhThGMPrDi9eB+gL3hFqg3w2SVodh2HAT9RF25Plc/8BMFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAADwHR8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  ]
+}
