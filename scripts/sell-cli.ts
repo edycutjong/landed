@@ -4,6 +4,8 @@
 //   SIMULATE (default; any public wallet, nothing signed, no key read):
 //     npx tsx scripts/sell-cli.ts --plan k3 --owner <wallet>
 //     npx tsx scripts/sell-cli.ts --mint <mint> --owner <wallet> [--fraction 0.5]
+//   PRE-REGISTER (no key: write the prediction to receipts/ and commit it, then sign the same Sell in the app):
+//     npx tsx scripts/sell-cli.ts --plan material --owner <landed-demo address> --preregister
 //   SEND (the human, from their own terminal, with their own key kept OUTSIDE this repo):
 //     npx tsx scripts/sell-cli.ts --plan k3 --send --keyfile ~/.config/landed/landed-demo.json
 //
@@ -14,7 +16,7 @@
 //
 // Options: --plan k3|material · --mint <mint> · --owner <wallet> · --fraction (0,1] (default 1) · --slippage-bps (default
 // 200) · --no-close (keep the emptied input account open, for Reclaim) · --unwrap | --no-unwrap (SOL exits) ·
-// --send --keyfile <path> [--yes] [--no-commit] · --record-fixture <name> · --out <dir>
+// --preregister · --send --keyfile <path> [--yes] [--no-commit] · --record-fixture <name> · --out <dir>
 import "./env";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +37,7 @@ import { WSOL_MINT } from "../lib/mints";
 import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, confirmTyped, fail, bigintJson } from "./cli-util";
 
 const VALUED = ["plan", "mint", "owner", "fraction", "slippage-bps", "keyfile", "record-fixture", "out"];
-const FLAGS = ["no-close", "unwrap", "no-unwrap", "send", "yes", "no-commit", "help"];
+const FLAGS = ["no-close", "unwrap", "no-unwrap", "send", "yes", "no-commit", "preregister", "help"];
 /** K3 is "one real sell ≤ $5" (build-plan). */
 const K3_MAX_USD = 5;
 /** The prediction must be younger than this when the transaction is signed ("fetched immediately before sending"). */
@@ -43,7 +45,9 @@ const MAX_PREDICTION_AGE_MS = 90_000;
 const MATERIAL_BAND = [0.1, 0.3] as const;
 
 const usage = () => {
-  console.log(readFileSync(__filename, "utf8").split("\n").filter((l) => l.startsWith("//")).map((l) => l.slice(3)).join("\n"));
+  const lines = readFileSync(__filename, "utf8").split("\n");
+  const head = lines.slice(0, lines.findIndex((l) => !l.startsWith("//")));
+  console.log(head.map((l) => l.slice(3)).join("\n"));
   process.exit(0);
 };
 
@@ -80,6 +84,8 @@ async function main() {
   const keyfile = args.values.get("keyfile");
   if (keyfile && !send) fail("--keyfile is only read together with --send (simulation never needs a key)");
   if (send && !keyfile) fail("--send needs --keyfile <path> (a keyfile outside this repository)");
+  const preregister = args.flags.has("preregister");
+  if (preregister && send) fail("--preregister is for a Sell signed elsewhere (the app); --send already commits its prediction");
   if (args.flags.has("unwrap") && args.flags.has("no-unwrap")) fail("--unwrap and --no-unwrap together");
   const planKind = args.values.get("plan");
   const adhocMint = args.values.get("mint");
@@ -176,12 +182,12 @@ async function main() {
   if (BigInt(pred.predictedOutRaw) <= BigInt(0)) fail("the model predicts nothing lands; not building", 3);
 
   // ---- the prediction record, written BEFORE anything is built ----
-  const outDir = args.values.get("out") ?? join(root, send ? "receipts" : "bench/sell-sim");
+  const outDir = args.values.get("out") ?? join(root, send || preregister ? "receipts" : "bench/sell-sim");
   const base = join(outDir, `${label}-${pred.symbol.replace(/[^A-Za-z0-9]/g, "") || "token"}-${stamp()}`);
   const record: Record<string, unknown> = {
     kind: "sell",
     label,
-    mode: send ? "send" : "simulate",
+    mode: send ? "send" : preregister ? "preregister (signed in the app)" : "simulate",
     startedAt,
     plan: plan ? { file: `receipts/${planKind === "k3" ? "K3-PLAN.md" : "MATERIAL-PLAN.md"}`, sha256: plan.sha256, rule: plan.rule } : null,
     selection,
@@ -253,6 +259,16 @@ async function main() {
     console.log(`  fixture: ${f.slice(root.length + 1)}`);
   }
 
+  if (preregister) {
+    if (!i2.ok || !sim.ok) fail("not pre-registered: the simulation or I2 failed, so this Sell would be refused", 2);
+    try {
+      const h = gitCommit(base + ".prediction.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} pre-registered before signing in the app (CoinGecko ${pred.coingecko.fetchedAt})`);
+      console.log(`\n  PRE-REGISTERED and committed: ${h}. Now sign the same Sell (${pred.amountInRaw} raw ${pred.symbol}) in the app within a minute, then run:\n  npx tsx scripts/receipt.ts <signature> --prediction ${base.slice(root.length + 1)}.prediction.json`);
+    } catch (e) {
+      fail(`could not commit the prediction (${(e as Error).message.split("\n")[0]})`);
+    }
+    return;
+  }
   if (!send) {
     console.log(`\nSIMULATE ONLY: nothing was signed or sent.${i2.ok ? "" : " I2 FAILED — this transaction would be refused."}`);
     process.exit(i2.ok && sim.ok ? 0 : 2);
