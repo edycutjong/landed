@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-11",
+  "source": "/onchain/networks/solana/dexes",
+  "classified_by": "hand (scripts/b0/k1.ts CLASS_BY_DEX)",
+  "n": 40,
+  "dexes": [
+    {
+      "id": "raydium",
+      "name": "Raydium",
+      "class": "cpmm"
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "class": "clmm"
+    },
+    {
+      "id": "raydium-clmm",
+      "name": "Raydium (CLMM)",
+      "class": "clmm"
+    },
+    {
+      "id": "fluxbeam",
+      "name": "FluxBeam",
+      "class": "cpmm"
+    },
+    {
+      "id": "meteora",
+      "name": "Meteora",
+      "class": "bin"
+    },
+    {
+      "id": "dexlab",
+      "name": "Dexlab",
+      "class": "unknown"
+    },
+    {
+      "id": "daos-fun",
+      "name": "Daos.fun",
+      "class": "curve"
+    },
+    {
+      "id": "pumpswap",
+      "name": "PumpSwap",
+      "class": "cpmm"
+    },
+    {
+      "id": "virtuals-solana",
+      "name": "Virtuals (Solana)",
+      "class": "unknown"
+    },
+    {
+      "id": "boop-fun",
+      "name": "Boop.fun",
+      "class": "curve"
+    },
+    {
+      "id": "saros-amm",
+      "name": "Saros AMM",
+      "class": "cpmm"
+    },
+    {
+      "id": "meteora-dbc",
+      "name": "Meteora DBC",
+      "class": "curve"
+    },
+    {
+      "id": "byreal",
+      "name": "Byreal",
+      "class": "clmm"
+    },
+    {
+      "id": "pancakeswap-v3-solana",
+      "name": "Pancakeswap V3 (Solana)",
+      "class": "clmm"
+    },
+    {
+      "id": "meteora-damm-v2",
+      "name": "Meteora DAMM V2",
+      "class": "cpmm"
+    },
+    {
+      "id": "raydium-launchlab",
+      "name": "Raydium Launchlab",
+      "class": "curve"
+    },
+    {
+      "id": "pump-fun",
+      "name": "Pump.fun",
+      "class": "curve"
+    },
+    {
+      "id": "saros-dlmm",
+      "name": "Saros DLMM",
+      "class": "bin"
+    },
+    {
+      "id": "wavebreak",
+      "name": "Wavebreak",
+      "class": "unknown"
+    },
+    {
+      "id": "heaven",
+      "name": "Heaven",
+      "class": "curve"
+    },
+    {
+      "id": "token-mill",
+      "name": "Token Mill",
+      "class": "curve"
+    },
+    {
+      "id": "defituna",
+      "name": "DeFiTuna",
+      "class": "clmm"
+    },
+    {
+      "id": "moonit",
+      "name": "Moonit",
+      "class": "curve"
+    },
+    {
+      "id": "humidifi",
+      "name": "Humidifi",
+      "class": "unknown"
+    },
+    {
+      "id": "zora",
+      "name": "Zora",
+      "class": "unknown"
+    },
+    {
+      "id": "bags-fm",
+      "name": "Bags.fm",
+      "class": "curve"
+    },
+    {
+      "id": "moonshot",
+      "name": "Moonshot",
+      "class": "curve"
+    },
+    {
+      "id": "clanker-solana",
+      "name": "Clanker (Solana)",
+      "class": "unknown"
+    },
+    {
+      "id": "printr-v2",
+      "name": "Printr V2",
+      "class": "unknown"
+    },
+    {
+      "id": "manifest",
+      "name": "Manifest",
+      "class": "unknown"
+    },
+    {
+      "id": "metadao",
+      "name": "MetaDAO",
+      "class": "unknown"
+    },
+    {
+      "id": "zerofi",
+      "name": "ZeroFi",
+      "class": "unknown"
+    },
+    {
+      "id": "easya-kickstart",
+      "name": "EasyA Kickstart",
+      "class": "unknown"
+    },
+    {
+      "id": "stonkfun",
+      "name": "StonkFun",
+      "class": "unknown"
+    },
+    {
+      "id": "letsbonk-fun",
+      "name": "letsbonk.fun",
+      "class": "curve"
+    },
+    {
+      "id": "hadron",
+      "name": "Hadron",
+      "class": "unknown"
+    },
+    {
+      "id": "memefun",
+      "name": "Meme.fun",
+      "class": "unknown"
+    },
+    {
+      "id": "jup-lend-amm",
+      "name": "Jup Lend AMM",
+      "class": "unknown"
+    },
+    {
+      "id": "deepswap",
+      "name": "DeepSwap",
+      "class": "unknown"
+    },
+    {
+      "id": "meteora-dlmm-pro",
+      "name": "Meteora DLMM Pro",
+      "class": "bin"
+    }
+  ]
+}
