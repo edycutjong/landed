@@ -129,6 +129,9 @@ export interface Appraisal {
   /** Diagnostic: x′ / reported sold-side reserve (1 on a true constant-product pool). Bench strata, never the figure. */
   anchorRatio: number | null;
   quote?: Quote;
+  /** A route quote was supplied for a different exit asset than the current model pool's (e.g. fetched before step 2
+   * found a deeper pool): it is dropped, never compared, and the row waits for a fresh check. */
+  staleQuote?: boolean;
   /** (modelOut − routeOut)/routeOut at FULL size (does not move with the slider). */
   errorVsQuote?: number | null;
   routeBadge: RouteBadge;
@@ -198,6 +201,8 @@ export interface Scan {
   feesOnchain: boolean;
   /** step 2 (deeper pool list) has run for the top positions and the other-quote ones */
   deepened: boolean;
+  /** step-2 candidates past the per-scan target cap (never looked at; their lines are unchanged) */
+  deepenSkipped: number;
   meter: { calls: number; entries: MeterEntry[] };
   fetchedAt: string;
   cached: boolean;

@@ -174,18 +174,19 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
     return { ...a, excludedReason: "not-appraised", routeBadge: ctx.route?.status === "unavailable" ? "route check unavailable" : "model only" };
   };
 
-  const routeStuck = (x: Appraisal): Appraisal | null =>
+  const routeStuck = (x: Appraisal, allowAtExit = true): Appraisal | null =>
     ctx.route?.status === "no-route"
       ? stuck({ ...x, routeBadge: "route-checked" }, "no route at this size right now")
-      : ctx.route?.status === "no-route-at-exit"
+      : allowAtExit && ctx.route?.status === "no-route-at-exit"
         ? stuck({ ...x, routeBadge: "route-checked" }, "no route into the exit asset right now")
         : null;
 
   if ((pos.poolRefsMissing ?? 0) > 0) return { ...a, excludedReason: "unresolved" }; // a listed pool did not come back
   if (pos.pools.length === 0) return noPoolData();
   const eligible = eligiblePools(pos);
-  // Stuck is by mechanism: a route check that found no route into the exit asset wins over the other-quote line
-  if (eligible.length === 0) return routeStuck(a) ?? { ...a, excludedReason: "other-quote" };
+  // Stuck is by mechanism: a route check that found no route at all wins over the other-quote line (a route that exists
+  // only into another token is exactly "exit is another token", so no-route-at-exit keeps that line)
+  if (eligible.length === 0) return routeStuck(a, false) ?? { ...a, excludedReason: "other-quote" };
   if (eligible.some((c) => c.pool.reserveUsd === null)) return { ...a, excludedReason: "unresolved" }; // cannot rank depth
   if (eligible.some((c) => c.missingMigration)) return { ...a, excludedReason: "unresolved" }; // a migrated pool is missing
   const deepest = eligible[0];
@@ -195,6 +196,11 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   const soldReserve = deepest.pool.baseMint === pos.mint ? deepest.pool.baseReserve : deepest.pool.quoteReserve;
   const recvReserve = deepest.pool.baseMint === pos.mint ? deepest.pool.quoteReserve : deepest.pool.baseReserve;
   if (recvReserve === 0 || deepest.pool.reserveUsd === 0) return noPoolData(); // a reported zero, not a missing field
+  // unresolved wins (field rule): missing reserve, spot or price data is checked before the class verdict. A missing
+  // FEE matters only where dollars are computed, so it is checked by orient() for valid classes.
+  const spotField = deepest.pool.baseMint === pos.mint ? deepest.pool.spotQuotePerBase : deepest.pool.spotBasePerQuote;
+  const recvPrice = deepest.pool.baseMint === pos.mint ? deepest.pool.quotePriceUsd : deepest.pool.basePriceUsd;
+  if (recvReserve === null || spotField === null || recvPrice === null) return { ...a, excludedReason: "unresolved" };
   if (a.classVerdict === "model-invalid") {
     return routeStuck(a) ?? { ...a, excludedReason: "model-invalid", routeBadge: ctx.route?.status === "ok" ? "route-checked" : "model only" };
   }
@@ -231,15 +237,15 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
   // Route check at full size, into the same exit asset (output-asset contract). The route never becomes the figure.
   const r = ctx.route;
   if (r) {
+    if (r.outputMint !== out.mint || (r.status === "ok" && r.outDecimals !== out.decimals)) {
+      // output-asset contract: a check for another asset (e.g. fetched before step 2 changed the model pool) is stale —
+      // dropped, never compared, never read as "no route"; the row waits for a fresh check
+      return { ...a, eligible: true, ...bucketOf(h), quote: undefined, staleQuote: true, routeBadge: "checking" };
+    }
     const st = routeStuck(a);
     if (st) return st;
     if (r.status === "unavailable") a.routeBadge = "route check unavailable";
     if (r.status === "ok") {
-      // output-asset contract: the route layer must quote the model pool's exit asset with its decimals — anything else
-      // is a caller bug, never a comparison
-      if (r.outputMint !== out.mint || r.outDecimals !== out.decimals) {
-        throw new Error(`route quote for ${pos.mint} is in ${r.outputMint}/${r.outDecimals}, expected ${out.mint}/${out.decimals}`);
-      }
       const routeOut = r.outRaw === null ? 0 : Number(r.outRaw) / 10 ** r.outDecimals;
       a.errorVsQuote = routeOut > 0 ? (outFull - routeOut) / routeOut : null;
       a.routeBadge = "route-checked";
@@ -247,10 +253,14 @@ export function appraise(pos: Position, ctx: AppraiseContext): Appraisal {
     }
   }
 
-  a.eligible = true;
-  if (h !== null && h <= SELLABLE_MAX_HAIRCUT) return { ...a, bucket: "sellable" };
-  if (h !== null && h <= THIN_MAX_HAIRCUT) return { ...a, bucket: "thin", thinLabel: "loses" };
-  return { ...a, bucket: "thin", thinLabel: "almost nothing lands" };
+  return { ...a, eligible: true, ...bucketOf(h) };
+}
+
+/** Buckets on the pre-fee haircut: Sellable h ≤ 5%; Thin 5% < h ≤ 90% "loses"; h > 90% Thin "almost nothing lands". */
+function bucketOf(h: number | null): Pick<Appraisal, "bucket" | "thinLabel"> {
+  if (h !== null && h <= SELLABLE_MAX_HAIRCUT) return { bucket: "sellable" };
+  if (h !== null && h <= THIN_MAX_HAIRCUT) return { bucket: "thin", thinLabel: "loses" };
+  return { bucket: "thin", thinLabel: "almost nothing lands" };
 }
 
 /** I7: Sell and Reclaim act only when the connected wallet IS the scanned address; anything else is watch-only. */

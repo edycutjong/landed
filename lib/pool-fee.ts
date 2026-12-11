@@ -1,7 +1,9 @@
-// Pool fee fraction. CoinGecko's `pool_fee_percentage` is null on every Solana pool K1 checked (0/96), so the fee comes
-// from the pool's own on-chain state where it is one fixed field, else from a per-DEX default that is labelled as such.
-// Decoders are pure (unit-tested on recorded account bytes); `scripts/record.ts` cross-checks each decoded fee against
-// the fee Jupiter reports for a direct swap through the same pool (fixtures/fees/).
+// Pool fee fraction. CoinGecko's `pool_fee_percentage` is null on every Solana pool checked (94 in the day-0 probe, all
+// 149 recorded pools), so the fee comes from on-chain state — the pool account, its config account, or PumpSwap's one
+// global config, chosen by the owning program — else from a per-DEX default that is labelled as such.
+// Decoders are pure and unit-tested on recorded account bytes (fixtures/fees/accounts.json), against three pools with
+// public fee tiers and each DEX's tier table. (Jupiter's per-hop feeAmount was 0 on every direct route sampled on
+// 2026-12-12, so it cannot serve as a cross-check.)
 import type { FeeSource, Pool } from "./types";
 
 export const PROGRAMS = {

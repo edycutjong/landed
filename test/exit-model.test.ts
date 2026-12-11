@@ -343,9 +343,15 @@ describe("route check (admissibility rule, A7)", () => {
     expect(a.eligible).toBe(true);
     expect(a.routeBadge).toBe("route check unavailable");
   });
-  it("a quote into another asset or with other decimals is a caller bug: refused, never compared (output-asset contract)", () => {
-    expect(() => appraise(position(), ctx({ route: quote({ outputMint: USDC_MINT, outRaw: "1" }) }))).toThrow(/expected/);
-    expect(() => appraise(position(), ctx({ route: quote({ outDecimals: 6, outRaw: "1" }) }))).toThrow(/expected/);
+  it("a check for another asset (stale after step 2 changed the pool) is dropped, never compared, never read as no route", () => {
+    for (const r of [quote({ outputMint: USDC_MINT, outRaw: "1" }), quote({ outDecimals: 6, outRaw: "1" }), quote({ outputMint: USDC_MINT, status: "no-route" })]) {
+      const a = appraise(position(), ctx({ route: r }));
+      expect(a.staleQuote).toBe(true);
+      expect(a.routeBadge).toBe("checking");
+      expect(a.eligible).toBe(true);
+      expect(a.quote).toBeUndefined();
+      expect(a.errorVsQuote).toBeUndefined();
+    }
   });
   it('"differs by" compares full-size model with the full-size quote and does not move with the slider', () => {
     const m = base().outAmountFull!;
@@ -366,9 +372,18 @@ describe("precedence: Stuck is by mechanism (QA round 1)", () => {
     const a = appraise(position({ pools: [pool({ dexClass: "curve", quoteReserve: 0, reserveUsd: 0 })] }), ctx({ route: quote({ status: "no-route" }) }));
     expect(a.stuckReason).toBe("no pool data and no route found");
   });
-  it("only other-token pools and no route into the exit asset → Stuck", () => {
-    const a = appraise(position({ pools: [pool({ quoteMint: "BONK" })] }), ctx({ route: quote({ status: "no-route-at-exit" }) }));
-    expect(a.bucket).toBe("stuck");
+  it("only other-token pools: no route at all → Stuck; a route only into another token keeps \"exit is another token\"", () => {
+    expect(appraise(position({ pools: [pool({ quoteMint: "BONK" })] }), ctx({ route: quote({ status: "no-route" }) })).bucket).toBe("stuck");
+    expect(appraise(position({ pools: [pool({ quoteMint: "BONK" })] }), ctx({ route: quote({ status: "no-route-at-exit" }) })).excludedReason).toBe("other-quote");
+  });
+  it("unresolved wins over model-invalid and Stuck: a curve pool without reserves + no route → unresolved", () => {
+    const a = appraise(position({ pools: [pool({ dexClass: "curve", quoteReserve: null })] }), ctx({ route: quote({ status: "no-route" }) }));
+    expect(a.excludedReason).toBe("unresolved");
+    const b = appraise(position({ pools: [pool({ dexClass: "curve", spotQuotePerBase: null })] }), ctx({ route: quote({ outRaw: "5" }) }));
+    expect(b.excludedReason).toBe("unresolved");
+  });
+  it("a model-invalid pool with no known fee stays model-invalid (the fee is never needed there)", () => {
+    expect(appraise(position({ pools: [pool({ dexClass: "curve", feePct: null })] }), ctx()).excludedReason).toBe("model-invalid");
   });
   it("a model-invalid position keeps its own line when the route exists", () => {
     const a = appraise(position({ pools: [pool({ dexClass: "unknown" })] }), ctx({ route: quote({ outRaw: "5" }) }));

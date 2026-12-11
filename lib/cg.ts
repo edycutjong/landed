@@ -21,8 +21,13 @@ const limiter = new SlidingWindowLimiter(CG_RPM, 60_000);
 const scanMeter = new AsyncLocalStorage<MeterEntry[]>();
 export async function withMeter<T>(fn: () => Promise<T>): Promise<{ result: T; entries: MeterEntry[] }> {
   const entries: MeterEntry[] = [];
-  const result = await scanMeter.run(entries, fn);
-  return { result, entries };
+  try {
+    const result = await scanMeter.run(entries, fn);
+    return { result, entries };
+  } catch (e) {
+    // the calls made before the failure still happened: hand them to the caller with the error
+    throw Object.assign(e instanceof Error ? e : new Error(String(e)), { meterEntries: entries });
+  }
 }
 
 export class RateBudgetError extends Error {
@@ -64,8 +69,9 @@ function record(entry: MeterEntry) {
   if (meterState.entries.length > RING) meterState.entries.shift();
 }
 
-/** Cross-instance budget: a per-minute counter in Upstash. If the minute is spent, wait for the next one; after two
- * spent minutes, fail closed (the key is shared by four entries — never overspend it). */
+/** Cross-instance budget: a per-minute counter in Upstash shared by this app's instances. If the minute is spent, wait
+ * once for the next minute; if that one is spent too, fail closed (the key is shared by four entries — never overspend
+ * it). The SDK may retry a failed request (maxRetries 2), so the worst case is bounded at about three minutes. */
 async function crossInstanceGate(): Promise<void> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const minute = Math.floor(Date.now() / 60_000);
@@ -76,7 +82,7 @@ async function crossInstanceGate(): Promise<void> {
     if (!r) return; // Upstash unreachable: the in-process limiter still holds this instance to the budget
     if (Number(r[0]) <= CG_RPM) return;
     meterState.crossInstanceWaits++;
-    await new Promise((res) => setTimeout(res, (minute + 1) * 60_000 - Date.now() + 50));
+    if (attempt === 0) await new Promise((res) => setTimeout(res, (minute + 1) * 60_000 - Date.now() + 50));
   }
   throw new RateBudgetError();
 }

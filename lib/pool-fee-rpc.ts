@@ -117,5 +117,10 @@ export function rpcConnection(): Connection {
   const url = process.env.SOLANA_RPC_URL ?? process.env.RPC_URL;
   const token = process.env.SOLANA_RPC_TOKEN ?? process.env.RPC_TOKEN;
   if (!url) throw new Error("SOLANA_RPC_URL is not set (server env)");
-  return new Connection(url, { commitment: "confirmed", httpHeaders: token ? { "x-token": token } : undefined });
+  return new Connection(url, {
+    commitment: "confirmed",
+    httpHeaders: token ? { "x-token": token } : undefined,
+    // resolve the global fetch at call time (web3.js otherwise captures it once at module load)
+    fetch: (input, init) => globalThis.fetch(input as RequestInfo, init as RequestInit),
+  });
 }

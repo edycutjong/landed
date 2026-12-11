@@ -1,202 +1,203 @@
 {
  "wallet": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
- "fetchedAt": "2026-12-11T21:25:03.446Z",
+ "fetchedAt": "2026-12-11T21:35:05.796Z",
  "fraction": 1,
  "verdicts": "pre-K1b defaults (lib/dex-class.ts PRE_K1B_VERDICTS)",
  "routeChecks": "none (B3)",
  "solPriceUsd": 56.1145606642,
- "paintMs": 8655,
- "scanMs": 21293,
+ "paintMs": 12578,
+ "scanMs": 24315,
  "feesOnchain": true,
  "deepened": true,
+ "deepenSkipped": 0,
  "atPaint": {
-  "claimTotalUsd": 8989.586732149806,
-  "landsTotalUsd": 8688.183428744891,
+  "claimTotalUsd": 8978.202030014876,
+  "landsTotalUsd": 8630.683976103035,
   "otherQuote": {
    "n": 8,
-   "claimUsd": 776.4269630172798
+   "claimUsd": 774.926282882205
   }
  },
  "coingeckoCalls": 24,
  "meter": [
   {
-   "at": "2026-12-11T21:25:04.774Z",
+   "at": "2026-12-11T21:35:06.807Z",
    "endpoint": "/onchain/wallets/{addr}/balances",
    "status": 200,
-   "ms": 892,
+   "ms": 681,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:05.577Z",
+   "at": "2026-12-11T21:35:07.663Z",
    "endpoint": "/onchain/wallets/{addr}/balances",
    "status": 200,
-   "ms": 552,
+   "ms": 597,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:06.260Z",
+   "at": "2026-12-11T21:35:08.354Z",
    "endpoint": "/onchain/networks/solana/tokens/multi/{addr}",
    "status": 200,
-   "ms": 438,
+   "ms": 442,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:06.965Z",
+   "at": "2026-12-11T21:35:09.074Z",
    "endpoint": "/onchain/networks/solana/tokens/multi/{addr}",
    "status": 200,
-   "ms": 453,
+   "ms": 467,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:07.581Z",
+   "at": "2026-12-11T21:35:09.774Z",
    "endpoint": "/onchain/networks/solana/tokens/multi/{addr}",
    "status": 200,
-   "ms": 365,
+   "ms": 449,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:08.273Z",
+   "at": "2026-12-11T21:35:10.504Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 437,
+   "ms": 485,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:08.969Z",
+   "at": "2026-12-11T21:35:11.284Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 452,
+   "ms": 532,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:09.685Z",
+   "at": "2026-12-11T21:35:12.003Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 473,
+   "ms": 479,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:10.300Z",
+   "at": "2026-12-11T21:35:12.661Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 371,
+   "ms": 404,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:12.867Z",
+   "at": "2026-12-11T21:35:19.137Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 475,
+   "ms": 484,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:13.509Z",
+   "at": "2026-12-11T21:35:19.793Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 406,
+   "ms": 425,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:14.178Z",
+   "at": "2026-12-11T21:35:20.476Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 429,
+   "ms": 449,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:14.803Z",
+   "at": "2026-12-11T21:35:21.102Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 385,
+   "ms": 387,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:15.615Z",
+   "at": "2026-12-11T21:35:21.781Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 571,
+   "ms": 444,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:16.247Z",
+   "at": "2026-12-11T21:35:22.386Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 390,
+   "ms": 355,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:17.011Z",
+   "at": "2026-12-11T21:35:23.048Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 525,
+   "ms": 413,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:17.649Z",
+   "at": "2026-12-11T21:35:23.811Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 399,
+   "ms": 515,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:18.239Z",
+   "at": "2026-12-11T21:35:24.408Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 349,
+   "ms": 346,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:19.018Z",
+   "at": "2026-12-11T21:35:25.167Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 541,
+   "ms": 509,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:19.728Z",
+   "at": "2026-12-11T21:35:25.820Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 469,
+   "ms": 405,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:20.759Z",
+   "at": "2026-12-11T21:35:26.619Z",
    "endpoint": "/onchain/networks/solana/tokens/{addr}/pools",
    "status": 200,
-   "ms": 793,
+   "ms": 550,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:21.506Z",
+   "at": "2026-12-11T21:35:27.306Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 501,
+   "ms": 450,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:22.160Z",
+   "at": "2026-12-11T21:35:27.953Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 416,
+   "ms": 410,
    "cached": false
   },
   {
-   "at": "2026-12-11T21:25:22.750Z",
+   "at": "2026-12-11T21:35:28.541Z",
    "endpoint": "/onchain/networks/solana/pools/multi/{addr}",
    "status": 200,
-   "ms": 350,
+   "ms": 355,
    "cached": false
   }
  ],
  "summary": {
   "fraction": 1,
-  "claimTotalUsd": 9762.938490279032,
-  "landsTotalUsd": 8768.754467223149,
-  "gapUsd": 994.1840230558828,
-  "haircut": 0.10183245792706704,
+  "claimTotalUsd": 9750.05328654608,
+  "landsTotalUsd": 8711.255014581293,
+  "gapUsd": 1038.7982719647862,
+  "haircut": 0.1065428302220876,
   "gapSplit": {
-   "basisUsd": 72.43832784446182,
-   "sizeUsd": 921.745695211421,
+   "basisUsd": 125.69072887192632,
+   "sizeUsd": 913.1075430928598,
    "staleStratumUsd": 0,
    "lastTradeUnknownUsd": 0
   },
@@ -208,11 +209,11 @@
   "buckets": {
    "sellable": {
     "n": 15,
-    "claimUsd": 59.2610135161562
+    "claimUsd": 59.30427637777601
    },
    "thin": {
     "n": 4,
-    "claimUsd": 3868.9517873034356
+    "claimUsd": 3856.0233207088622
    },
    "stuck": {
     "n": 0,
@@ -221,8 +222,8 @@
   },
   "dust": {
    "n": 38,
-   "claimUsd": 15.324013366776388,
-   "netUsd": 7.3416491552095025
+   "claimUsd": 15.343872357900253,
+   "netUsd": 7.350029293569886
   },
   "excluded": {
    "unpriced": {
@@ -235,7 +236,7 @@
    },
    "model-invalid": {
     "n": 10,
-    "claimUsd": 5.758966036219077
+    "claimUsd": 5.763917922481987
    },
    "route-only": {
     "n": 0,
@@ -256,7 +257,7 @@
   },
   "couldNotPrice": {
    "n": 14,
-   "claimUsd": 8.412217496471298
+   "claimUsd": 8.417169382734208
   },
   "beyondCap": 0,
   "notScanned": 0,
@@ -264,13 +265,13 @@
   "routeChecked": {
    "n": 0,
    "of": 19,
-   "modelOnlyUsd": 2934.0287777637045
+   "modelOnlyUsd": 2876.5293251218504
   },
   "rentBack": {
    "lamports": 0,
    "accounts": 0
   },
-  "totalScannedClaimUsd": 9786.674721142284
+  "totalScannedClaimUsd": 9773.814328286719
  },
  "positions": [
   {
@@ -285,7 +286,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "11111111111111111111111111111111",
@@ -299,7 +301,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "488SaFq6wHF2z2k6NLSD3PtoSkXDNZaPkJwxze11pump",
@@ -313,13 +316,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.9104547970551959
+   "anchorRatio": 0.9104547970551959,
+   "outputLabel": "SOL"
   },
   {
    "mint": "5Bca3oUBDCawrf5WCShW25d2jLJ6hVLXXTn9kpLspump",
-   "claimUsd": 1056.76458077895,
-   "netUsd": 978.7435366720908,
-   "haircut": 0.07382984342316434,
+   "claimUsd": 1045.3366157824,
+   "netUsd": 921.1973089565423,
+   "haircut": 0.11875507313033362,
    "bucket": "thin",
    "excluded": null,
    "pool": "8EmchvSN2vfDemuPvAvvrEyDdkpkR5QNXdiBPZgiNNKZ",
@@ -327,7 +331,8 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.9293715349343312
+   "anchorRatio": 0.9737574840704425,
+   "outputLabel": "SOL"
   },
   {
    "mint": "cvkarf1CtN3tbLRk961vsaEf4T8QbnihDkCHa93pump",
@@ -341,13 +346,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.0120330116929512
+   "anchorRatio": 1.0120330116929512,
+   "outputLabel": "SOL"
   },
   {
    "mint": "6gnB2H2hbTVvKUWCzNuqjWY8Rod6EVBmfHi7YxZpTWa7",
-   "claimUsd": 773.351758129226,
+   "claimUsd": 771.851256531203,
    "netUsd": 80.3618379345308,
-   "haircut": 0.8960859432171799,
+   "haircut": 0.8958839312272527,
    "bucket": "thin",
    "excluded": null,
    "pool": "DZdT25tAcMCXNwJsGs9HL6cmrTPL1CSMXA6Lx8gTYwMq",
@@ -355,7 +361,8 @@
    "dexClass": "bin",
    "feePct": 2,
    "feeSource": "onchain",
-   "anchorRatio": 0.2344561687077096
+   "anchorRatio": 0.2344561687077096,
+   "outputLabel": "SOL"
   },
   {
    "mint": "GTA6ot7gjnojk8WwAoxKrqDkrLtCPtSfzAikk6zu2koH",
@@ -369,13 +376,14 @@
    "dexClass": "cpmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 287605.12119026476
+   "anchorRatio": 287605.12119026476,
+   "outputLabel": "SOL"
   },
   {
    "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
-   "claimUsd": 10.0391279074433,
-   "netUsd": 10.048558656419761,
-   "haircut": -0.0009673471509992204,
+   "claimUsd": 10.0605559354174,
+   "netUsd": 10.036620287842002,
+   "haircut": 0.0023512691469464997,
    "bucket": "sellable",
    "excluded": null,
    "pool": "4v6geaGFiFfQP9HbrxSLdwFKsda8V7jr99ADYq9NtJV1",
@@ -383,13 +391,14 @@
    "dexClass": "clmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 1.5543493183395325
+   "anchorRatio": 1.6411656415097604,
+   "outputLabel": "USDC"
   },
   {
    "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
-   "claimUsd": 6.89582784416145,
-   "netUsd": 6.894784335568475,
-   "haircut": 0.00011063730227833801,
+   "claimUsd": 6.91192443781267,
+   "netUsd": 6.8965319815594555,
+   "haircut": 0.002186349631836393,
    "bucket": "sellable",
    "excluded": null,
    "pool": "ArisQNcbjXPJD7RgPRvysatX3xcfHPTbcTkfD8kDoZ9i",
@@ -397,13 +406,14 @@
    "dexClass": "clmm",
    "feePct": 0.01,
    "feeSource": "onchain",
-   "anchorRatio": 0.3187971560140307
+   "anchorRatio": 0.33646791680789706,
+   "outputLabel": "USDC"
   },
   {
    "mint": "DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF",
-   "claimUsd": 5.98866090295672,
-   "netUsd": 5.956679144376817,
-   "haircut": 0.005293534947175105,
+   "claimUsd": 6.00171684821231,
+   "netUsd": 5.986908698362992,
+   "haircut": 0.0024205702157248377,
    "bucket": "sellable",
    "excluded": null,
    "pool": "7gkB2D1SqhUYgKrSpDU5cma4tK9efijHouYituABdJcG",
@@ -411,13 +421,14 @@
    "dexClass": "clmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.0999601504254544
+   "anchorRatio": 1.21507475595954,
+   "outputLabel": "USDC"
   },
   {
    "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
-   "claimUsd": 5.83280481589235,
-   "netUsd": 5.840546289561962,
-   "haircut": -0.0013753325760321733,
+   "claimUsd": 5.85095779543505,
+   "netUsd": 5.850123515912658,
+   "haircut": 0.00009463522698827109,
    "bucket": "sellable",
    "excluded": null,
    "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
@@ -425,11 +436,12 @@
    "dexClass": "clmm",
    "feePct": 0.16,
    "feeSource": "onchain",
-   "anchorRatio": 0.4870828739357095
+   "anchorRatio": 0.4880405744256122,
+   "outputLabel": "SOL"
   },
   {
    "mint": "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo",
-   "claimUsd": 5.75484379444495,
+   "claimUsd": 5.75979568070786,
    "netUsd": 0,
    "haircut": null,
    "bucket": null,
@@ -439,13 +451,14 @@
    "dexClass": "unknown",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
-   "claimUsd": 4.45989051602358,
-   "netUsd": 4.42975664458147,
-   "haircut": 0.006693729034721985,
+   "claimUsd": 4.43835459656131,
+   "netUsd": 4.425844503798649,
+   "haircut": 0.0027554175073832843,
    "bucket": "sellable",
    "excluded": null,
    "pool": "2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
@@ -453,13 +466,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.0002418153867474
+   "anchorRatio": 0.9991461052590309,
+   "outputLabel": "USDC"
   },
   {
    "mint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
-   "claimUsd": 3.63701352759264,
-   "netUsd": 3.6277378382546837,
-   "haircut": 0.002473215033816256,
+   "claimUsd": 3.63077272387049,
+   "netUsd": 3.639703039425301,
+   "haircut": -0.002536894776578924,
    "bucket": "sellable",
    "excluded": null,
    "pool": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
@@ -467,7 +481,8 @@
    "dexClass": "bin",
    "feePct": 0.05,
    "feeSource": "onchain",
-   "anchorRatio": 1.0272583421382573
+   "anchorRatio": 1.0304351939424405,
+   "outputLabel": "SOL"
   },
   {
    "mint": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
@@ -481,13 +496,14 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 0.6780384557793044
+   "anchorRatio": 0.6780384557793044,
+   "outputLabel": "SOL"
   },
   {
    "mint": "RBLXDGRD64AtRamHMFVcjqne3Ar7NLWtFtYNtsrf1cE",
-   "claimUsd": 2.40693456768455,
-   "netUsd": 2.385914014644021,
-   "haircut": 0.008616761134956685,
+   "claimUsd": 2.39618429342708,
+   "netUsd": 2.3893018508207473,
+   "haircut": 0.0027551594512663646,
    "bucket": "sellable",
    "excluded": null,
    "pool": "9uSc8XrFbKJBcFpcsNXaWJ4vu6YYDUVf8cQTsJJ8u5Wd",
@@ -495,7 +511,8 @@
    "dexClass": "clmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 4.078421846242591
+   "anchorRatio": 4.078728645963021,
+   "outputLabel": "USDC"
   },
   {
    "mint": "DYNLKZDCRSiVqkboGzkdnsZibHUkdeszQmWEnSBSfUrX",
@@ -509,7 +526,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "BLKKYfF41c6xRPrtX1rdYbxLE1xxEdZUnxQsB5hcZ8Nf",
@@ -523,13 +541,14 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 0.3361037159838302
+   "anchorRatio": 0.3361037159838302,
+   "outputLabel": "USDC"
   },
   {
    "mint": "58QyXQ1UDgHh64EiTsCeevVM9cLPqBDNf3qZE6EdfUhZ",
-   "claimUsd": 1.13490743189266,
-   "netUsd": 1.1452182605290095,
-   "haircut": -0.00933239235380423,
+   "claimUsd": 1.14068829682704,
+   "netUsd": 1.148606685861489,
+   "haircut": -0.007187732056668228,
    "bucket": "sellable",
    "excluded": null,
    "pool": "FCiJLAZd28MNbSFTCqkBR1iFWcngutemqePio8wqFE44",
@@ -537,13 +556,14 @@
    "dexClass": "clmm",
    "feePct": 0.6,
    "feeSource": "onchain",
-   "anchorRatio": 2.2543517598382854
+   "anchorRatio": 2.4922098379067,
+   "outputLabel": "SOL"
   },
   {
    "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
-   "claimUsd": 1.12383458346269,
+   "claimUsd": 1.12603284235181,
    "netUsd": 1.120915329084375,
-   "haircut": 0.0023479270115214224,
+   "haircut": 0.004295558959019008,
    "bucket": "sellable",
    "excluded": null,
    "pool": "DU9dgBU6Yh2JjsYcjtRY21G14dhQxn6Xm5PT949Sa4tA",
@@ -551,13 +571,14 @@
    "dexClass": "clmm",
    "feePct": 0.1,
    "feeSource": "onchain",
-   "anchorRatio": 0.120579933770095
+   "anchorRatio": 0.120579933770095,
+   "outputLabel": "USDC"
   },
   {
    "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
-   "claimUsd": 1.06130245584495,
-   "netUsd": 1.0584756814728657,
-   "haircut": 0.0023991290651786956,
+   "claimUsd": 1.06445044358117,
+   "netUsd": 1.0589609114859153,
+   "haircut": 0.004893566744552991,
    "bucket": "sellable",
    "excluded": null,
    "pool": "FjuBy7jjf9DXj9d3R7cHpvcnoFW2iQxf7F7P3vqx4Jza",
@@ -565,7 +586,8 @@
    "dexClass": "clmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 1.6479707823371843
+   "anchorRatio": 1.6377503306878836,
+   "outputLabel": "USDC"
   },
   {
    "mint": "USNv3NkKA27Dh4nsHJDPhW4VoEcTQmjoZyJt2dqdwFu",
@@ -579,13 +601,14 @@
    "dexClass": "clmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 0.3430379012268664
+   "anchorRatio": 0.3430379012268664,
+   "outputLabel": "USDC"
   },
   {
    "mint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
-   "claimUsd": 1.01678477284828,
-   "netUsd": 1.014054282156398,
-   "haircut": 0.002409475391432103,
+   "claimUsd": 1.01871397392665,
+   "netUsd": 1.015898746190873,
+   "haircut": 0.002488092828142885,
    "bucket": "sellable",
    "excluded": null,
    "pool": "78ReVNMLGRWmjtf2HmBoHUe2pRcsctXTTbxJnbhchyze",
@@ -593,13 +616,14 @@
    "dexClass": "clmm",
    "feePct": 0.1,
    "feeSource": "onchain",
-   "anchorRatio": 0.11981857417911108
+   "anchorRatio": 0.1225745840680374,
+   "outputLabel": "USDC"
   },
   {
    "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
-   "claimUsd": 0.703364064647101,
-   "netUsd": 0.7035422336840852,
-   "haircut": -0.0006522110857845043,
+   "claimUsd": 0.709026290251454,
+   "netUsd": 0.7153115040662745,
+   "haircut": -0.009260286548490315,
    "bucket": null,
    "excluded": "dust",
    "pool": "Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
@@ -607,13 +631,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.9890244005760377
+   "anchorRatio": 0.9880405780887566,
+   "outputLabel": "SOL"
   },
   {
    "mint": "72QvBVwpxqmheEPfaCwWSWqEFsUy3rhWt6JhQBMNTwD1",
-   "claimUsd": 0.651052902898055,
-   "netUsd": 0.6407391459988144,
-   "haircut": 0.01541070480026796,
+   "claimUsd": 0.660996638033756,
+   "netUsd": 0.6547110904462802,
+   "haircut": 0.009084728179582724,
    "bucket": null,
    "excluded": "dust",
    "pool": "FQXzSsKEeKuAtVL4FD5AgBxGtk8cZ7vtGUJ2dfawoVye",
@@ -621,13 +646,14 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 1.0138128642955513
+   "anchorRatio": 1.003924165185648,
+   "outputLabel": "USDC"
   },
   {
    "mint": "PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m",
    "claimUsd": 0.634831684671603,
-   "netUsd": 0.6345474917354352,
-   "haircut": 0.000005702508135807527,
+   "netUsd": 0.6329768914621612,
+   "haircut": 0.002479744543524287,
    "bucket": null,
    "excluded": "dust",
    "pool": "HDojZeCdUee8nczxsc9MeiMKVF961HqEFeKEvHw74xVR",
@@ -635,13 +661,14 @@
    "dexClass": "bin",
    "feePct": 0.2,
    "feeSource": "onchain",
-   "anchorRatio": 21.79834964258844
+   "anchorRatio": 14.27620497608639,
+   "outputLabel": "SOL"
   },
   {
    "mint": "PUSAG1stksTcAoK9MjinEHUwAYRJsbovywYCk37m6hy",
    "claimUsd": 0.5887868765401,
-   "netUsd": 0.5936046538396671,
-   "haircut": -0.008659075645244929,
+   "netUsd": 0.5837765334353859,
+   "haircut": 0.008033076975469733,
    "bucket": null,
    "excluded": "dust",
    "pool": "3d1PUof9KcRB5Td5UMhiAx8Cbs6dZ2bggFGkjioAY7jb",
@@ -649,7 +676,8 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 38.14733198704033
+   "anchorRatio": 38.8614161982019,
+   "outputLabel": "SOL"
   },
   {
    "mint": "4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz",
@@ -663,7 +691,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "4HtqMRdCmVdSKQnAbL1tYc5GpZDcQzEq4yyHfuo4ks88",
@@ -677,7 +706,8 @@
    "dexClass": "clmm",
    "feePct": 0.01,
    "feeSource": "onchain",
-   "anchorRatio": 3.4884832673898214e-10
+   "anchorRatio": 3.4884832673898214e-10,
+   "outputLabel": "USDC"
   },
   {
    "mint": "J3NKxxXZcnNiMjKw9hYb2K4LUxgwB6t1FtPtQVsv3KFr",
@@ -691,13 +721,14 @@
    "dexClass": "cpmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 0.997900112530107
+   "anchorRatio": 0.997900112530107,
+   "outputLabel": "SOL"
   },
   {
    "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
-   "claimUsd": 0.435484987034582,
-   "netUsd": 0.4356312105929453,
-   "haircut": -0.0009800483929205406,
+   "claimUsd": 0.440768838134532,
+   "netUsd": 0.43575768892760547,
+   "haircut": 0.010732556374962399,
    "bucket": null,
    "excluded": "dust",
    "pool": "VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT",
@@ -705,13 +736,14 @@
    "dexClass": "clmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.934455053819981
+   "anchorRatio": 0.9342534084258681,
+   "outputLabel": "USDC"
   },
   {
    "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
    "claimUsd": 0.407287926124827,
-   "netUsd": 0.40579183245242356,
-   "haircut": 0.002984426473545687,
+   "netUsd": 0.4061275461467026,
+   "haircut": 0.0021601602168136447,
    "bucket": null,
    "excluded": "dust",
    "pool": "2UhFnySoJi6c89aydGAGS7ZRemo2dbkFRhvSJqDX4gHJ",
@@ -719,7 +751,8 @@
    "dexClass": "clmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.02745502362885021
+   "anchorRatio": 0.02725850863270656,
+   "outputLabel": "SOL"
   },
   {
    "mint": "CBnPyNUTjsHYZMxsDWKVu8nPzajfr6kpCAnBDyXhpump",
@@ -733,13 +766,14 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
-   "claimUsd": 0.347194853681392,
+   "claimUsd": 0.347273062246447,
    "netUsd": 0.34428324835913077,
-   "haircut": 0.007577970960809921,
+   "haircut": 0.007801472036067625,
    "bucket": null,
    "excluded": "dust",
    "pool": "EkpbWmPzrzFsv2xkJRdvWs61aRuDBVdrJK7WQmctBFnB",
@@ -747,13 +781,14 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 0.8404394559177203
+   "anchorRatio": 0.8404394559177203,
+   "outputLabel": "USDC"
   },
   {
    "mint": "uniHfuPhEQSrtpzXpJZDCSq53yaejKKpNhFUiKoHKHV",
-   "claimUsd": 0.287867417614552,
+   "claimUsd": 0.292397621128447,
    "netUsd": 0.31193890893701137,
-   "haircut": -0.08459472186041994,
+   "haircut": -0.06779077249461563,
    "bucket": null,
    "excluded": "dust",
    "pool": "49UCP2F2dDnrs1E9sxuC27mJCL6ksXdURtVoxDouhWF6",
@@ -761,13 +796,14 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 0.8946275687525753
+   "anchorRatio": 0.8946275687525753,
+   "outputLabel": "USDC"
   },
   {
    "mint": "5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2",
-   "claimUsd": 0.253749359497224,
-   "netUsd": 0.25341416537494177,
-   "haircut": 0.00021525697274449307,
+   "claimUsd": 0.252736055012152,
+   "netUsd": 0.2522879523698501,
+   "haircut": 0.0006628648174985541,
    "bucket": null,
    "excluded": "dust",
    "pool": "4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama",
@@ -775,13 +811,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.000500250565496
+   "anchorRatio": 1.0027246063720159,
+   "outputLabel": "SOL"
   },
   {
    "mint": "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump",
-   "claimUsd": 0.253634564296864,
-   "netUsd": 0.2457272033508712,
-   "haircut": 0.030069987360812123,
+   "claimUsd": 0.246975838863852,
+   "netUsd": 0.24602239155311506,
+   "haircut": 0.0027244547908463757,
    "bucket": null,
    "excluded": "dust",
    "pool": "B4Wmjc6PvjCtU3qSVS3eTT9Mr4M5V5jBkRQctWANTc71",
@@ -789,13 +826,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.9826800111111416
+   "anchorRatio": 0.9926022191894384,
+   "outputLabel": "SOL"
   },
   {
    "mint": "FgLfLhT3QoPWynZ53L3KUUsPhspWbdPUfMtmPfezXci6",
-   "claimUsd": 0.240890401436774,
-   "netUsd": 0.24174192244291995,
-   "haircut": -0.004699621914010077,
+   "claimUsd": 0.243218219703096,
+   "netUsd": 0.24252496885678182,
+   "haircut": 0.0016967398392150335,
    "bucket": null,
    "excluded": "dust",
    "pool": "4zWvzUgaUPk7ruxw7YpWidHHnUrigeB8bGdiiQg7pmRi",
@@ -803,13 +841,14 @@
    "dexClass": "bin",
    "feePct": 0.5,
    "feeSource": "onchain",
-   "anchorRatio": 1.520099965539832
+   "anchorRatio": 1.5541874270539418,
+   "outputLabel": "USDC"
   },
   {
    "mint": "oPNWKYTYJyEs2RbpjUXfCTxrNtiTjTcz3ipvUvBBAH2",
    "claimUsd": 0.224881292512086,
-   "netUsd": 0.22288272377869384,
-   "haircut": 0.007639568017774656,
+   "netUsd": 0.21578431414694468,
+   "haircut": 0.03920470868579018,
    "bucket": null,
    "excluded": "dust",
    "pool": "W6TLusLEfVmL4v7Gw5VBGpLKxxpz6RTXHL4wSP2k8vn",
@@ -817,13 +856,14 @@
    "dexClass": "clmm",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 0.10246740211297936
+   "anchorRatio": 0.060000325524905716,
+   "outputLabel": "USDC"
   },
   {
    "mint": "DGuudmnJZ6yeFJTQEM1FgFeWB7dz2mo8sqjRqDWDfhLn",
-   "claimUsd": 0.212623085840921,
+   "claimUsd": 0.21233185362468,
    "netUsd": 0.20610545506751538,
-   "haircut": 0.029333870051867383,
+   "haircut": 0.02800251423582223,
    "bucket": null,
    "excluded": "dust",
    "pool": "4ncMA8v3VcsiK4cJ5meC3sEYgjqzTZizojFEu4g6BHHp",
@@ -831,13 +871,14 @@
    "dexClass": "clmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 0.0013796192146515527
+   "anchorRatio": 0.0013796192146515527,
+   "outputLabel": "SOL"
   },
   {
    "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
-   "claimUsd": 0.173100240882213,
-   "netUsd": 0.16953258562381313,
-   "haircut": 0.018989473604000384,
+   "claimUsd": 0.17337981840604,
+   "netUsd": 0.1704207416807612,
+   "haircut": 0.015448764144422866,
    "bucket": null,
    "excluded": "dust",
    "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
@@ -845,13 +886,14 @@
    "dexClass": "clmm",
    "feePct": 0.65,
    "feeSource": "onchain",
-   "anchorRatio": 0.5598498874396276
+   "anchorRatio": 0.5908565192125633,
+   "outputLabel": "SOL"
   },
   {
    "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
-   "claimUsd": 0.148703459419054,
-   "netUsd": 0.14808048120040576,
-   "haircut": 0.002302605579351802,
+   "claimUsd": 0.147995049062787,
+   "netUsd": 0.14733344786945357,
+   "haircut": 0.0025746022750448017,
    "bucket": null,
    "excluded": "dust",
    "pool": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
@@ -859,7 +901,8 @@
    "dexClass": "cpmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 0.9975346160975372
+   "anchorRatio": 1.0020018795757262,
+   "outputLabel": "SOL"
   },
   {
    "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
@@ -873,13 +916,14 @@
    "dexClass": "clmm",
    "feePct": 0.65,
    "feeSource": "onchain",
-   "anchorRatio": 0.39884234075251257
+   "anchorRatio": 0.39884234075251257,
+   "outputLabel": "USDC"
   },
   {
    "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
-   "claimUsd": 0.0849540969454718,
-   "netUsd": 0.08485213462922418,
-   "haircut": -0.0021024352385032863,
+   "claimUsd": 0.0852751814561352,
+   "netUsd": 0.08506359349860902,
+   "haircut": -0.0008089674465283636,
    "bucket": null,
    "excluded": "dust",
    "pool": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
@@ -887,7 +931,8 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.0018650894189727
+   "anchorRatio": 0.9979940855869395,
+   "outputLabel": "SOL"
   },
   {
    "mint": "LLYuwZ33keFihgwoxXsBawy31AiRFLFSva32TYq5TvD",
@@ -901,7 +946,8 @@
    "dexClass": "clmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 0.8425845930497369
+   "anchorRatio": 0.8425845930497369,
+   "outputLabel": "USDC"
   },
   {
    "mint": "4UYLfNTHRQ6D4e2nYtGGXRTVpsm9Mz5Ak7kZPSogpump",
@@ -915,13 +961,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.24185861797471284
+   "anchorRatio": 0.24185861797471284,
+   "outputLabel": "SOL"
   },
   {
    "mint": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
-   "claimUsd": 0.0691654273967839,
-   "netUsd": 0.06881129888951786,
-   "haircut": 0.0010634750150978478,
+   "claimUsd": 0.0693067884003495,
+   "netUsd": 0.06889046627508459,
+   "haircut": 0.0019586728093611283,
    "bucket": null,
    "excluded": "dust",
    "pool": "13MEx6gjRadJNUdmToaGSzgeWHLH7FzScUQS9Mc5nYF5",
@@ -929,13 +976,14 @@
    "dexClass": "bin",
    "feePct": 0.2,
    "feeSource": "onchain",
-   "anchorRatio": 2.1526941168023996
+   "anchorRatio": 2.2930059057946477,
+   "outputLabel": "USDC"
   },
   {
    "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
-   "claimUsd": 0.0601145547291483,
-   "netUsd": 0.05971380618317899,
-   "haircut": 0.0019991122481032297,
+   "claimUsd": 0.0602250458007232,
+   "netUsd": 0.05974858640188212,
+   "haircut": 0.0032525769456157594,
    "bucket": null,
    "excluded": "dust",
    "pool": "4pCZCVEiYyT4efNdXUdL2tJF8VGMgiMXrZWq6FiNXhRw",
@@ -943,13 +991,14 @@
    "dexClass": "clmm",
    "feePct": 0.01,
    "feeSource": "onchain",
-   "anchorRatio": 0.1726762282991042
+   "anchorRatio": 0.1704735638743157,
+   "outputLabel": "USDC"
   },
   {
    "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
-   "claimUsd": 0.0468869144581217,
-   "netUsd": 0.0465376198760964,
-   "haircut": 0.0014656920699203102,
+   "claimUsd": 0.0468835867029659,
+   "netUsd": 0.04666656845840567,
+   "haircut": -0.0013555822672746132,
    "bucket": null,
    "excluded": "dust",
    "pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
@@ -957,7 +1006,8 @@
    "dexClass": "clmm",
    "feePct": 0.1,
    "feeSource": "onchain",
-   "anchorRatio": 0.23940237706367246
+   "anchorRatio": 0.24028930145689262,
+   "outputLabel": "USDC"
   },
   {
    "mint": "ADVAviLMaZXLVjxYDHNd3VcV68EE8HUbo9FowLPbpump",
@@ -971,7 +1021,8 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.0122830359908561
+   "anchorRatio": 1.0122830359908561,
+   "outputLabel": "SOL"
   },
   {
    "mint": "Ts2yi5FhTDAmhwTKH6ab6unWeoCMzzjz4JCPtBDRiLL",
@@ -985,7 +1036,8 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.10120181257652311
+   "anchorRatio": 0.10120181257652311,
+   "outputLabel": "SOL"
   },
   {
    "mint": "ATTps2EJXnjjp6vdH3pr4HFQTYtxYBP8VnE9SScvpump",
@@ -999,13 +1051,14 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.13241688329453064
+   "anchorRatio": 0.13241688329453064,
+   "outputLabel": "SOL"
   },
   {
    "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
-   "claimUsd": 0.01519068983783,
-   "netUsd": 0.014825472850639706,
-   "haircut": 0.005572109283575877,
+   "claimUsd": 0.015224661964343,
+   "netUsd": 0.014793719408315737,
+   "haircut": 0.009876721930407228,
    "bucket": null,
    "excluded": "dust",
    "pool": "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg",
@@ -1013,13 +1066,14 @@
    "dexClass": "cpmm",
    "feePct": 0.25,
    "feeSource": "onchain",
-   "anchorRatio": 1.0028204132065706
+   "anchorRatio": 1.0015635879417917,
+   "outputLabel": "USDC"
   },
   {
    "mint": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
-   "claimUsd": 0.0137398283711379,
-   "netUsd": 0.013145313701441562,
-   "haircut": 0.022849038422838697,
+   "claimUsd": 0.0135600992468275,
+   "netUsd": 0.01330075913749332,
+   "haircut": -0.0015658214294991257,
    "bucket": null,
    "excluded": "dust",
    "pool": "EZyszDEx1LZDt7TsSFV8xdPi49sDKC3mdfv2MVMEQLtU",
@@ -1027,7 +1081,8 @@
    "dexClass": "bin",
    "feePct": 1,
    "feeSource": "onchain",
-   "anchorRatio": 8.830846234899113
+   "anchorRatio": 13.393676836368662,
+   "outputLabel": "SOL"
   },
   {
    "mint": "Cm5JouxcaH4dViFAfrjoDvudxNuumtFaFvoPYpuQBAGS",
@@ -1041,7 +1096,8 @@
    "dexClass": "cpmm",
    "feePct": 2,
    "feeSource": "onchain",
-   "anchorRatio": 0.9999790664449899
+   "anchorRatio": 0.9999790664449899,
+   "outputLabel": "SOL"
   },
   {
    "mint": "ASoQZA3Dee2HU34Vwx3b5SAtTaczJtZcyx1T413nDALL",
@@ -1055,7 +1111,8 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 0.7123293569253666
+   "anchorRatio": 0.7123293569253666,
+   "outputLabel": "SOL"
   },
   {
    "mint": "Emvej5yT58mQDFhJD1FuwSFbGKErtp4GbVziafK9pump",
@@ -1069,7 +1126,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "HPYt8PCRWcte14d3U3Xe5v1kqM9XAdyBSE6Fqpsypump",
@@ -1083,13 +1141,14 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
-   "claimUsd": 0.000933141957595898,
-   "netUsd": 0.0006520520067851679,
-   "haircut": 0.0005542002323659645,
+   "claimUsd": 0.000934334030102348,
+   "netUsd": 0.0006531400286046837,
+   "haircut": 0.0006648566322647875,
    "bucket": null,
    "excluded": "dust",
    "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
@@ -1097,7 +1156,8 @@
    "dexClass": "clmm",
    "feePct": 0.05,
    "feeSource": "onchain",
-   "anchorRatio": 2.3672990425916156
+   "anchorRatio": 2.275936381633099,
+   "outputLabel": "SOL"
   },
   {
    "mint": "3i8zuAvJXhuPH2ApMVH5nbg6LdCXW8Bvm9xfQhpZpump",
@@ -1111,13 +1171,14 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
    "claimUsd": 0.000781420905402,
-   "netUsd": 0.0005000666767558698,
-   "haircut": 0.0010000056560147685,
+   "netUsd": 0.0005016490793248022,
+   "haircut": -0.0010250266383520223,
    "bucket": null,
    "excluded": "dust",
    "pool": "DPAU7wDyMXDgNAfzQYMfyNqmTjzcoRsSPA2LeGH71hgi",
@@ -1125,7 +1186,8 @@
    "dexClass": "bin",
    "feePct": 0.1,
    "feeSource": "onchain",
-   "anchorRatio": 0.07532348457001867
+   "anchorRatio": 0.07732985805211331,
+   "outputLabel": "USDC"
   },
   {
    "mint": "D7b1G1rotAkPWuieKiN8eXhwjdJDavom1CGTxdBLpump",
@@ -1139,7 +1201,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "2Vw4P9pGA9phHyLGYoPxidobX1KNnTddBY2yMUFvpump",
@@ -1153,7 +1216,8 @@
    "dexClass": "cpmm",
    "feePct": 0.3,
    "feeSource": "onchain",
-   "anchorRatio": 1.0247830941024807
+   "anchorRatio": 1.0247830941024807,
+   "outputLabel": "SOL"
   },
   {
    "mint": "AuYjhnX2y8sdJbrRS8rGDjsdjU3RzUDTL47AvsYQpump",
@@ -1167,7 +1231,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "Fr6CzfaSWJ8iUoJBGL3YTMVU8PwBU2ryz7BMyTdFpump",
@@ -1181,7 +1246,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "23g7fRC7uTQAApFbf4W5a7iHyPtLcwu64dEARkfapump",
@@ -1195,7 +1261,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "5hXhiH2k5kDmZQeYvzxhENSbkAf41yZUSh9FjF59pump",
@@ -1209,7 +1276,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "BZMgEfW2ncR4TaKGL5EPJft4SyXUP7t2xe32t91bpump",
@@ -1223,7 +1291,8 @@
    "dexClass": "curve",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "A9AV4GiGLfnrt2mv8zbgHww6dgLGrBvvns8dWPVZpump",
@@ -1237,7 +1306,8 @@
    "dexClass": "cpmm",
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "2TKDNLwVTbhVVy7jCvSDz6ic4REAqQshZ9n9ZTxmpump",
@@ -1251,7 +1321,8 @@
    "dexClass": "bin",
    "feePct": 1.5,
    "feeSource": "onchain",
-   "anchorRatio": 9.9240064230959
+   "anchorRatio": 9.9240064230959,
+   "outputLabel": "USDC"
   },
   {
    "mint": "2Kxg7SaS6STvHZi8J3zyYMekttdxjUAZjB65EwPEr3TH",
@@ -1265,7 +1336,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "2N89V4AV8293XPmzm9vxj3JxZ1rB2uxaK5Rf51g67txz",
@@ -1279,7 +1351,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "2tUvavxabPZDY7vkCkYyQjyB1waymxcsNnAghVEKoFQR",
@@ -1293,7 +1366,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "32U3RAdaWsqwRZSEBtoxXfPsdAe1TjyUYWzfNAUfxGgs",
@@ -1307,7 +1381,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "3Eo3Gb26oDKNF4UGExwdX67bBoNntDBa9gCEYwYHa1rP",
@@ -1321,7 +1396,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "3UqfqkTZUMcdktV8LWN2zFL691nEp8A11qrE2ByGCshE",
@@ -1335,7 +1411,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "3agcJte1aF8ADDAEjq8m8JKVhmBEa49Uzi2H6GrGAbGP",
@@ -1349,7 +1426,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "3b82pB26wgFCXkDj7wcRY9U9Gn424iwQk1PU2AVz5wTH",
@@ -1363,7 +1441,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "3zpr4a7ujSYrn5vei7QeTon6XKvne18Vqm8XyF6aoXNw",
@@ -1377,7 +1456,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "4fq8GBwK7F6pVLHZQabv23CYzVjRfmSgM3Sez8N8vQiZ",
@@ -1391,7 +1471,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "4vf8k4z4TjDSEgFZtueK8QekrcBXon3877uVMorRC5cv",
@@ -1405,7 +1486,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "59CVZqnBKq3pFpHzWAuN2xH2SkSXKyByUBRnb7hp2JMh",
@@ -1419,7 +1501,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "5opbgoJVtMrPLc2kN5nvKqLvAjPwQ9c4XGu15yy4SadC",
@@ -1433,7 +1516,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "5qw9HCzPfZJHLhpmiNjFLUxs9v9ZuF1st29vycuZjBXr",
@@ -1447,7 +1531,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "67JVHB8PrrkxBsgCK35Zay39GLgBYdeBRBAKBCWu9jTq",
@@ -1461,7 +1546,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "6ELeJHEnah3gcozwCQ67r3MEboCRqDbieBR8vvBbJrxp",
@@ -1475,7 +1561,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "6MM5iwfQnXc6n94vvvijwsedMygr9h8mQK7AdVU92Wbg",
@@ -1489,7 +1576,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "6StiqMNZ1JkRimxKX712xtRKfynENKJS2p63k3aBWLnE",
@@ -1503,7 +1591,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "73VF2ktHAPM8WMHisXSoeWVbysQTb5JMBkBo1omd86R7",
@@ -1517,7 +1606,8 @@
    "dexClass": "clmm",
    "feePct": 0.01,
    "feeSource": "onchain",
-   "anchorRatio": 1.5125811407571553e-9
+   "anchorRatio": 1.5125811407571553e-9,
+   "outputLabel": "USDC"
   },
   {
    "mint": "7o5JrcJX3VmYY3AUdxSEfSSi8g45qGusqbAwD6VjzBE1",
@@ -1531,7 +1621,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "7zsbgA43J62HGzpLDQam5hLdSG2T6JRWQv8eufMtasbT",
@@ -1545,7 +1636,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "88uKcPbamn3eMrQuPSbTKeDBqViaksnZVpUgS5gLBPGu",
@@ -1559,7 +1651,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "8W4hajfcFRiWhE2vphYepBcRC6YnL4fqgMhEigUJu9Z2",
@@ -1573,7 +1666,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "9FE3y3jBJkRK3x71WTFANLFuV958GEaG8DoHCVArYGRx",
@@ -1587,7 +1681,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "9LCmu4JBZtdnnwyfEKbXGHWs7TjZdFDY5kaaZ3fzWd2z",
@@ -1601,7 +1696,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "9ZtTeRBKPjTFMtqzAdCjYKSGPy1hsWteq82af9uT1p61",
@@ -1615,7 +1711,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "9hL8vb8CfTXbVFEcPiCp5FAFzHzbesfJzMkuSEDWg1Wr",
@@ -1629,7 +1726,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "9w5LyRR1kNxHTHPCz5qEG8CvEwbuMrhs8eMdCaH5Ta5V",
@@ -1643,7 +1741,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "A49dfJAdmEBYRYMZEtAyA99wiKXqNKmppdCF6szSB5A2",
@@ -1657,7 +1756,8 @@
    "dexClass": "clmm",
    "feePct": 0.01,
    "feeSource": "onchain",
-   "anchorRatio": 4.910569007940288e-10
+   "anchorRatio": 4.910569007940288e-10,
+   "outputLabel": "USDC"
   },
   {
    "mint": "ATULyQ8kcDQmpW1eqFvmRRhWTjvrKwYAssiPKSwZvUof",
@@ -1671,7 +1771,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "AjwC5yovc3j7AGqGRJojSMfxJyBzHT6sVdouQrb1bPW4",
@@ -1685,7 +1786,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "Azj6atYeNWXWfVuhv6hZKZxAfsTkz6SfNFLt2AtRozsn",
@@ -1699,7 +1801,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "BaNEM8q6QqiryHZo8WkqQMP1RWSTf5Wm3xN4sR6UXXu2",
@@ -1713,7 +1816,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "Bmeru42BBSWa21a4sbvjP4ZSEDgHMuf9ZhjK7qxUPjgh",
@@ -1727,7 +1831,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "CBCmvm4Cvh3z8Q1SJKpAxvXwYcu8ZCG13X4HhEMikz8a",
@@ -1741,7 +1846,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "CSkgULDox1vdQ2Qc95PpNxowJd6ibCG3TYmn4FDDLaUw",
@@ -1755,7 +1861,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "Ccp8J5iRB3qFJ1uVvHkCpr74PwpYzJyFd2yqihRbitmV",
@@ -1769,7 +1876,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "CmBpEp2N65f3cJiPK7CDiNQN5diTSwY4TsmbeQxZ8SqZ",
@@ -1783,7 +1891,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "CrCjucucgBevPxqkPoBqWkmXywha7ATt7mbi7679VHQe",
@@ -1797,7 +1906,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "CzYEXHCbyyKbWUSRzSKv5m1wG3vtqpd3topJ7CSn8cQ3",
@@ -1811,7 +1921,8 @@
    "dexClass": "clmm",
    "feePct": 0.01,
    "feeSource": "onchain",
-   "anchorRatio": 4.4436486549895614e-10
+   "anchorRatio": 4.4436486549895614e-10,
+   "outputLabel": "USDC"
   },
   {
    "mint": "D7XYrVQwWENSkakNuTFVU6k7CUjLhcQYSbaWs9M5PoeQ",
@@ -1825,7 +1936,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "DAaFByQZPnYNnsaruZUu5yRJM6kXqNg7VhGHhHKhdGFc",
@@ -1839,7 +1951,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "DDJ38EWLp2dwTfku1W7frP6LfJjUJRBV7qZ73HyKKwxi",
@@ -1853,7 +1966,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "DRiqWDjMeGApDwZoouA8DX2X1NxfuL4L9Szbd8PxY4kG",
@@ -1867,7 +1981,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "DVUUPJVyHGp9eaRouSJHRSmTBsDFVeMZZg3D8rsWkMTp",
@@ -1881,7 +1996,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "E4ZzsvPM2USR3mc6aYpuAjc3fdHA5jNmvvoFZu1vSBZn",
@@ -1895,7 +2011,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "E8BRB2LDrL9FVM3Ziqcm1Bj8g23dHuSUerudLbRYUKLx",
@@ -1909,7 +2026,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "EUfrf7k3JYzD1XDkAMnPKCttHo9khEEutHpvk1cRrf2s",
@@ -1923,7 +2041,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "EbqqZZADGJ9L9RbPkQXqLRnt8eWfyyQmzEokWrgrhYAd",
@@ -1937,7 +2056,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "Ex6t89okkv5kC3YHEw6GH4oRLzCj8s9fQdbtPhRkpKGe",
@@ -1951,7 +2071,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "FuYKcUcpmczjtwGcevgmnyS2PWcXRybT342V6MXvnrQn",
@@ -1965,7 +2086,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "Fx7B8SX2Hxriwc7gatQvoKBuvhcsCuQfHjnigCXywFmf",
@@ -1979,7 +2101,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "G7njuXdfNVoDtfo87kCJKKLdY3ehuWP6aJVXzaBmEqkB",
@@ -1993,7 +2116,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "GHP9wcnTvPBmgDciq8bofJqcz1QXihR4qBUq12czTpQs",
@@ -2007,7 +2131,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "GMHmxSg5qgqsCfvWRg19YNqE4ZoQUbp29ZwYZr12wP5A",
@@ -2021,7 +2146,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "GXF7ATgaksWxyGQa2Jf7X6PxNHzjwfPNV5oNoK2ZtbpV",
@@ -2035,7 +2161,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "GsLLo4ygcNoE7fNPhTDnFYXH1aFmTCmzQKMrZP67CLp7",
@@ -2049,7 +2176,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "GyyYYKRYR1ZooA3eKKXb2KEas8XtM2REbYxdY1xxAA9x",
@@ -2063,7 +2191,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "H8zaYosHWH93wwun2KGHnm94px1WxDwnFQQiUvoWqwzA",
@@ -2077,7 +2206,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "H9qsK7ofNmQ5foEkZRerLqwLx3E3YKqnKG94Lp5zG2tH",
@@ -2091,7 +2221,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "HK3GyYfn5ZhQifuaQvAsnrybsza2j2MrjhP9FN5a4Taf",
@@ -2105,7 +2236,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "HnMGGhKggNiqamBQug6HsXayPmJCReVZyL9bkB2AxKw1",
@@ -2119,7 +2251,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "J3kUrA4rbFZiGKLo1Bm78xarguMNRnqsYNdTjaWQMAFU",
@@ -2133,7 +2266,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   },
   {
    "mint": "fbJUVG4RkEeHF2na2GTEz6sZDB1KbeWCH47Lv5Frn6o",
@@ -2147,7 +2281,8 @@
    "dexClass": null,
    "feePct": null,
    "feeSource": null,
-   "anchorRatio": null
+   "anchorRatio": null,
+   "outputLabel": null
   }
  ]
 }

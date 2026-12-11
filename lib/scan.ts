@@ -5,10 +5,10 @@
 import { getBalances, getPoolsMulti, getTokenPools, getTokensMulti, withMeter, type Resource } from "./cg";
 import { buildPositions, SCAN_CAP, toPool } from "./normalize";
 import { readOnchainFees, rpcConnection } from "./pool-fee-rpc";
-import { cacheGet, cacheSet } from "./scan-cache";
+import { cacheGet, cacheSet, SCAN_TTL_SECONDS } from "./scan-cache";
 import { isExitAsset, isExitQuote } from "./mints";
 import type { DecodedFee } from "./pool-fee";
-import type { MeterEntry, Position, Scan } from "./types";
+import type { MeterEntry, Pool, Position, Scan } from "./types";
 
 const strip = (id: string) => id.replace(/^solana_/, "");
 export const DEEPEN_TOP_N = 5;
@@ -21,12 +21,15 @@ function fromCache(address: string, value: Cached, fetchedAt: string, backend: "
   return { ...value, address, fetchedAt, cached: true, cacheBackend: backend, meter: { calls: 0, entries: [] } };
 }
 
-async function store(scan: Scan): Promise<Scan> {
+/** Cache a scan for what is left of its 10 minutes (a deepened scan keeps its original fetch time and expiry). */
+export async function store(scan: Scan, now = Date.now()): Promise<Scan> {
   if (!scan.feesOnchain) return { ...scan, cacheBackend: "memory" }; // a degraded scan is never cached
+  const ttl = Math.floor(SCAN_TTL_SECONDS - (now - Date.parse(scan.fetchedAt)) / 1000);
+  if (ttl < 1) return scan;
   const { address, cached: _c, cacheBackend: _b, ...value } = scan;
   void _c;
   void _b;
-  return { ...scan, cacheBackend: await cacheSet<Cached>("scan", address, value, scan.fetchedAt) };
+  return { ...scan, cacheBackend: await cacheSet<Cached>("scan", address, value, scan.fetchedAt, ttl, now) };
 }
 
 async function fees(poolAddresses: string[]): Promise<{ fees: Map<string, DecodedFee>; owners: Map<string, string>; ok: boolean }> {
@@ -76,6 +79,7 @@ export async function scanWallet(address: string, opts: { fresh?: boolean } = {}
     notScanned: Math.max(0, balances.totalHoldings - balances.rows.length),
     feesOnchain: feesOk,
     deepened: false,
+    deepenSkipped: 0,
     meter: { calls: entries.length, entries },
     fetchedAt,
     cached: false,
@@ -83,21 +87,30 @@ export async function scanWallet(address: string, opts: { fresh?: boolean } = {}
   });
 }
 
-/** Which positions step 2 looks at: top N priced non-exit positions by claim ∪ positions with pools but no eligible pool. */
-export function deepenTargets(positions: Position[], topN = DEEPEN_TOP_N): Position[] {
+/**
+ * Which positions step 2 looks at: the top N priced non-exit positions by claim, then every priced position whose pools
+ * have no SOL/USDC/USDT side or that came back with no pool at all, by claim, up to the per-scan cap.
+ */
+export function deepenTargets(positions: Position[], topN = DEEPEN_TOP_N): { targets: Position[]; skipped: number } {
   const priced = positions.filter((p) => !isExitAsset(p.mint) && p.priceUsd !== null && (p.claimUsd ?? 0) > 0);
-  const top = [...priced].sort((a, b) => (b.claimUsd ?? 0) - (a.claimUsd ?? 0)).slice(0, topN);
-  const noExit = priced.filter((p) => p.pools.length > 0 && !p.pools.some((pl) => isExitQuote(pl.baseMint === p.mint ? pl.quoteMint : pl.baseMint)));
-  const out = new Map<string, Position>();
-  for (const p of [...top, ...noExit]) if (out.size < DEEPEN_MAX_TARGETS) out.set(p.mint, p);
-  return [...out.values()];
+  const byClaim = [...priced].sort((a, b) => (b.claimUsd ?? 0) - (a.claimUsd ?? 0));
+  const hasExit = (p: Position) => p.pools.some((pl) => isExitQuote(pl.baseMint === p.mint ? pl.quoteMint : pl.baseMint));
+  const wanted = new Map<string, Position>();
+  for (const p of byClaim.slice(0, topN)) wanted.set(p.mint, p);
+  for (const p of byClaim) if (!hasExit(p)) wanted.set(p.mint, p);
+  const all = [...wanted.values()];
+  return { targets: all.slice(0, DEEPEN_MAX_TARGETS), skipped: Math.max(0, all.length - DEEPEN_MAX_TARGETS) };
 }
 
-export async function deepenScan(scan: Scan): Promise<Scan> {
+export async function deepenScan(scan: Scan, now = Date.now()): Promise<Scan> {
   if (scan.deepened) return scan;
   const positions = scan.positions.map((p) => ({ ...p, pools: [...p.pools] }));
+  const { targets, skipped } = deepenTargets(positions);
+  const attach = (mint: string, pool: Pool) => {
+    const pos = positions.find((p) => p.mint === mint);
+    if (pos && !pos.pools.some((x) => x.address === pool.address)) pos.pools.push(pool);
+  };
   const work = async (): Promise<boolean> => {
-    const targets = deepenTargets(positions);
     const wanted = new Map<string, string[]>(); // pool → mints
     for (const t of targets) {
       const known = new Set(t.pools.map((p) => p.address));
@@ -114,18 +127,24 @@ export async function deepenScan(scan: Scan): Promise<Scan> {
     if (!wanted.size) return true;
     const res = await poolsWithMigrations([...wanted.keys()]);
     const f = await fees(res.map((p) => p.attributes.address as string));
+    if (!f.ok) return false; // new pools without on-chain fees would degrade the scan: keep the painted one instead
     const byAddr = new Map(res.map((r) => [strip(r.id), r]));
     for (const [addr, mints] of wanted) {
       const pool = toPool(byAddr.get(addr), undefined, f.fees, f.owners);
-      if (!pool) continue;
-      for (const m of mints) {
-        positions.find((p) => p.mint === m)?.pools.push(pool);
+      if (!pool) {
+        // listed by CoinGecko as a deeper eligible pool but not returned: depth cannot be ranked → unresolved
+        for (const m of mints) {
+          const pos = positions.find((p) => p.mint === m);
+          if (pos) pos.poolRefsMissing = (pos.poolRefsMissing ?? 0) + 1;
+        }
+        continue;
       }
+      for (const m of mints) attach(m, pool);
       const dest = pool.launchpad?.completed ? pool.launchpad.migratedTo : null;
       const d = dest ? toPool(byAddr.get(dest), undefined, f.fees, f.owners) : null;
-      if (d) for (const m of mints) positions.find((p) => p.mint === m)?.pools.push(d);
+      if (d) for (const m of mints) attach(m, d); // a missing destination is caught by the model (missingMigration)
     }
-    return f.ok; // new pools without on-chain fees would degrade the scan: keep the painted one instead
+    return true;
   };
   let entries: MeterEntry[] = [];
   let ok = false;
@@ -133,13 +152,19 @@ export async function deepenScan(scan: Scan): Promise<Scan> {
     const r = await withMeter(work);
     entries = r.entries;
     ok = r.result;
-  } catch {
+  } catch (e) {
+    entries = (e as { meterEntries?: MeterEntry[] }).meterEntries ?? [];
     ok = false; // CoinGecko or RPC failed during step 2: the painted scan stands, marked not deepened
   }
-  return store({
-    ...scan,
-    positions: ok ? positions : scan.positions,
-    deepened: ok,
-    meter: { calls: scan.meter.calls + entries.length, entries: [...scan.meter.entries, ...entries] },
-  });
+  return store(
+    {
+      ...scan,
+      positions: ok ? positions : scan.positions,
+      deepened: ok,
+      deepenSkipped: ok ? skipped : 0,
+      cached: scan.cached && entries.length === 0,
+      meter: { calls: scan.meter.calls + entries.length, entries: [...scan.meter.entries, ...entries] },
+    },
+    now,
+  );
 }

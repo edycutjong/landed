@@ -11,8 +11,10 @@ receipts, whatever they show. Landed will also close the empty token accounts th
 
 ## Limits (known so far)
 
-- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on 96 of 96 checked). The fee
-  comes from the pool's on-chain state where it is a single field, and from the DEX's published default otherwise.
+- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on all 94 pools
+  of the day-0 probe and all 149 recorded pools). The fee is read from on-chain state (pool account, config account,
+  or PumpSwap's global config); if that read fails, Raydium AMM v4 and PumpSwap use a labelled DEX default and any other
+  pool is left unresolved. Details: `docs/MODEL.md`.
   Each estimate says which.
 - **No "why is it stuck" lines:** remove-liquidity events are not tracked for most Solana DEXes, and wallet history
   comes in 30-day windows. Coverage was 0% and 16.7% against a 70% bar, so these lines were cut.

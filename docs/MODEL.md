@@ -1,7 +1,8 @@
 # The exit model — what it computes and what was measured
 
-Code: `lib/exit-model.ts` (pure, runs in the browser), sums in `lib/slip.ts`, band in `lib/band.ts`.
-Every number on this page comes from a file in `bench/` or `fixtures/` named next to it.
+Code: `lib/exit-model.ts` (pure: no I/O and no server imports, so the same code can run in the browser), sums in
+`lib/slip.ts`, band in `lib/band.ts`. Every number on this page comes from a file in `bench/`, `fixtures/` or `test/`
+named next to it.
 
 ## One formula
 
@@ -17,44 +18,68 @@ net  = max(0, usd − network fee)      haircut h = 1 − usd / (Δ · CoinGecko
 ```
 
 The gap between CoinGecko's appraisal and the landed figure splits into the price basis
-`claim·(1 − (1−f)·spot/price)` (what a tiny sale would already lose) and the rest, from selling this much.
+`claim·(1 − (1−f)·spot/price)` (what a tiny sale would already lose) and the rest (selling this much, plus the
+network fee).
 
-## Why spot anchoring, measured
+## Why spot anchoring — an early check, before the per-class test
 
-CoinGecko reports vault totals as reserves. On concentrated-liquidity and bin pools that is not the depth a swap
-sees. `scripts/anchor-check.ts` compared both models with a live Jupiter quote at full size, same output asset, on
-the 18 stamped positions of one recorded junk wallet (`bench/b1-anchor-check-2026-12-11-Evi9u3.json`, e = model/route − 1):
+CoinGecko reports vault totals as reserves (3 pools compared with their on-chain vaults on day 0,
+`bench/k1-2026-12-11.json` `reported_vs_vault`). On the concentrated-liquidity pools checked below, that is not the
+depth a swap sees. `scripts/anchor-check.ts` compared both models with a live Jupiter quote at full size, same output
+asset, on the 18 stamped positions of one junk wallet (`bench/b1-anchor-check-2026-12-11-Evi9u3.json`,
+e = model/route − 1):
 
-| model | within ±1% | within ±2% | worst |
+| model | within ±1% | within ±2% | range of e |
 |---|---|---|---|
-| spot-anchored (shipped) | 15 of 18 | 16 of 18 | −5.5% |
+| spot-anchored (shipped) | 15 of 18 | 16 of 18 | −5.5% to +2.1% |
 | raw reported reserves | — | — | −88.1% to +413.6% |
 
-This is one wallet before the pre-registered per-class test (K1b), not a validity claim. K1b measures each class
-on separate probe wallets at 100% and 25% of the balance.
+Read it narrowly: one wallet; 15 of the 18 positions are under $11 at CoinGecko's price; 13 are concentrated-liquidity,
+1 is a bin pool and 4 are constant product; in 9 of the 18 the route went through a different pool or several hops, so those rows compare the model
+pool with the best route, not with the same pool. It is evidence for the design, not a validity claim.
 
-On Raydium's constant-product programs `x′` is within 1% of the reported reserve on 43 of the 45 recorded pools
-(all within 1.5%), which also confirms the reserves are UI-scaled. PumpSwap pools (also constant product) deviate
-by more than 1% on 15 of 19 recorded pools (`test/recorded.test.ts`); K1b reports PumpSwap as its own stratum.
+On Raydium's constant-product programs `x′` is within 1% of the reported reserve on 43 of the 45 recorded pools (all
+within 1.5%), which also confirms that Raydium's reserves are UI-scaled. PumpSwap pools (also constant product)
+deviate by more than 1% on 15 of 19 recorded pools (`test/recorded.test.ts`).
+
+## Pre-registered: the per-class test (K1b, not yet run)
+
+Written down here before it runs. For each class (`cpmm`, `clmm`, `bin`, `curve`, `unknown`): at least 15 routed
+positions per class per size, from probe wallets that are never reused for the holdout benchmark, at 100% and 25% of
+the balance; signed error `e = (model − route)/route` against a same-size route quote into the same exit asset.
+A class is `valid` only if its median `|e|` ≤ 25% **and** its signed median `e` ≤ +10%; fewer than 15 routed positions
+at either size → `model-invalid`. A `model-invalid` class puts no dollars in the headline. PumpSwap is reported as its
+own stratum inside `cpmm`; rows whose route skips the model pool are reported as their own stratum. Until K1b runs,
+`curve` and `unknown` are treated as `model-invalid` and the other three as provisionally valid
+(`lib/dex-class.ts` `PRE_K1B_VERDICTS`).
 
 ## Pool fee
 
-CoinGecko's `pool_fee_percentage` is null on Solana (0 of 96 pools in the day-0 probe, `bench/k1-2026-12-11.json`).
-The fee is read from each pool's own on-chain state, chosen by the program that owns the account
-(`lib/pool-fee.ts`, `lib/pool-fee-rpc.ts`): Orca Whirlpool `fee_rate`, Raydium AMM v4 swap fee, Raydium CLMM and
-CPMM config accounts, Meteora DLMM base fee, Meteora DAMM v2 base fee (only without a fee schedule), PumpSwap's
-global config. On the recorded set this covers 133 of 149 pools (`fixtures/fees/accounts.json`); three pools with
-public fee tiers decode to their known values (Orca SOL/USDC 0.04%, Raydium CLMM SOL/USDC 0.04%, Raydium AMM v4
-SOL/USDC 0.25%). Limits: DLMM and adaptive-fee Whirlpools include the base fee only (the variable part is not
-read); PumpSwap's market-cap fee tiers are not read; Byreal has no decoder. A pool with no known fee leaves its
-position "unresolved", never priced with a guessed fee.
+CoinGecko's `pool_fee_percentage` is null on every Solana pool checked: the 87 sampled and 7 reference pools of the
+day-0 probe (`bench/k1-2026-12-11.json`; its `solana_fee_field` says 96 because it also counts 2 reference pools
+whose response had no fee field: one
+timed out (408), one pump.fun launchpad pool omits it) and all 149 recorded pools (`fixtures/cg/pools-multi.json`). The fee is read
+from on-chain state — the pool account, its config account, or PumpSwap's one global config — chosen by the program
+that owns the pool (`lib/pool-fee.ts`, `lib/pool-fee-rpc.ts`): Orca Whirlpool `fee_rate`, Raydium AMM v4 swap fee,
+Raydium CLMM and CPMM config accounts, Meteora DLMM base fee, Meteora DAMM v2 base fee (only without a fee
+schedule), PumpSwap global config. On the recorded set this covers 133 of 149 pools (`fixtures/fees/accounts.json`);
+the 16 others are 11 pump.fun bonding curves, Meteora DAMM v1, ZeroFi, StonkFun, Meteora DBC and one DAMM v2 pool on a
+fee schedule. Three pools with public fee tiers decode to their known values (Orca SOL/USDC 0.04%, Raydium CLMM
+SOL/USDC 0.04%, Raydium AMM v4 SOL/USDC 0.25%; `test/fees.test.ts`).
+
+Limits: DLMM and adaptive-fee Whirlpools include the base fee only (the variable part is not read); PumpSwap's
+market-cap fee tiers are not read; Byreal has no decoder. If the on-chain read fails, Raydium AMM v4 and PumpSwap
+pools fall back to a labelled DEX default (0.25% / 0.30%, `feeSource: "dex-default"`) and the scan is marked as not
+read on-chain and is not cached; any other pool with no known fee leaves its position "unresolved".
 
 ## What step 2 changes on a real wallet
 
-`tokens/multi` returns one top pool per token on the recorded wallets. The deeper pool list (step 2, run after the
-slip paints) finds eligible pools the top pool hides. On `Evi9u3…` (`bench/b1-appraise-2026-12-11-Evi9u3.json`):
-before step 2, 8 positions worth $776.43 at CoinGecko's price were excluded as "exit is another token"; after it,
-one of them, priced by CoinGecko at $773.35, has a 2%-fee SOL pool where about $80.36 would land (haircut 89.6%).
+`tokens/multi` returns one top pool per token on the recorded wallets (`fixtures/cg/tokens-multi.json`). The deeper
+pool list (step 2, after the slip paints) finds eligible pools the top pool hides. On `Evi9u3…`
+(`bench/b1-appraise-2026-12-11-Evi9u3.json`): before step 2, 8 positions worth $774.93 at CoinGecko's price were
+excluded as "exit is another token". After it, one of them, priced by CoinGecko at $771.85, has a Meteora DLMM pool
+into SOL (2% base fee) where the model puts about $80.36 — a haircut of 89.6%, not yet route-checked, on a bin pool
+whose class K1b has not tested.
 
 ## Data rules
 
@@ -62,4 +87,4 @@ one of them, priced by CoinGecko at $773.35, has a 2%-fee SOL pool where about $
 - Tokens are identified by mint, never by symbol (a token named USDC with another mint is not an exit asset).
 - Exit assets (SOL, wSOL, USDC, USDT) count at CoinGecko's price on both sides, haircut 0.
 - Stamp, struck claim, gap and haircut are sums over one set; every other position is on exactly one named line
-  (`test/properties.test.ts` checks this on arbitrary wallets).
+  (`test/properties.test.ts` on arbitrary wallets, `test/recorded.test.ts` on the two recorded wallets).
