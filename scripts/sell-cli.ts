@@ -34,7 +34,8 @@ import { scanWallet, deepenScan } from "../lib/scan";
 import { appraise, networkFeeUsd } from "../lib/exit-model";
 import { VERDICTS } from "../lib/frozen";
 import { WSOL_MINT } from "../lib/mints";
-import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, confirmTyped, fail, bigintJson } from "./cli-util";
+import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, gitPush, confirmTyped, confirmHelp, fail, bigintJson } from "./cli-util";
+import { k3SendBlocker, readK3Records } from "../lib/k3-guard";
 
 const VALUED = ["plan", "mint", "owner", "fraction", "slippage-bps", "keyfile", "record-fixture", "out"];
 const FLAGS = ["no-close", "unwrap", "no-unwrap", "send", "yes", "no-commit", "preregister", "help"];
@@ -116,8 +117,12 @@ async function main() {
     fail(`not a Solana address: ${owner}`);
   }
 
-  const conn = rpcConnection();
   const root = repoRoot();
+  if (send && planKind === "k3") {
+    const blocker = k3SendBlocker(readK3Records(join(root, "receipts")));
+    if (blocker) fail(blocker);
+  }
+  const conn = rpcConnection();
   const startedAt = new Date().toISOString();
   console.log(`${send ? "SEND" : "SIMULATE ONLY — nothing is signed or sent"} · owner ${owner}`);
 
@@ -263,9 +268,11 @@ async function main() {
     if (!i2.ok || !sim.ok) fail("not pre-registered: the simulation or I2 failed, so this Sell would be refused", 2);
     try {
       const h = gitCommit(base + ".plan.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} pre-registered before signing in the app (CoinGecko ${pred.coingecko.fetchedAt})`);
+      const pushErr = gitPush();
+      if (pushErr) console.log(`  ! push failed (${pushErr}); push before signing so the order is provable`);
       console.log(`\n  PRE-REGISTERED and committed: ${h}. Now sign the same Sell (${pred.amountInRaw} raw ${pred.symbol}) in the app within a minute, then run:\n  npx tsx scripts/receipt.ts <signature> --prediction ${base.slice(root.length + 1)}.plan.json`);
     } catch (e) {
-      fail(`could not commit the prediction (${(e as Error).message.split("\n")[0]})`);
+      fail(`could not commit the prediction (${(e as Error).message})`);
     }
     return;
   }
@@ -280,29 +287,57 @@ async function main() {
   } catch (e) {
     fail((e as Error).message, 2);
   }
+  const rel = (f: string) => f.slice(root.length + 1);
+  const planFile = base + ".plan.json";
+  const deadline = Date.parse(pred.coingecko.fetchedAt) + MAX_PREDICTION_AGE_MS;
+  const outUi = (raw: string) => Number(raw) / 10 ** (pred!.outDecimals ?? 0);
+  if (!args.flags.has("yes")) {
+    const left = Math.floor((deadline - Date.now()) / 1000);
+    if (left < 5) fail(`the prediction is already ${Math.round((Date.now() - Date.parse(pred.coingecko.fetchedAt)) / 1000)} s old; re-run (nothing was sent or committed)`);
+    const answer = await confirmTyped(
+      `\nSign and send: sell ${Number(pred.amountInRaw) / 10 ** pred.holding.decimals} ${pred.symbol} (${mint}) from ${owner}` +
+        `\n  predicted ${pred.predictedOutUi} ${a.outputLabel} · route ${outUi(pred.quote.outAmount)} · worst case ${outUi(pred.quote.otherAmountThreshold)} ${a.outputLabel}` +
+        `\n  answer within ${left} s (by ${new Date(deadline).toLocaleTimeString()}) or it is refused and nothing is sent.\n`,
+      "SEND",
+      deadline - Date.now(),
+    );
+    if (answer !== "yes") fail(`${confirmHelp[answer]}; nothing was sent or committed${answer === "timeout" ? " — just re-run" : ""}`);
+  }
+  if (Date.now() > deadline) fail(`the prediction is older than ${MAX_PREDICTION_AGE_MS / 1000} s; re-run (nothing was sent or committed)`);
+  if (!(await conn.isBlockhashValid(built.blockhash, { commitment: "confirmed" })).value) fail("the transaction's blockhash expired; re-run (nothing was sent or committed)");
+  // pre-registration: the prediction is committed (and pushed, best effort) after you confirmed and BEFORE broadcast
+  let preregistration: Record<string, unknown> = { committed: null, pushed: false };
   if (!args.flags.has("no-commit")) {
     try {
-      const h = gitCommit(base + ".plan.json", `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} predicted before sending (CoinGecko ${pred.coingecko.fetchedAt})`);
-      console.log(`  prediction committed: ${h}`);
+      const h = gitCommit(planFile, `${label} prediction ${pred.symbol}: ${pred.predictedOutUi} ${a.outputLabel} predicted before sending (CoinGecko ${pred.coingecko.fetchedAt})`);
+      const pushErr = gitPush();
+      preregistration = { committed: h, pushed: pushErr === null, pushError: pushErr, at: new Date().toISOString() };
+      console.log(`  prediction committed ${h}${pushErr === null ? " and pushed" : ` (push failed: ${pushErr}; push it after)`}`);
     } catch (e) {
-      fail(`could not commit the prediction before sending (${(e as Error).message.split("\n")[0]}); fix git or pass --no-commit`);
+      fail(`could not commit the prediction before sending (${(e as Error).message}); nothing was sent. Fix git or pass --no-commit`);
     }
   }
-  if (!args.flags.has("yes") && !(await confirmTyped(`\nSign and send this Sell of ${pred.amountInRaw} raw ${pred.symbol} from ${owner}?`, "SEND"))) fail("not confirmed; nothing sent");
-  const age = Date.now() - Date.parse(pred.coingecko.fetchedAt);
-  if (age > MAX_PREDICTION_AGE_MS) fail(`the prediction is ${Math.round(age / 1000)} s old (> ${MAX_PREDICTION_AGE_MS / 1000} s); re-run so it is fresh at send time`);
-  if (!(await conn.isBlockhashValid(built.blockhash, { commitment: "confirmed" })).value) fail("the blockhash expired while waiting; re-run");
+  if (Date.now() > deadline) fail(`committing took too long: the prediction is now older than ${MAX_PREDICTION_AGE_MS / 1000} s; re-run (nothing was sent)`);
   built.tx.sign([signer!]);
   const sig = await conn.sendRawTransaction(built.tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 5 });
-  console.log(`  sent ${sig}`);
-  const conf = await conn.confirmTransaction({ signature: sig, blockhash: built.blockhash, lastValidBlockHeight: built.lastValidBlockHeight }, "confirmed");
-  if (conf.value.err) console.log(`  ! confirmed with error ${JSON.stringify(conf.value.err)}`);
+  record.sent = { signature: sig, at: new Date().toISOString() };
+  record.preregistration = preregistration;
+  writeOut(planFile, record); // the "sent" marker: a re-run refuses until this signature has a receipt
+  const recover = `npx tsx scripts/receipt.ts ${sig} --prediction ${rel(planFile)}`;
+  console.log(`  sent ${sig} · https://solscan.io/tx/${sig}`);
+  let confErr: unknown = null;
+  try {
+    const conf = await conn.confirmTransaction({ signature: sig, blockhash: built.blockhash, lastValidBlockHeight: built.lastValidBlockHeight }, "confirmed");
+    confErr = conf.value.err;
+  } catch (e) {
+    fail(`sent, but confirmation did not come back (${(e as Error).message}). Do NOT re-run yet; check the transaction, then: ${recover}`, 4);
+  }
   let tx = null;
   for (let i = 0; i < 20 && !tx; i++) {
     tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
     if (!tx) await new Promise((r) => setTimeout(r, 1500));
   }
-  if (!tx) fail(`sent ${sig} but the transaction is not readable yet; run: npx tsx scripts/receipt.ts ${sig} --prediction ${base.slice(root.length + 1)}.plan.json`);
+  if (!tx) fail(`sent ${sig} but the transaction is not readable yet; in a minute run: ${recover}`, 4);
   const receipt = buildReceipt(tx as never, {
     kind: "sell",
     outMint: a.outputMint,
@@ -315,17 +350,29 @@ async function main() {
     outPriceUsd: pred.coingecko.outPriceUsd,
     priceFetchedAt: pred.coingecko.fetchedAt,
   });
-  const rfile = writeOut(base + ".receipt.json", { ...receipt, prediction: `${base.slice(root.length + 1)}.plan.json` });
-  console.log(
-    `\n  LANDED ${receipt.landedOutUi} ${a.outputLabel} (${receipt.landedOut} raw) · predicted ${pred.predictedOutRaw} · Δ ${receipt.deltaPct}% · vs route ${receipt.routeDeltaPct}%` +
-      (receipt.k3 ? `\n  K3 ${receipt.k3.pass ? "PASS" : "FAIL"} (|Δ| ≤ ${receipt.k3.tolerancePct}%)` : "") +
-      `\n  receipt: ${rfile.slice(root.length + 1)} · https://solscan.io/tx/${sig}`,
-  );
+  const rfile = writeOut(base + ".receipt.json", { ...receipt, prediction: rel(planFile), preregistration });
+  if (!receipt.fill) {
+    console.log(
+      `\n  NOT A FILL: the transaction failed on chain (${JSON.stringify(receipt.err ?? confErr)}); only the network fee (${receipt.networkFeeLamports} lamports) was spent.` +
+        `\n  This is not a K3 result (neither pass nor miss); you may re-run. receipt: ${rel(rfile)}`,
+    );
+  } else {
+    console.log(
+      `\n  LANDED ${receipt.landedOutUi} ${a.outputLabel} (${receipt.landedOut} raw) · predicted ${pred.predictedOutRaw} · Δ ${receipt.deltaPct}% · vs route ${receipt.routeDeltaPct}%` +
+        (receipt.k3 ? `\n  K3 ${receipt.k3.pass ? "PASS" : "FAIL"} (|Δ| ≤ ${receipt.k3.tolerancePct}%)` : "") +
+        `\n  receipt: ${rel(rfile)}`,
+    );
+  }
   if (!args.flags.has("no-commit")) {
     try {
-      console.log(`  receipt committed: ${gitCommit(rfile, `${label} receipt ${pred.symbol}: landed ${receipt.landedOutUi} ${a.outputLabel} vs predicted ${pred.predictedOutUi} (Δ ${receipt.deltaPct}%) — ${sig}`)}`);
+      const msg = receipt.fill
+        ? `${label} receipt ${pred.symbol}: landed ${receipt.landedOutUi} ${a.outputLabel} vs predicted ${pred.predictedOutUi} (Δ ${receipt.deltaPct}%)${receipt.k3 ? ` — K3 ${receipt.k3.pass ? "PASS" : "FAIL"}` : ""} — ${sig}`
+        : `${label} ${pred.symbol}: transaction failed on chain, not a fill (fee spent) — ${sig}`;
+      const h = gitCommit([planFile, rfile], msg);
+      const pushErr = gitPush();
+      console.log(`  receipt committed ${h}${pushErr === null ? " and pushed" : ` (push failed: ${pushErr}; run git push)`}`);
     } catch (e) {
-      console.log(`  ! receipt not committed: ${(e as Error).message.split("\n")[0]}`);
+      console.log(`  ! receipt not committed: ${(e as Error).message}`);
     }
   }
 }

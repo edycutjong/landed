@@ -1,0 +1,77 @@
+// Guards on the human's send path: a failed transaction is never a K3 verdict; K3 is one fill (a broadcast without a
+// receipt, or a landed fill, blocks a second); keyfiles in either format a human is likely to have. Throwaway keys only.
+import { describe, expect, it } from "vitest";
+import { Keypair } from "@solana/web3.js";
+import { readFixture } from "./helpers";
+import { buildReceipt } from "../lib/receipt";
+import { k3SendBlocker } from "../lib/k3-guard";
+import { base58Decode, parseSecret } from "../lib/keyfile";
+import { WSOL_MINT } from "../lib/mints";
+
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const b58encode = (bytes: Uint8Array) => {
+  let n = BigInt("0x" + (Buffer.from(bytes).toString("hex") || "0"));
+  let s = "";
+  while (n > BigInt(0)) {
+    s = B58[Number(n % BigInt(58))] + s;
+    n /= BigInt(58);
+  }
+  for (const b of bytes) {
+    if (b !== 0) break;
+    s = "1" + s;
+  }
+  return s;
+};
+
+describe("a transaction that failed on chain is not a fill", () => {
+  const fx = readFixture("tx/jup-unwrap-native.json");
+  it("no K3 verdict, no delta, fill:false — even though the fee was spent", () => {
+    const failed = { ...fx.tx, meta: { ...fx.tx.meta, err: { InstructionError: [3, { Custom: 6001 }] } } };
+    const r = buildReceipt(failed, { kind: "sell", outMint: WSOL_MINT, outDecimals: 9, predictedOut: "486196", gateK3: true });
+    expect(r.fill).toBe(false);
+    expect(r.k3).toBeUndefined();
+    expect(r.deltaPct).toBeNull();
+    const ok = buildReceipt(fx.tx, { kind: "sell", outMint: WSOL_MINT, outDecimals: 9, predictedOut: "486196", gateK3: true });
+    expect(ok.fill).toBe(true);
+    expect(ok.k3?.pass).toBe(true);
+  });
+});
+
+describe("K3 is a single fill", () => {
+  const plan = (f: string, sent?: string) => ({ file: `receipts/${f}.plan.json`, json: sent ? { sent: { signature: sent, at: "t" } } : {} });
+  const receipt = (f: string, fill: boolean, sig = "SIG") => ({ file: `receipts/${f}.receipt.json`, json: { fill, signature: sig } });
+
+  it("clear when nothing was sent, or only predictions exist", () => {
+    expect(k3SendBlocker([])).toBeNull();
+    expect(k3SendBlocker([plan("k3-PEPE-1")])).toBeNull();
+  });
+  it("blocks after a landed K3 fill", () => {
+    expect(k3SendBlocker([plan("k3-PEPE-1", "S1"), receipt("k3-PEPE-1", true, "S1")])).toMatch(/K3 already ran: S1/);
+  });
+  it("blocks a broadcast that has no receipt yet, and names the recovery command", () => {
+    expect(k3SendBlocker([plan("k3-PEPE-1", "S1")])).toMatch(/receipt\.ts S1 --prediction receipts\/k3-PEPE-1\.plan\.json/);
+  });
+  it("a failed transaction (fill:false) does not block a retry", () => {
+    expect(k3SendBlocker([plan("k3-PEPE-1", "S1"), receipt("k3-PEPE-1", false, "S1")])).toBeNull();
+  });
+});
+
+describe("keyfile formats (throwaway key generated here)", () => {
+  const kp = Keypair.generate();
+  it("solana-keygen JSON array", () => {
+    expect(Keypair.fromSecretKey(parseSecret(JSON.stringify(Array.from(kp.secretKey)))).publicKey.equals(kp.publicKey)).toBe(true);
+  });
+  it("base58 private-key export (Phantom / Solflare), with surrounding whitespace", () => {
+    const text = `\n ${b58encode(kp.secretKey)} \n`;
+    expect(Keypair.fromSecretKey(parseSecret(text)).publicKey.equals(kp.publicKey)).toBe(true);
+  });
+  it("base58 decode round-trips leading zero bytes", () => {
+    const bytes = Uint8Array.from([0, 0, 7, 255, 1]);
+    expect(Array.from(base58Decode(b58encode(bytes)))).toEqual(Array.from(bytes));
+  });
+  it("a public address, a short array or garbage is refused with the format help", () => {
+    expect(() => parseSecret(kp.publicKey.toBase58())).toThrow(/32 bytes, not 64 .*public address/);
+    expect(() => parseSecret("[1,2,3]")).toThrow(/not 64 bytes/);
+    expect(() => parseSecret("not a key!")).toThrow(/expected either a solana-keygen keyfile/);
+  });
+});

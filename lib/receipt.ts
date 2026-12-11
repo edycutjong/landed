@@ -23,6 +23,8 @@ export interface ReceiptRecord {
   /** net rent: lamports locked into new signer accounts − lamports returned by closed signer accounts (wSOL amounts excluded) */
   ataRentLamports: number;
   rent: { locked: string; returned: string; created: string[]; closed: string[] };
+  /** false when the transaction failed on chain (fee spent, nothing swapped): never a K3 verdict, never a miss */
+  fill: boolean;
   /** (landed − predicted) / predicted, percent; null without a prediction */
   deltaPct: number | null;
   routeDeltaPct: number | null;
@@ -58,7 +60,8 @@ export function buildReceipt(
   const landed = o.kind === "reclaim" ? rf.rentReturned : received(snap, owner, o.outMint, feeLamports);
   const predicted = o.predictedOut != null ? BigInt(o.predictedOut) : null;
   const route = o.routeQuoteOut != null ? BigInt(o.routeQuoteOut) : null;
-  const deltaPct = predicted !== null ? pct(landed, predicted) : null;
+  const fill = (tx.meta?.err ?? null) === null;
+  const deltaPct = predicted !== null && fill ? pct(landed, predicted) : null;
   // the pass test uses exact integer arithmetic (|landed − predicted| · 100 ≤ 2 · predicted), never the rounded percent
   const k3Pass = predicted !== null && predicted > BigInt(0) ? abs(landed - predicted) * BigInt(100) <= BigInt(Math.round(K3_TOLERANCE * 100)) * predicted : false;
   const ui = (x: bigint | null) => (x === null ? null : Number(x) / 10 ** o.outDecimals);
@@ -77,9 +80,10 @@ export function buildReceipt(
     networkFeeLamports: Number(feeLamports),
     ataRentLamports: Number(rf.rentLocked - rf.rentReturned),
     rent: { locked: rf.rentLocked.toString(), returned: rf.rentReturned.toString(), created: rf.created, closed: rf.closed },
+    fill,
     deltaPct,
-    routeDeltaPct: route !== null ? pct(landed, route) : null,
-    k3: o.gateK3 && deltaPct !== null ? { tolerancePct: K3_TOLERANCE * 100, pass: k3Pass } : undefined,
+    routeDeltaPct: route !== null && fill ? pct(landed, route) : null,
+    k3: o.gateK3 && fill && deltaPct !== null ? { tolerancePct: K3_TOLERANCE * 100, pass: k3Pass } : undefined,
     usd: {
       outPriceUsd: price,
       predicted: price !== null && predicted !== null ? +(ui(predicted)! * price).toFixed(6) : null,

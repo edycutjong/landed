@@ -41,25 +41,50 @@ export function writeOut(path: string, data: unknown): string {
   return path;
 }
 
-/** Commit one file in the build repo (the pre-registration proof). Returns the short hash; throws when git refuses. */
-export function gitCommit(path: string, message: string): string {
-  const root = repoRoot();
-  const rel = relative(root, path);
-  execFileSync("git", ["-C", root, "add", "--", rel], { stdio: "pipe" });
-  execFileSync("git", ["-C", root, "commit", "-m", message, "--", rel], { stdio: "pipe" });
-  return execFileSync("git", ["-C", root, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+const git = (args: string[], timeout = 30_000) => {
+  try {
+    return execFileSync("git", ["-C", repoRoot(), ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout }).trim();
+  } catch (e) {
+    const err = e as { stderr?: string; message: string };
+    throw new Error(`git ${args[0]} failed: ${(err.stderr || err.message).trim().split("\n").slice(-3).join(" | ")}`);
+  }
+};
+
+/** Commit files in the build repo (the pre-registration proof). Returns the short hash; throws with git's own reason. */
+export function gitCommit(paths: string | string[], message: string): string {
+  const rels = (Array.isArray(paths) ? paths : [paths]).map((p) => relative(repoRoot(), p));
+  git(["add", "--", ...rels]);
+  git(["commit", "-m", message, "--", ...rels]);
+  return git(["rev-parse", "--short", "HEAD"]);
 }
 
-/** Ask the human to type `word`. Non-TTY input never confirms (use --yes deliberately). */
-export async function confirmTyped(prompt: string, word: string): Promise<boolean> {
-  if (!process.stdin.isTTY) return false;
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
+/** Best-effort push of the current branch; returns null on success, else the reason (never throws). */
+export function gitPush(): string | null {
   try {
-    return (await rl.question(`${prompt} Type ${word} to continue: `)).trim() === word;
+    git(["push", "-q"], 20_000);
+    return null;
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
+/** Ask the human to type `word` within `timeoutMs`. */
+export async function confirmTyped(prompt: string, word: string, timeoutMs = Infinity): Promise<"yes" | "no" | "timeout" | "no-tty"> {
+  if (!process.stdin.isTTY) return "no-tty";
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const answer = rl.question(`${prompt} Type ${word} to continue: `).then((a) => (a.trim() === word ? ("yes" as const) : ("no" as const)));
+    if (!Number.isFinite(timeoutMs)) return await answer;
+    const late = new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), Math.max(0, timeoutMs))));
+    return await Promise.race([answer, late]);
   } finally {
+    if (timer) clearTimeout(timer);
     rl.close();
   }
 }
+
+export const confirmHelp = { "no-tty": "stdin is not a terminal: run the command directly in a terminal (or pass --yes only if you mean it)", no: "not confirmed", timeout: "too late: the prediction's freshness window closed" } as const;
 
 export function fail(msg: string, code = 1): never {
   console.error(`✗ ${msg}`);

@@ -19,7 +19,7 @@ import { buildCloseTxs, simulateWithSnapshot, checkCloses, assertSafeToSign, typ
 import { snapshotToJson } from "../lib/received";
 import { buildReceipt } from "../lib/receipt";
 import { loadKeyfile, repoRoot } from "../lib/keyfile";
-import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, confirmTyped, fail } from "./cli-util";
+import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, confirmTyped, confirmHelp, fail } from "./cli-util";
 
 const VALUED = ["owner", "max", "keyfile", "out", "record-fixture"];
 const FLAGS = ["send", "yes", "no-commit"];
@@ -130,14 +130,25 @@ async function main() {
   }
 
   // ---- send (human only) ----
-  if (!args.flags.has("yes") && !(await confirmTyped(`\nSign and send ${ok.length} Reclaim transaction(s) closing ${chosen.length - refused.length} accounts of ${owner}?`, "SEND"))) fail("not confirmed; nothing sent");
+  if (!args.flags.has("yes")) {
+    const answer = await confirmTyped(
+      `\nSign and send ${ok.length} Reclaim transaction(s): close ${ok.reduce((t, b) => t + b.accounts.length, 0)} empty accounts of ${owner}, ${lamports} lamports (${Number(lamports) / 1e9} SOL) back to it, ${fees} lamports of fees.\n  answer within 45 s.\n`,
+      "SEND",
+      45_000,
+    );
+    if (answer !== "yes") fail(`${confirmHelp[answer]}; nothing was sent`);
+  }
   if (!(await conn.isBlockhashValid(blockhash, { commitment: "confirmed" })).value) fail("the blockhash expired while waiting; re-run");
   const receipts = [];
   for (const b of ok) {
     assertSafeToSign(b.sim, b.i1);
     b.tx.sign([signer!]);
     const sig = await conn.sendRawTransaction(b.tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 5 });
-    await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+    try {
+      await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+    } catch (e) {
+      console.log(`  ! ${sig}: confirmation did not come back (${(e as Error).message}); check it with: npx tsx scripts/receipt.ts ${sig} --kind reclaim`);
+    }
     let tx = null;
     for (let i = 0; i < 20 && !tx; i++) {
       tx = await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
@@ -145,7 +156,10 @@ async function main() {
     }
     const r = tx ? buildReceipt(tx as never, { kind: "reclaim", outMint: "So11111111111111111111111111111111111111112", outDecimals: 9, owner, predictedOut: b.i1.lamportsReturned }) : null;
     receipts.push({ signature: sig, accounts: b.accounts, receipt: r });
-    console.log(`  sent ${sig} · ${b.accounts.length} closed · ${r ? `${r.landedOut} lamports back (predicted ${b.i1.lamportsReturned})` : "receipt pending: run scripts/receipt.ts " + sig + " --kind reclaim"}`);
+    console.log(
+      `  sent ${sig} · ` +
+        (!r ? `receipt pending: run npx tsx scripts/receipt.ts ${sig} --kind reclaim` : r.fill ? `${b.accounts.length} closed · ${r.landedOut} lamports back (predicted ${b.i1.lamportsReturned})` : `FAILED on chain (${JSON.stringify(r.err)}): nothing closed, fee spent`),
+    );
   }
   const rfile = writeOut(base + ".receipt.json", { ...record, receipts });
   console.log(`  receipt: ${rfile.slice(root.length + 1)}`);
@@ -153,7 +167,7 @@ async function main() {
     try {
       console.log(`  committed: ${gitCommit(rfile, `reclaim receipt: ${receipts.length} transaction(s), ${lamports} lamports returned to ${owner.slice(0, 6)}…`)}`);
     } catch (e) {
-      console.log(`  ! not committed: ${(e as Error).message.split("\n")[0]}`);
+      console.log(`  ! not committed: ${(e as Error).message}`);
     }
   }
 }
