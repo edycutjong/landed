@@ -17,3 +17,8 @@ CLAUDE.md
 AGENTS.md
 .entire/
 graphify-out/
+# keys never enter this repo (lib/keyfile.ts also refuses a keyfile inside it)
+.tmp-keytest-*/
+id.json
+*keypair*.json
+*-key.json
