@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-11",
+ "unselected": {
+  "address": "FukudCCa2hKbQxFAU3ZuwY3fAiNaLpkTWTBepGdY9hhz",
+  "token": "8wXtPeU6557ETkp9WHFY1n1EcU6NxDvbAggHGsMYiHsB",
+  "query": {
+   "networks": "solana",
+   "pool_created_hour_min": 2160,
+   "reserve_in_usd_min": 300,
+   "reserve_in_usd_max": 20000,
+   "tx_count_max": 20,
+   "tx_count_duration": "24h",
+   "sort": "reserve_in_usd_asc"
+  },
+  "criteria": "first trader of the first token of the first page of the fixed thin-old megafilter query; no model filter"
+ },
+ "sampled": null,
+ "sampledNote": "chosen in B3 from model-shape criteria (seed-data.md item 2); never a bench wallet"
+}
