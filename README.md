@@ -53,15 +53,16 @@ cash is only discovered at the moment of the swap.
 ### The Solution
 
 **CoinGecko prices your wallet at one number. Selling it lands less. Landed shows the gap before you sign:** paste a
-Solana wallet and it stamps what a sale would really land, per token, at the size you choose, then checks each stamped
-position against a live Jupiter quote and takes it off the stamp when the two disagree by more than 10%.
+Solana wallet and it stamps what a sale would really land, per token, at the size you choose, then asks Jupiter for a live
+quote on each stamped position and takes it off the stamp when the two disagree by more than 10% (a position whose quote
+cannot be had stays on, marked "live quote unavailable").
 
 **Measured, not claimed:** what Landed adds over CoinGecko's price × balance is the number for the size *you* pick, from
-one scan, a live Jupiter check on every stamped position, and a named line for everything that cannot be sold. On 200
+one scan, a live Jupiter quote asked for every stamped position, and a named line for everything that cannot be sold. On 200
 held-out positions the estimate came within 10% of a live quote 174 times (87.0%), from a median of 29 CoinGecko calls
 per scan. A naive estimate (CoinGecko's price minus the pool fee, no depth) scored 177 of 200, so the depth model is not a
-better single number, and we publish that beside it. Every row, the misses and the worst over-promise are on
-[`/proof`](https://landed-slip.vercel.app/proof) and in [`bench/`](bench/).
+better single number, and we publish that beside it. Every row is in [`bench/`](bench/); the error spread, the misses
+and the worst over-promise are on [`/proof`](https://landed-slip.vercel.app/proof).
 
 ## 🏗️ Architecture & Tech Stack
 

@@ -506,7 +506,7 @@ function SlipCard(props: {
                 {s.gapSplit.staleStratumUsd > 0 ? (
                   <li className="sub">
                     <span>of the gap, on tokens with no trade in 7 days</span>
-                    <span className="num">{usd(s.gapSplit.staleStratumUsd)}</span>
+                    <span className="num">{gapCell(Math.round(s.gapSplit.staleStratumUsd * 100))}</span>
                   </li>
                 ) : null}
               </ul>

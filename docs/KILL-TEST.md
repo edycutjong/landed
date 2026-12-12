@@ -4,7 +4,7 @@ Before any product code was written, every external service Landed depends on wa
 and the data shapes were checked against what the design assumes. Nothing below is mocked. The raw rows are
 committed in `bench/`, and nearly every number in this file can be found there. The exceptions are stated where they occur: a hand-sampled Jupiter header check, the call counts of the first probe runs, and about 45 calls made by hand. K0–K5 are the probe names from our build plan. Each probe can be re-run (see "Reproduce").
 
-Day-0 probe window (K0, K1, K4, K5): **2026-12-11 20:12 → 20:48 UTC**; K1b, K2 and K3 ran later, each with its own time below. File dates in `bench/` are UTC.
+Day-0 probes (K0, K1, K4, K5) started **2026-12-11 20:12 UTC**. K1b (run 2, 22:57 UTC, `bench/k1b-2026-12-11-run2.json`) and K2 (finished 23:07 UTC, `bench/summary.json`) ran later that night, and K3 on 12 Dec at 04:02 UTC. File dates in `bench/` are UTC.
 
 Words used below:
 - **Sell estimate**: what Landed predicts a sale would actually return, from CoinGecko's pool data.

@@ -731,7 +731,7 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
         </p>
       ) : null}
       <p className="hint">
-        Every token account holds a small SOL deposit (&ldquo;rent&rdquo;). Closing an empty one returns it. Solana fits at most 26 closes in one transaction, so they go in batches: sign them all in one wallet prompt, or one batch at a time.
+        Every token account holds a small SOL deposit (&ldquo;rent&rdquo;). Closing an empty one returns it. Solana fits at most 26 closes in one transaction, so they go in batches: if your wallet can sign several at once, sign them all in one prompt; otherwise one batch at a time.
       </p>
       <details className="accts">
         <summary>
