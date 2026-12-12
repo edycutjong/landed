@@ -1,0 +1,70 @@
+# CI for Landed. Every job is guarded to run only when the repository is public: GitHub Actions is dormant while it is private,
+# and the same commands were run by hand before that (README "Tests and CI"). None of these jobs needs a secret: the
+# tests and the Playwright test run on recorded fixtures (a HAR of real mainnet responses), never on live keys.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx tsx scripts/proof-data.ts --check
+
+  secrets:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: key-like strings in tracked files
+        run: |
+          set -e
+          if git grep -nIE 'CG-[A-Za-z0-9]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(COINGECKO_API_KEY|SOLANA_RPC_TOKEN|UPSTASH_REDIS_REST_TOKEN|LANDED_KEY_SALT)=[^ ]{6,}' -- . ':!package-lock.json' ':!scripts/check_submission_readiness.ts' ':!.github'; then
+            echo "key-like string found"; exit 1
+          fi
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  e2e:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e
+
+  clean-clone:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: fresh clone, .env.example only, build, E2E on recorded fixtures
+        run: |
+          set -e
+          git clone --depth 1 "https://github.com/${{ github.repository }}.git" "$RUNNER_TEMP/clone"
+          cd "$RUNNER_TEMP/clone"
+          npm ci
+          cp .env.example .env.local
+          npx playwright install --with-deps chromium
+          npm run build
+          npm run e2e
