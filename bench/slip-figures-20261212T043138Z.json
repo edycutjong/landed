@@ -1,0 +1,35 @@
+{
+  "what": "figures read off the deployed slip page (headless Chromium), copied verbatim into the README hero, OG card and thumbnails",
+  "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "wallet": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "readAt": "2026-12-12T04:31:38.426Z",
+  "msToStamp": 5549,
+  "pricedLine": "wallet Evi9u…rbcM2 copy · priced 2026-12-12 04:22:01 UTC (cached, ≤ 10 min old)",
+  "claim": "$3,005.84",
+  "stampCap": "LANDS · −7.7%",
+  "stampFig": "$2,773.41",
+  "lossLine": "−$232.43 never reaches you 7.7% of CoinGecko’s figure",
+  "bites": [
+    {
+      "token": "MOMO",
+      "check": "live quote agrees within 2.8%",
+      "claim": "$1,208.08",
+      "lands": "$1,105.68",
+      "haircut": "−8%"
+    },
+    {
+      "token": "NEIL",
+      "check": "live quote agrees within 6.5%",
+      "claim": "$799.75",
+      "lands": "$731.05",
+      "haircut": "−9%"
+    },
+    {
+      "token": "WEIRDCORE",
+      "check": "live quote agrees within 0.3%",
+      "claim": "$952.81",
+      "lands": "$891.52",
+      "haircut": "−6%"
+    }
+  ]
+}
