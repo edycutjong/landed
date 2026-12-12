@@ -274,7 +274,7 @@ export default function ProofPage() {
         <section className="pf-sec" aria-labelledby="tx">
           <h2 id="tx">Real transactions</h2>
           {receipts.length > 0 && !receipts.some((r) => r.kind === "reclaim") ? (
-            <p className="pf-note">No Reclaim has been signed yet, and none of the transactions below was signed through the app's own Sell button unless its receipt says so.</p>
+            <p className="pf-note">No Reclaim has been signed yet, and none of the transactions below was signed through the app&rsquo;s own Sell button unless its receipt says so.</p>
           ) : null}
           {receipts.length === 0 ? (
             <div className="pf-empty">
