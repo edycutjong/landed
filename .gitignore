@@ -22,3 +22,5 @@ graphify-out/
 id.json
 *keypair*.json
 *-key.json
+test-results/
+playwright-report/

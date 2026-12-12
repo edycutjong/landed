@@ -1,0 +1,108 @@
+// Paste a wallet → the slip → watch-only gate (I7) → connect → Sell sheet: five checks, Sign enabled only after the
+// mainnet simulation passed (I3) → the wallet signs exactly the simulated bytes → the receipt stub.
+//
+// Every /api/* response is replayed from a HAR recorded live (scan, pools, Jupiter quotes, the sell build and its
+// mainnet simulation). The wallet is a test double that exposes the public address only and returns the transaction
+// unsigned; /api/send and /api/receipt are therefore STUBBED (no key, nothing is broadcast): the stubbed receipt reports
+// the recorded route quote as landed. Real receipts come only from signed mainnet transactions (receipts/).
+import { expect, test, type Page } from "@playwright/test";
+import { PublicKey } from "@solana/web3.js";
+
+const ADDR = "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2";
+const HAR = "fixtures/e2e/slip-sell.har";
+const RECORD = !!process.env.RECORD;
+
+async function replay(page: Page) {
+  await page.routeFromHAR(HAR, { url: "**/api/**", update: RECORD, updateContent: "embed", notFound: "abort" });
+}
+
+async function mockWallet(page: Page) {
+  const pk = Array.from(new PublicKey(ADDR).toBytes());
+  await page.addInitScript(
+    ({ ADDR, pk }) => {
+      const account = { address: ADDR, publicKey: new Uint8Array(pk), chains: ["solana:mainnet"], features: ["solana:signTransaction"], label: "E2E" };
+      const wallet = {
+        version: "1.0.0",
+        name: "E2E Wallet",
+        icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiLz4=",
+        chains: ["solana:mainnet"],
+        accounts: [] as unknown[],
+        features: {
+          "standard:connect": { version: "1.0.0", connect: async () => ((wallet.accounts = [account]), { accounts: [account] }) },
+          "standard:disconnect": { version: "1.0.0", disconnect: async () => {} },
+          "standard:events": { version: "1.0.0", on: () => () => {} },
+          "solana:signTransaction": {
+            version: "1.0.0",
+            supportedTransactionVersions: ["legacy", 0],
+            signTransaction: async (...inputs: Array<{ transaction: Uint8Array }>) => inputs.map((i) => ({ signedTransaction: i.transaction })),
+          },
+        },
+      };
+      const reg = ({ register }: { register: (w: unknown) => void }) => register(wallet);
+      window.addEventListener("wallet-standard:app-ready", (e) => reg((e as CustomEvent).detail));
+      window.dispatchEvent(new CustomEvent("wallet-standard:register-wallet", { detail: reg }));
+    },
+    { ADDR, pk },
+  );
+}
+
+test("watch-only: Sell is off with the reason; the slip still paints from recorded CoinGecko data", async ({ page }) => {
+  await replay(page);
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Solana wallet address" }).fill(ADDR);
+  await page.locator("form button[type=submit]").click();
+  await expect(page).toHaveURL(new RegExp(`/w/${ADDR}$`), { timeout: 30_000 });
+  await expect(page.getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
+  const row = page.locator("#b-thin .row").first();
+  await row.locator("summary").first().click();
+  await expect(row.locator("button.btn.sell")).toBeDisabled();
+  await expect(row.getByText("Watch-only: connect Evi9…bcM2 to act")).toBeVisible();
+});
+
+test("connected as the scanned wallet: simulate, then sign the simulated bytes, then the receipt", async ({ page }) => {
+  await replay(page);
+  await mockWallet(page);
+  let built: { message: string } | null = null;
+  let sentMessage: string | null = null;
+  page.on("response", async (r) => {
+    if (r.url().endsWith("/api/sell/build")) built = await r.json();
+  });
+  await page.route("**/api/send", async (route) => {
+    const body = route.request().postDataJSON();
+    const { VersionedTransaction } = await import("@solana/web3.js");
+    sentMessage = Buffer.from(VersionedTransaction.deserialize(Buffer.from(body.tx, "base64")).message.serialize()).toString("base64");
+    await route.fulfill({ json: { ok: true, signature: "E2E".repeat(29), resimulated: false } });
+  });
+  await page.route("**/api/receipt", async (route) => {
+    const { signature, expect: e } = route.request().postDataJSON();
+    await route.fulfill({
+      json: {
+        status: "landed",
+        receipt: { signature, kind: "sell", owner: ADDR, outMint: e.outputMint, outDecimals: e.outDecimals, predictedOut: e.predictedOut, routeQuoteOut: e.routeQuoteOut, routeMinOut: e.minOut, landedOut: e.routeQuoteOut, landedOutUi: Number(e.routeQuoteOut) / 10 ** e.outDecimals, networkFeeLamports: 5000, ataRentLamports: 0, rent: { locked: "0", returned: "0", created: [], closed: [] }, fill: true, deltaPct: null, routeDeltaPct: 0, usd: {}, slot: 1, time: null, err: null },
+      },
+    });
+  });
+
+  test.setTimeout(RECORD ? 300_000 : 90_000);
+  await page.goto(`/w/${ADDR}`);
+  await expect(page.getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
+  // rows settle once every route check is back (live, that is up to a minute through the Jupiter limiter)
+  await expect(page.getByText(/all quotes back after/)).toBeVisible({ timeout: RECORD ? 240_000 : 30_000 });
+  await page.getByRole("button", { name: "Connect E2E Wallet" }).click();
+  await expect(page.locator(".wallet-card .ok-line")).toContainText("Sell and Reclaim are on");
+
+  const row = page.locator("#b-thin .row").first();
+  await row.locator("summary").first().click();
+  await row.locator("button.btn.sell").click();
+  const sheet = page.locator("dialog.sheet[open]");
+  await expect(sheet.locator(".plain")).toContainText(/You send .* Expected to receive about .* Worst case/, { timeout: 30_000 });
+  const sign = sheet.getByRole("button", { name: "Sign and sell" });
+  await expect(sheet.locator(".step.ok")).toHaveCount(5, { timeout: 30_000 });
+  await expect(sign).toBeEnabled();
+  await sign.click();
+  await expect(sheet.locator(".rcpt-stamp")).toHaveText(/Matched · within 2%/i, { timeout: 20_000 });
+  expect(sentMessage).not.toBeNull();
+  expect(sentMessage).toBe(built!.message); // the wallet was handed exactly the simulated message
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".stub .tick")).toBeVisible();
+});

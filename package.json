@@ -20,7 +20,9 @@
     "sell": "tsx scripts/sell-cli.ts",
     "reclaim": "tsx scripts/reclaim-cli.ts",
     "receipt": "tsx scripts/receipt.ts",
-    "dev:live": "scripts/with-env.sh next dev -p 3101"
+    "dev:live": "scripts/with-env.sh next dev -p 3101",
+    "e2e": "playwright test",
+    "e2e:record": "RECORD=1 playwright test"
   },
   "dependencies": {
     "@coingecko/coingecko-typescript": "^9.1.0",
@@ -33,6 +35,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
