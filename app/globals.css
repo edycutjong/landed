@@ -2538,3 +2538,8 @@ input[type="range"]:active::-webkit-slider-thumb {
     margin: -4px -6px 0;
   }
 }
+
+/* P4 round 3: stub values ("09:00 UTC", "$3,419.03") stay on one line, as on the saved slip */
+.stub .num {
+  white-space: nowrap;
+}
