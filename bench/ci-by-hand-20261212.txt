@@ -17,3 +17,4 @@ Test files: 28
 Playwright: 2 tests on recorded fixtures; /api/send and /api/receipt are stubbed (nothing broadcast).
 Local Chromium via PW_CHROMIUM (the pinned 1259 build was not installed on this machine).
 vitest run at HEAD 2d40442 2026-12-12T07:58:55Z: 28 files, 284 passed
+vitest run at HEAD 3fd0824 2026-12-12T09:28:25Z: 30 files, 289 passed
