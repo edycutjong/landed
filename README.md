@@ -1,7 +1,8 @@
 # Landed
 
-**Paste a Solana wallet. CoinGecko's price × your balance is struck through; stamped beneath it is what selling into
-each token's own pool would actually land.**
+**Paste a Solana wallet. CoinGecko's price × your balance is struck through; stamped beneath it is our estimate of what
+selling into each token's own pool would land, each holding checked against a live Jupiter quote, and taken off the
+stamp when the two disagree by more than 10%.**
 
 **Live:** https://landed-slip.vercel.app — read-only, no wallet connection needed to scan.
 
@@ -47,9 +48,12 @@ A simulated mainnet run of both through the deployed app, for public wallets, is
 
 > Status: being built for the Superteam Long Tail hackathon (Consumer Apps). The day-0 probes are done: every data
 > source the app depends on was called live on Solana mainnet before any product code was written (K0 pass, K1 partial,
-> K4 pass, K5 fail). **Accuracy check (K2): PASS: 174 of 200 positions within 10% of a live route quote (87.0%)**, on
+> K4 pass, K5 fail: the "why is it stuck" evidence lines missed their coverage bar, so they were cut from the product).
+> **Accuracy check (K2): PASS: 174 of 200 positions within 10% of a live route quote (87.0%)**, on
 > holdout wallets, with the model config frozen and hashed before the run (`bench/PREDICTION.md`). Counting the 60
-> sampled positions that had no route as misses, the rate is 174 of 260 (66.9%). The first real sell (K3) is still to run.
+> sampled positions that had no route as misses, the rate is 174 of 260 (66.9%). On the same 200, CoinGecko's price minus
+> the pool fee alone was within 10% slightly more often (177), so the depth model does not yet beat that naive estimate
+> at full size (see "Limits"). The first real sell (K3) is still to run.
 > Results: [`docs/KILL-TEST.md`](docs/KILL-TEST.md) · how it was measured: [`docs/MODEL.md`](docs/MODEL.md) · raw rows: [`bench/`](bench/).
 
 ## Run it locally
