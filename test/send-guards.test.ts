@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { Keypair } from "@solana/web3.js";
 import { readFixture } from "./helpers";
-import { buildReceipt } from "../lib/receipt";
+import { buildReceipt, expiryVerdict } from "../lib/receipt";
+import { inside } from "../lib/keyfile";
 import { k3SendBlocker } from "../lib/k3-guard";
 import { base58Decode, parseSecret } from "../lib/keyfile";
 import { base58Encode } from "../lib/base58";
@@ -83,5 +84,29 @@ describe("keyfile formats (throwaway key generated here)", () => {
     expect(() => parseSecret(kp.publicKey.toBase58())).toThrow(/32 bytes, not 64 .*public address/);
     expect(() => parseSecret("[1,2,3]")).toThrow(/not 64 bytes/);
     expect(() => parseSecret("not a key!")).toThrow(/expected either a solana-keygen keyfile/);
+  });
+});
+
+describe("never landed: only after the finalized height passed the blockhash's last valid height and both re-reads are empty", () => {
+  it("slow but still valid → retry, never 'never landed'", () => {
+    expect(expiryVerdict({ finalizedHeight: 100, lastValidBlockHeight: 100, statusAfter: null, txAfter: null })).toBe("retry");
+    expect(expiryVerdict({ finalizedHeight: 99, lastValidBlockHeight: 100, statusAfter: null, txAfter: null })).toBe("retry");
+  });
+  it("expired and absent on both re-reads → never landed", () => {
+    expect(expiryVerdict({ finalizedHeight: 101, lastValidBlockHeight: 100, statusAfter: null, txAfter: null })).toBe("never-landed");
+  });
+  it("a late landing seen by either re-read wins", () => {
+    expect(expiryVerdict({ finalizedHeight: 150, lastValidBlockHeight: 100, statusAfter: { confirmationStatus: "confirmed" }, txAfter: null })).toBe("found");
+    expect(expiryVerdict({ finalizedHeight: 150, lastValidBlockHeight: 100, statusAfter: null, txAfter: { slot: 1 } })).toBe("found");
+  });
+});
+
+describe("repository containment", () => {
+  it("a child whose name starts with '..' is inside; '..' and '../x' are outside", () => {
+    expect(inside("/r/build/..k/key.json", "/r/build")).toBe(true);
+    expect(inside("/r/build/a/key.json", "/r/build")).toBe(true);
+    expect(inside("/r/build", "/r/build")).toBe(true);
+    expect(inside("/r/key.json", "/r/build")).toBe(false);
+    expect(inside("/r", "/r/build")).toBe(false);
   });
 });

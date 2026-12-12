@@ -95,3 +95,14 @@ export function buildReceipt(
     err: tx.meta?.err ?? null,
   };
 }
+
+/**
+ * Whether a signature that getTransaction cannot find can still land. Order matters (QA round 3): the FINALIZED block
+ * height must already be past the transaction's lastValidBlockHeight, and only THEN are the signature status and the
+ * transaction re-read; "never landed" needs both re-reads empty. Anything else is "retry".
+ */
+export function expiryVerdict(p: { finalizedHeight: number; lastValidBlockHeight: number; statusAfter: unknown; txAfter: unknown }): "never-landed" | "retry" | "found" {
+  if (p.statusAfter || p.txAfter) return "found";
+  if (!(p.finalizedHeight > p.lastValidBlockHeight)) return "retry";
+  return "never-landed";
+}

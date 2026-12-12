@@ -174,6 +174,8 @@ async function main() {
     if (!m.pick) fail("no position matches the material-haircut rule right now (10–30% modelled haircut, valid class, with a route)", 3);
     mint = m.pick.mint;
     extraPools = m.pick.pool ? [m.pick.pool] : [];
+    if (send && parsePlan(readFileSync(join(root, "receipts", "K3-PLAN.md"), "utf8"), "k3").candidates.some((c) => c.mint === mint))
+      fail(`the material rule picked ${m.pick.symbol}, a K3-PLAN mint; K3 must go through --plan k3 first (nothing sent)`);
   }
   if (!pred) pred = await predictSell(conn, { owner, mint, fraction, slippageBps, extraPools });
 

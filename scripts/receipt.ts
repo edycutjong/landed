@@ -7,10 +7,10 @@
 //   npx tsx scripts/receipt.ts <signature> --kind reclaim                                    (a Reclaim batch)
 //   options: --owner <wallet> (default: the fee payer) · --out <dir> (default receipts/) · --print (write nothing)
 import "./env";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { rpcConnection } from "../lib/pool-fee-rpc";
-import { buildReceipt } from "../lib/receipt";
+import { buildReceipt, expiryVerdict } from "../lib/receipt";
 import { OUT_DECIMALS } from "../lib/sell-appraisal";
 import { getTokensMulti } from "../lib/cg";
 import { repoRoot } from "../lib/keyfile";
@@ -28,7 +28,12 @@ async function main() {
 
   let pred: any = null;
   const pf = args.values.get("prediction");
+  if (pf && kind === "reclaim") fail("--prediction is for a Sell; a Reclaim receipt is written by reclaim-cli, or with --kind reclaim alone");
   if (pf) pred = JSON.parse(readFileSync(resolve(pf), "utf8"));
+  // the plan's own broadcast signature, when it has one, is the only signature its receipt may describe
+  if (pred?.sent?.signature && pred.sent.signature !== sig) fail(`${pf} was broadcast as ${pred.sent.signature}, not ${sig}; use that signature`);
+  const existingFile = pf ? resolve(pf).replace(/\.plan\.json$/, ".receipt.json") : null;
+  const existing = existingFile && existsSync(existingFile) ? JSON.parse(readFileSync(existingFile, "utf8")) : null;
   const outMint: string = kind === "reclaim" ? WSOL_MINT : pred?.prediction?.appraisal?.outputMint ?? args.values.get("out-mint") ?? "";
   if (!outMint) fail("need --prediction or --out-mint to know which token landed");
   const outDecimals = OUT_DECIMALS[outMint];
@@ -39,12 +44,16 @@ async function main() {
   if (!tx) {
     // Not on chain. If its blockhash has expired it can never land: write a "never landed" receipt (not a fill), which
     // is what unblocks the K3 guard after a broadcast that did not make it. Otherwise it may still land: wait.
-    const status = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0];
     const lvbh: number | undefined = pred?.build?.lastValidBlockHeight;
-    const height = await conn.getBlockHeight("confirmed");
-    if (status) fail(`transaction ${sig} has status ${JSON.stringify(status.confirmationStatus)} but is not readable yet; retry in a minute`);
     if (lvbh === undefined) fail(`transaction ${sig} not found and no blockhash expiry is known (no --prediction plan); check https://solscan.io/tx/${sig}`);
-    if (height <= lvbh) fail(`transaction ${sig} not found yet; it can still land until block height ${lvbh} (now ${height}). Retry in a minute`);
+    // finalized height first; only then re-read status and transaction (a late landing cannot slip between the reads)
+    const height = await conn.getBlockHeight("finalized");
+    const statusAfter = height > lvbh ? (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0] : null;
+    const txAfter = height > lvbh && !statusAfter ? await conn.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }) : null;
+    const verdict = expiryVerdict({ finalizedHeight: height, lastValidBlockHeight: lvbh, statusAfter, txAfter });
+    if (verdict === "found") fail(`transaction ${sig} is on chain now (status ${JSON.stringify((statusAfter as { confirmationStatus?: string } | null)?.confirmationStatus ?? "found")}); run this command again to write its receipt`);
+    if (verdict === "retry") fail(`transaction ${sig} not found yet; it can still land until block height ${lvbh} (finalized now ${height}). Retry in a minute`);
+    if (existing?.fill === true) fail(`${existingFile} already records a landed fill; not overwriting it with "never landed" (RPC lag?)`);
     const never = { signature: sig, kind, fill: false, neverLanded: true, err: `not found; blockhash expired (block height ${height} > last valid ${lvbh})`, checkedAt: new Date().toISOString(), prediction: pf ?? null };
     const file = pf ? resolve(pf).replace(/\.plan\.json$/, ".receipt.json") : join(args.values.get("out") ?? join(root, "receipts"), `${kind}-${sig.slice(0, 8)}.receipt.json`);
     writeOut(file, never);
@@ -61,6 +70,7 @@ async function main() {
   } catch {
     price = null;
   }
+  if (existing?.fill === true && (tx.meta?.err ?? null) !== null) fail(`${existingFile} already records a landed fill; not overwriting it with a failed one (RPC lag?)`);
   const r = buildReceipt(tx as never, {
     kind,
     outMint,

@@ -4,7 +4,7 @@
 // Refuses a keyfile inside the repository (resolved through symlinks), so a key can never be committed by accident,
 // and refuses one readable by other users.
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { dirname, join, relative, isAbsolute, resolve } from "node:path";
+import { dirname, join, relative, isAbsolute, resolve, sep } from "node:path";
 import { Keypair } from "@solana/web3.js";
 import { base58Decode } from "./base58";
 export { base58Decode } from "./base58";
@@ -20,9 +20,10 @@ export function repoRoot(start = __dirname): string {
   }
 }
 
-const inside = (child: string, parent: string) => {
+export const inside = (child: string, parent: string) => {
   const r = relative(parent, child);
-  return r === "" || (!r.startsWith("..") && !isAbsolute(r));
+  // "..k/key" is INSIDE (a child named "..k"); only ".." itself or a "../" prefix leaves the parent
+  return r === "" || (r !== ".." && !r.startsWith(".." + sep) && !r.startsWith("../") && !isAbsolute(r));
 };
 
 /** Throws unless `path` is a keyfile we are willing to read. Returns the resolved real path. */
