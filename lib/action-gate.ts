@@ -8,6 +8,8 @@ import { short } from "./format";
 /** Slippage limits offered in the app (bps). 200 is the CLIs' default (P1d). */
 export const SLIPPAGE_CHOICES = [50, 100, 200, 300, 500] as const;
 export const DEFAULT_SLIPPAGE_BPS = 200;
+/** Reclaim accounts per app round, largest deposits first: keeps the build + parallel simulation within a few seconds. */
+export const RECLAIM_APP_MAX = 130;
 
 export type Gate =
   | { kind: "none"; canAct: false; text: string }

@@ -1613,6 +1613,15 @@ input[type="range"]:active::-webkit-slider-thumb {
   text-transform: uppercase;
   margin-bottom: 8px;
 }
+.rcpt-brand {
+  float: right;
+  font-family: var(--font-body, inherit);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--muted);
+  margin-top: 3px;
+}
 .rcpt-title .data {
   letter-spacing: 0.04em;
 }

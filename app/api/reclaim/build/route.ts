@@ -3,6 +3,7 @@
 // pre-simulated (a batch that fails is split until the account that refuses is named and left open). Returns unsigned
 // bytes per batch; the browser asks /api/simulate for the batch it is about to sign (I3).
 import { NextResponse } from "next/server";
+import { RECLAIM_APP_MAX } from "@/lib/action-gate";
 import { parseAddress } from "@/lib/address";
 import { rpcConnection } from "@/lib/pool-fee-rpc";
 import { prepareReclaim } from "@/lib/sell-tx";
@@ -13,7 +14,6 @@ export const maxDuration = 60;
 
 /** Accounts per request (5 full batches): a wallet with hundreds of empties is reclaimed in rounds, largest deposits
  * first, so one request stays well inside the function time limit. */
-const RECLAIM_APP_MAX = 130;
 
 export async function POST(req: Request) {
   const body = await readJson(req);

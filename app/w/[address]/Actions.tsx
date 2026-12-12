@@ -10,7 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { VersionedTransaction } from "@solana/web3.js";
-import { actionGate, canSign, DEFAULT_SLIPPAGE_BPS, SLIPPAGE_CHOICES, type Gate } from "@/lib/action-gate";
+import { actionGate, canSign, DEFAULT_SLIPPAGE_BPS, RECLAIM_APP_MAX, SLIPPAGE_CHOICES, type Gate } from "@/lib/action-gate";
 import { amount, short, signedPct, sol, usd, utc } from "@/lib/format";
 import type { SimulationOutcome } from "@/lib/types";
 
@@ -223,7 +223,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
     <dialog ref={ref} className="sheet" aria-labelledby="sheet-title" onClose={onClose} onCancel={onClose}>
       <div className="sheet-head">
         <h2 id="sheet-title">{title}</h2>
-        <button type="button" className="sheet-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="sheet-x" aria-label="Close" onClick={() => (ref.current?.open ? ref.current.close() : onClose())}>
           ×
         </button>
       </div>
@@ -489,7 +489,7 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
       {rc ? null : <Slippage value={slippageBps} onChange={setSlippageBps} disabled={phase === "signing" || phase === "confirming"} />}
 
       {rc ? (
-        <ReceiptCard receipt={rc} outLabel={outL} predictedLabel="we predicted (pool maths)" resimulated={sent?.resimulated} record={appRecord(b as Extract<SellBuild, { ok: true }>, sim!, sent!, rc)} claimUsd={s?.claimUsd} outPriceUsd={s?.outPriceUsd} symbol={s?.symbol} />
+        <ReceiptCard receipt={rc} outLabel={outL} predictedLabel="we predicted" resimulated={sent?.resimulated} record={appRecord(b as Extract<SellBuild, { ok: true }>, sim!, sent!, rc)} claimUsd={s?.claimUsd} outPriceUsd={s?.outPriceUsd} symbol={s?.symbol} />
       ) : (
         <div className="sign-row">
           {req.preview || !ctx.gate.canAct ? (
@@ -507,7 +507,7 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
                     : verdict.why === "working"
                       ? phase === "build" || phase === "sim"
                         ? "simulating before you can sign"
-                        : ""
+                        : "finishing…"
                       : verdict.why}
               </span>
             </>
@@ -642,7 +642,9 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
     );
   const back = b.batches.reduce((t, x) => t + Number(x.lamports), 0);
   const n = b.batches.reduce((t, x) => t + x.accounts.length, 0);
-  const landed = Object.values(done).filter((x): x is ReceiptJson => typeof x !== "string");
+  const finished = Object.values(done).filter((x): x is ReceiptJson => typeof x !== "string");
+  const landed = finished.filter((r) => r.fill);
+  const failedOnChain = finished.filter((r) => !r.fill);
   return (
     <div className="flow">
       <p className="plain">
@@ -650,7 +652,7 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
       </p>
       {b.remaining > 0 ? (
         <p className="hint">
-          This round takes the {b.chosen} with the largest deposits of {b.closable} closable. After these land, Reclaim again for the next {Math.min(130, b.remaining)}.
+          This round takes the {b.chosen} with the largest deposits of {b.closable} closable. After these land, Reclaim again for the next {Math.min(RECLAIM_APP_MAX, b.remaining)}.
         </p>
       ) : null}
       <p className="hint">
@@ -734,6 +736,19 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
           </button>
         ) : null}
       </div>
+      {failedOnChain.length ? (
+        <p className="failure" role="alert">
+          {failedOnChain.length} batch{failedOnChain.length === 1 ? "" : "es"} failed on chain and closed nothing (network fee only):{" "}
+          {failedOnChain.map((r, i) => (
+            <span key={r.signature}>
+              {i ? " · " : ""}
+              <a href={explorer(r.signature)} target="_blank" rel="noopener">
+                {short(r.signature, 4)} ↗
+              </a>
+            </span>
+          ))}
+        </p>
+      ) : null}
       {landed.length ? (
         <ReceiptCard
           receipt={{
@@ -763,7 +778,7 @@ export function matched(r: Pick<ReceiptJson, "predictedOut" | "landedOut" | "fil
   return (d < BigInt(0) ? -d : d) * BigInt(100) <= BigInt(MATCH_TOLERANCE_PCT) * p;
 }
 
-function ReceiptCard({
+export function ReceiptCard({
   receipt: r,
   outLabel,
   predictedLabel,
@@ -791,7 +806,8 @@ function ReceiptCard({
   useEffect(() => {
     // a block body: scrollIntoView returns a Promise in current Chromium, and an effect must not return one
     const el = ref.current;
-    if (el && typeof el.scrollIntoView === "function") void el.scrollIntoView({ block: "center", behavior: "smooth" });
+    const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (el && typeof el.scrollIntoView === "function") void el.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   }, []);
   const pred = raw(r.predictedOut, r.outDecimals);
   const route = raw(r.routeQuoteOut, r.outDecimals);
@@ -805,7 +821,7 @@ function ReceiptCard({
     ...(route !== null ? ([["Jupiter quoted", `${amount(route)} ${outLabel}`]] as Array<[string, string]>) : []),
     [reclaim ? "came back" : "landed", `${amount(r.landedOutUi)} ${outLabel}`, "landed"],
     ...(landedUsd !== null && !reclaim ? ([[`worth, at CoinGecko's ${outLabel} price`, `≈ ${usd(landedUsd)}`]] as Array<[string, string]>) : []),
-    ...(delta !== null ? ([[reclaim ? "difference" : "vs our prediction", signedPct(delta / 100, 2)]] as Array<[string, string]>) : []),
+    ...(delta !== null ? ([[reclaim ? "vs deposits read" : "vs our prediction", signedPct(delta / 100, 2)]] as Array<[string, string]>) : []),
     [batches && batches > 1 ? `network fees (${batches} transactions)` : "network fee", `${sol(r.networkFeeLamports, 6)} SOL`],
     ...(r.kind === "sell" && Number(r.rent.returned) > 0 ? ([["account deposit back", `${sol(Number(r.rent.returned), 5)} SOL`]] as Array<[string, string]>) : []),
   ];
@@ -824,14 +840,18 @@ function ReceiptCard({
       : "Failed on chain · nothing sold"
     : ok === true
       ? reclaim
-        ? "Deposits returned in full"
+        ? BigInt(r.landedOut) >= BigInt(r.predictedOut ?? "0")
+          ? "Deposits returned in full"
+          : `Deposits returned · within ${MATCH_TOLERANCE_PCT}%`
         : (
             <>
               Matched our prediction<small> · within {MATCH_TOLERANCE_PCT}%</small>
             </>
           )
       : ok === false
-        ? `Off our prediction by ${signedPct(delta !== null ? delta / 100 : null, 2)}`
+        ? reclaim
+          ? `Differs from the deposits read by ${signedPct(delta !== null ? delta / 100 : null, 2)}`
+          : `Off our prediction by ${signedPct(delta !== null ? delta / 100 : null, 2)}`
         : "Landed";
   const sigs = signatures ?? [r.signature];
   return (
@@ -841,6 +861,7 @@ function ReceiptCard({
       <div className="rcpt-body">
         <figcaption className="rcpt-title">
           Receipt <span className="data">No. {r.signature.slice(0, 6).toUpperCase()}</span>
+          <span className="rcpt-brand">landed · landed-slip.vercel.app</span>
         </figcaption>
         {r.fill ? (
           <p className="rcpt-hero">
@@ -850,16 +871,27 @@ function ReceiptCard({
               </>
             ) : claimUsd && landedUsd !== null ? (
               <>
-                CoinGecko said <s className="num">{usd(claimUsd)}</s> · you got <span className="num">{usd(landedUsd)}</span>
+                CoinGecko said <s className="num">{usd(claimUsd)}</s> · you got <span className="num">≈&nbsp;{usd(landedUsd)}</span>
               </>
             ) : (
               <>
                 You got <span className="num">{amount(r.landedOutUi)} {outLabel}</span>
               </>
             )}
-            {vsClaim !== null && !reclaim ? (
+            {!reclaim ? (
               <span className="rcpt-sub">
-                {vsClaim < 0 ? `${signedPct(vsClaim, 1).replace(/^[−-]/, "")} less than the price shown for ${symbol ?? "it"}` : `${signedPct(vsClaim, 1)} vs the price shown for ${symbol ?? "it"}`}, and {ok ? "exactly what we predicted before you signed" : "not what we predicted"}.
+                {[
+                  landedUsd !== null ? `Paid in ${outLabel}: ${amount(r.landedOutUi)} ${outLabel}, valued at CoinGecko's ${outLabel} price` : null,
+                  vsClaim !== null ? (vsClaim < 0 ? `${signedPct(vsClaim, 1).replace(/^[−-]/, "")} less than the value shown for ${symbol ?? "it"}` : `${signedPct(vsClaim, 1).replace(/^\+/, "")} more than the value shown for ${symbol ?? "it"}`) : null,
+                  ok === true && delta !== null
+                    ? `${Math.abs(delta) < 0.005 ? "the same as" : `${signedPct(delta / 100, 2)} from`} what we predicted before you signed`
+                    : ok === false && delta !== null
+                      ? `${signedPct(delta / 100, 2)} off what we predicted before you signed`
+                      : null,
+                ]
+                  .filter(Boolean)
+                  .join("; ")}
+                .
               </span>
             ) : null}
           </p>
@@ -872,7 +904,7 @@ function ReceiptCard({
             </div>
           ))}
         </dl>
-        <div className={`rcpt-stamp ${r.fill && ok ? "ok" : "off"}`} style={{ animationDelay: `${180 + lines.length * 110}ms` }}>
+        <div role="status" className={`rcpt-stamp ${r.fill && ok ? "ok" : "off"}`} style={{ animationDelay: `${180 + lines.length * 110}ms` }}>
           {stamp}
         </div>
         <p className="rcpt-foot">
