@@ -99,7 +99,7 @@ const OVERLAY = String.raw`(() => {
     k.style.left = x + 'px'; k.style.top = y + 'px'; ui.appendChild(k); setTimeout(() => k.remove(), 1200);
     B.mark('key', { keys: keys.join('+') });
   };
-  B.watchStart = () => { mount(); watch.classList.remove('off'); watch.classList.add('on'); B.mark('watch-start'); };
+  B.watchStart = () => { mount(); watch.querySelector('b').textContent = '0.0 s'; watch.querySelector('i').textContent = 'video sped up here'; watch.classList.remove('off'); watch.classList.add('on'); B.mark('watch-start'); };
   B.watchStop = (done) => { stopWatch(); if (watch && done) watch.querySelector('i').textContent = done; return watch ? watch.querySelector('b').textContent : ''; };
   B.watchHide = () => { if (!watch) return; watch.classList.add('off'); watch.classList.remove('on'); B.mark('watch-hide'); };
   B.clockStart = () => { if (watching || !watch) return; watchT0 = now(); watching = true; B.mark('clock-start'); tick(); };
