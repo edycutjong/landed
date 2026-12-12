@@ -17,3 +17,43 @@ describe("ARCHITECTURE.md", () => {
     expect((doc.match(/```mermaid/g) ?? []).length).toBe(3);
   });
 });
+
+// docs/architecture.html (rendered to docs/architecture.png for the README) is drawn from the code as built:
+// every file, route, function and CoinGecko SDK method it names must still exist, or this fails.
+const html = readFileSync(join(ROOT, "docs/architecture.html"), "utf8");
+const lib = (f: string) => readFileSync(join(ROOT, "lib", f), "utf8");
+const visible = html.replace(/data-src="[^"]*"/g, ""); // label text only, not the per-node source list
+
+describe("docs/architecture.html", () => {
+  it("every node's source files exist", () => {
+    const srcs = [...html.matchAll(/data-src="([^"]*)"/g)].flatMap((m) => m[1].split(" ").filter(Boolean));
+    expect(new Set(srcs).size).toBeGreaterThan(20);
+    expect(srcs.filter((p) => !existsSync(join(ROOT, p)))).toEqual([]);
+  });
+  it("every file path in a label exists", () => {
+    const named = new Set([...visible.matchAll(/\b((?:lib|scripts)\/[a-z0-9-]+\.tsx?)\b/g)].map((m) => m[1]));
+    expect(named.size).toBeGreaterThanOrEqual(8);
+    expect([...named].filter((p) => !existsSync(join(ROOT, p)))).toEqual([]);
+  });
+  it("every route it names has a route.ts", () => {
+    const routes = new Set([...visible.matchAll(/\/api\/[a-z]+(?:\/[a-z]+)?/g)].map((m) => m[0]));
+    expect(routes.size).toBeGreaterThanOrEqual(6);
+    expect([...routes].filter((r) => !existsSync(join(ROOT, "app", r, "route.ts")))).toEqual([]);
+  });
+  it("every function it names is defined, and canSign() requires a passing simulation of the same bytes", () => {
+    const fns = new Set([...visible.matchAll(/\b([a-z][A-Za-z]+)\(\)/g)].map((m) => m[1]));
+    expect([...fns].sort()).toEqual(["appraise", "canSign", "quote", "swapInstructions"]);
+    const all = ["exit-model.ts", "action-gate.ts", "jupiter.ts"].map(lib).join("\n");
+    expect([...fns].filter((f) => !new RegExp(`export (async )?function ${f}\\(`).test(all))).toEqual([]);
+    expect(lib("action-gate.ts")).toMatch(/s\.sim\.messageB64 !== s\.messageB64/);
+  });
+  it("the CoinGecko methods on the CoinGecko card are the ones lib/cg.ts calls", () => {
+    for (const m of ["wallets.balances", "networks.tokens.multi", "networks.pools.multi", "networks.tokens.pools"]) {
+      expect(html).toContain(m);
+      expect(lib("cg.ts")).toContain(`onchain.${m}`);
+    }
+  });
+  it("the PNG the README embeds is checked in", () => {
+    expect(existsSync(join(ROOT, "docs/architecture.png"))).toBe(true);
+  });
+});

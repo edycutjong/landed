@@ -86,6 +86,14 @@ the CLIs only simulate, and `/proof` lists a transaction only once its signature
 
 </details>
 
+## Architecture
+
+![Landed architecture as built. Above a tear line, the slip only reads: the slip page sends a wallet address to server routes (lib/scan.ts, lib/cg.ts, lib/pool-fee-rpc.ts, lib/route-check.ts) that call CoinGecko, Solana RPC and Jupiter, and the exit model in the browser stamps what a sale would land ($3,005.84 struck, $2,773.41 stamped, on a real wallet). Below the tear: Sell or Reclaim, build, simulate and check, sign in the wallet, send and receipt.](docs/architecture.png)
+
+Two paths, split where the app's slip is torn: above the tear nothing can sign; below it the Sign button stays off until
+the exact bytes pass simulation, and `/api/send` re-checks whatever the wallet hands back. Drawn from the code as built; every file, route and function in it is checked by
+`test/architecture.test.ts`. Source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
 ## What was built from 1 Dec
 
 The hackathon window opened on 1 Dec; this repository's history starts at 11 Dec 20:38 UTC (12 Dec 03:38 in UTC+7) with the first
@@ -109,7 +117,7 @@ Not built: pitch deck, native/Seeker app, "why is it stuck" lines (cut, K5), spl
 npm ci
 cp .env.example .env.local   # a CoinGecko Pro API key (this build ran on a hackathon key: 500 requests a minute, 500,000 credits a month) + a Solana RPC URL
 npm run dev                  # http://localhost:3101
-npm test                     # 278 tests across 28 files (Vitest: unit, property-based, component, recorded fixtures)
+npm test                     # 284 tests across 28 files (Vitest: unit, property-based, component, recorded fixtures)
 npm run e2e                  # Playwright on recorded fixtures: needs `npm run build` first and a Chromium (npx playwright install chromium)
 ```
 
@@ -136,7 +144,7 @@ is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp 
 
 ## Tests and CI
 
-**278 tests in 28 files**, run on every push to `main` and every pull request, once the repository is public, by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
+**284 tests in 28 files**, run on every push to `main` and every pull request, once the repository is public, by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
 grep over the tracked files and gitleaks over a full clone, and the Playwright test on recorded fixtures (`/api/*` responses recorded from live mainnet and replayed from
 a HAR: watch-only gate, connect, build, simulate, the wallet is handed exactly the simulated message; `/api/send` and `/api/receipt` are
 stubbed, so nothing is broadcast and the receipt in that test is not from the chain). A fourth job
@@ -144,7 +152,7 @@ clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs 
 private GitHub Actions is off, so the same commands were run by hand, including in a clean clone; the dated log is
 `bench/ci-by-hand-20261212.txt`.)
 
-Architecture, with every box named after a real file: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+Architecture, with every box named after a real file (`test/architecture.test.ts` fails if one goes missing): [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [diagram above](#architecture).
 
 ## Limits (known so far)
 
