@@ -1,0 +1,40 @@
+{
+  "signature": "3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf",
+  "kind": "sell",
+  "owner": "8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP",
+  "outMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outDecimals": 6,
+  "predictedOut": "2984928",
+  "routeQuoteOut": "2984928",
+  "routeMinOut": "2925230",
+  "landedOut": "2984928",
+  "landedOutUi": 2.984928,
+  "networkFeeLamports": 5000,
+  "ataRentLamports": -754475,
+  "rent": {
+    "locked": "0",
+    "returned": "754475",
+    "created": [],
+    "closed": [
+      "3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5"
+    ]
+  },
+  "fill": true,
+  "deltaPct": 0,
+  "routeDeltaPct": 0,
+  "k3": {
+    "tolerancePct": 2,
+    "pass": true
+  },
+  "usd": {
+    "outPriceUsd": 0.998369536,
+    "predicted": 2.980061,
+    "landed": 2.980061,
+    "priceFetchedAt": "2026-12-12T04:02:46.412Z"
+  },
+  "slot": 480463428,
+  "time": "2026-12-12T04:02:01.000Z",
+  "err": null,
+  "prediction": "receipts/k3-PEPE-20261212T040155Z.plan.json",
+  "pricedBy": "CoinGecko tokens/multi price_usd of the output token at receipt time"
+}
