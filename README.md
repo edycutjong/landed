@@ -88,7 +88,7 @@ the CLIs only simulate, and `/proof` lists a transaction only once its signature
 
 ## Architecture
 
-![Landed architecture. Above a tear line, the browser sends only a wallet address to /api/scan (CoinGecko, Solana RPC); the exit model in the browser stamps $2,773.41 against CoinGecko's $3,005.84, and Jupiter quotes check the rows. Below it: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)
+![Landed architecture: a read-only appraisal above a tear line (the wallet address goes to /api/scan, which reads CoinGecko and Solana RPC; the exit model in the browser predicts $2,773.41 against CoinGecko's $3,005.84), and below it a gated Sell or Reclaim path: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)
 
 Sign stays off until the exact bytes pass simulation; `/api/send` then checks the build ticket and the simulation
 ticket, or re-simulates if the wallet edited the transaction. Every file, route and function in the figure is checked to exist by

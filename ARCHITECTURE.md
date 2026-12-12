@@ -56,8 +56,8 @@ flowchart LR
 - **Step 1 (`/api/scan`) paints the slip**; steps 2, 3 and 4 stream in after it and never delay the stamp. The model (`lib/exit-model.ts`) runs in the browser on the server's
   scan, with the class verdicts and error band from `lib/frozen.ts` (frozen and hashed before the accuracy check), so the sell
   slider is instant and sends no quote.
-- **The route never becomes the figure.** `lib/route-check.ts` asks Jupiter for a full-size quote per stamped position (then up to 30 unstamped ones worth
-  $1 or more); the model compares it and moves a position whose estimate and quote disagree by more than 10% onto a named line.
+- **The route never becomes the figure.** `lib/route-check.ts` asks Jupiter for a full-size quote per stamped position (then unstamped ones worth $1 or more
+  that only a route can decide: no pool data, a model-invalid class, or quoted in another token); the model compares it and moves a position whose estimate and quote disagree by more than 10% onto a named line.
 - **The CoinGecko key stays on the server.** `lib/cg.ts` is the only caller in the app (the day-0 probes in `scripts/b0/` call it directly); its limiter (`lib/limiter.ts`, ≤ 100 requests a
   minute across instances), a monthly budget and the per-network limit in `lib/ip-limit.ts` stop it rather than overspend a key
   shared with other apps. Scans are cached 10 minutes under salted-hash keys (`lib/scan-cache.ts`).
