@@ -21,11 +21,11 @@ import "./env";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PublicKey, type Keypair } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { rpcConnection } from "../lib/pool-fee-rpc";
 import { predictSell, readHolding, type SellPrediction } from "../lib/sell-appraisal";
-import { swapInstructions, quote as jupQuote, JupiterError } from "../lib/jupiter";
-import { buildSwapTx, simulateWithSnapshot, checkI2, assertSafeToSign, defaultWrapAndUnwrap, type I2Expect } from "../lib/build-tx";
+import { quote as jupQuote, JupiterError } from "../lib/jupiter";
+import { assertSafeToSign } from "../lib/build-tx";
+import { prepareSell, type PreparedSell } from "../lib/sell-tx";
 import { snapshotToJson } from "../lib/received";
 import { buildReceipt } from "../lib/receipt";
 import { loadKeyfile, repoRoot } from "../lib/keyfile";
@@ -213,24 +213,19 @@ async function main() {
   writeOut(base + ".plan.json", record);
 
   // ---- build + simulate + I2 ----
-  const ata = getAssociatedTokenAddressSync(new PublicKey(mint), new PublicKey(owner), false, new PublicKey(pred.holding.program)).toBase58();
-  if (pred.holding.account !== ata) fail(`the holding sits in ${pred.holding.account}, not the associated account ${ata}; Jupiter debits the ATA — move the tokens first`);
-  const holdsWsol = a.outputMint === WSOL_MINT ? !!(await readHolding(conn, owner, WSOL_MINT)) : false;
-  const wrapAndUnwrapSol = args.flags.has("unwrap") ? true : args.flags.has("no-unwrap") ? false : defaultWrapAndUnwrap(a.outputMint, holdsWsol);
-  const closeInput = fraction === 1 && !args.flags.has("no-close") ? { account: pred.holding.account, program: pred.holding.program } : undefined;
-  const ixs = await swapInstructions(pred.quote, owner, { wrapAndUnwrapSol });
-  const built = await buildSwapTx(conn, { owner, quote: pred.quote, ixs, closeInput });
-  const sim = await simulateWithSnapshot(conn, built.tx, built.lookupTables, { replaceBlockhash: !send });
-  const expect: I2Expect = {
-    owner,
-    inputMint: mint,
-    maxDebit: BigInt(pred.amountInRaw),
-    outputMint: a.outputMint,
-    minOut: BigInt(pred.quote.otherAmountThreshold),
-    feeLamports: sim.feeLamports,
-    closesInput: built.closesInput ? pred.holding.account : undefined,
-  };
-  const i2 = checkI2(sim.snapshot, expect);
+  // the same builder the app uses (lib/sell-tx.ts): swap-instructions → build → simulate → I2
+  let prepared: PreparedSell;
+  try {
+    prepared = await prepareSell(conn, pred, {
+      fraction,
+      noClose: args.flags.has("no-close"),
+      unwrap: args.flags.has("unwrap") ? true : args.flags.has("no-unwrap") ? false : undefined,
+      replaceBlockhash: !send,
+    });
+  } catch (e) {
+    fail((e as Error).message);
+  }
+  const { built, sim, expect, i2, wrapAndUnwrapSol } = prepared;
   const simulatedReceivedUi = Number(i2.received) / 10 ** (pred.outDecimals ?? 0);
   record.build = {
     wrapAndUnwrapSol,

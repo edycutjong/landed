@@ -12,10 +12,10 @@
 // · --record-fixture <name> (simulate only: the first batch's snapshot → fixtures/simulate/<name>.json)
 import "./env";
 import { join } from "node:path";
-import { PublicKey, type Keypair, type VersionedTransaction } from "@solana/web3.js";
+import { PublicKey, type Keypair } from "@solana/web3.js";
 import { rpcConnection } from "../lib/pool-fee-rpc";
-import { planReclaim, readTokenAccounts } from "../lib/reclaim";
-import { buildCloseTxs, simulateWithSnapshot, checkCloses, assertSafeToSign, type SimResult, type I1Report } from "../lib/build-tx";
+import { assertSafeToSign } from "../lib/build-tx";
+import { prepareReclaim } from "../lib/sell-tx";
 import { snapshotToJson } from "../lib/received";
 import { buildReceipt } from "../lib/receipt";
 import { loadKeyfile, repoRoot } from "../lib/keyfile";
@@ -25,7 +25,6 @@ import { parseArgs, rejectUnknown, stamp, writeOut, gitCommit, gitPush, confirmT
 const VALUED = ["owner", "max", "keyfile", "out", "record-fixture"];
 const FLAGS = ["send", "yes", "no-commit"];
 
-type Batch = { tx: VersionedTransaction; bytes: number; accounts: string[]; sim: SimResult; i1: I1Report };
 
 async function main() {
   const args = parseArgs(process.argv.slice(2), VALUED);
@@ -58,35 +57,17 @@ async function main() {
   const root = repoRoot();
   console.log(`${send ? "SEND" : "SIMULATE ONLY — nothing is signed or sent"} · owner ${owner}`);
 
-  // I1: fresh read, then plan
-  const accounts = await readTokenAccounts(conn, owner);
-  const plan = planReclaim(owner, accounts);
-  const chosen = plan.closable.slice(0, Number.isFinite(max) ? max : undefined);
+  // I1: fresh read → plan → batches, each simulated and I1-checked, failing batches bisected (lib/sell-tx.ts, shared with the app)
+  const { plan, accountsRead, chosen, batches: ok, refused, blockhash, lastValidBlockHeight } = await prepareReclaim(conn, owner, { max, replaceBlockhash: !send });
   const byReason = plan.notClosable.reduce<Record<string, number>>((m, x) => ((m[x.reason] = (m[x.reason] ?? 0) + 1), m), {});
   console.log(
-    `  read ${accounts.length} token accounts at ${plan.readAt}: ${plan.nonEmpty} hold tokens · ${plan.closable.length} empty and closable (${plan.lamports} lamports = ${plan.lamports / 1e9} SOL)` +
+    `  read ${accountsRead} token accounts at ${plan.readAt}: ${plan.nonEmpty} hold tokens · ${plan.closable.length} empty and closable (${plan.lamports} lamports = ${plan.lamports / 1e9} SOL)` +
       ` · ${plan.notClosable.length} empty but left alone ${JSON.stringify(byReason)}` +
       (chosen.length < plan.closable.length ? `\n  closing the ${chosen.length} holding the most lamports (--max)` : ""),
   );
   if (!chosen.length) {
     console.log("  nothing to close.");
     return;
-  }
-
-  // build → simulate → I1 post-check; bisect failing batches
-  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
-  const program = new Map(chosen.map((c) => [c.account, c.program]));
-  const ok: Batch[] = [];
-  const refused: Array<{ account: string; error: unknown }> = [];
-  const queue = buildCloseTxs(owner, chosen, blockhash).map((b) => b.accounts);
-  while (queue.length) {
-    const accs = queue.shift()!;
-    const [b] = buildCloseTxs(owner, accs.map((a) => ({ account: a, program: program.get(a)! })), blockhash);
-    const sim = await simulateWithSnapshot(conn, b.tx, [], { replaceBlockhash: !send });
-    const i1 = checkCloses(sim.snapshot, owner, accs, sim.feeLamports);
-    if (sim.ok && i1.ok) ok.push({ ...b, sim, i1 });
-    else if (accs.length === 1) refused.push({ account: accs[0], error: sim.ok ? i1.violations : sim.err });
-    else queue.unshift(accs.slice(0, Math.ceil(accs.length / 2)), accs.slice(Math.ceil(accs.length / 2)));
   }
   const lamports = ok.reduce((t, b) => t + BigInt(b.i1.lamportsReturned), BigInt(0));
   const fees = ok.reduce((t, b) => t + b.sim.feeLamports, BigInt(0));
@@ -102,7 +83,7 @@ async function main() {
     kind: "reclaim",
     mode: send ? "send" : "simulate",
     owner,
-    plan: { readAt: plan.readAt, tokenAccounts: accounts.length, nonEmpty: plan.nonEmpty, closable: plan.closable.length, closableLamports: plan.lamports, notClosable: plan.notClosable, chosen: chosen.length },
+    plan: { readAt: plan.readAt, tokenAccounts: accountsRead, nonEmpty: plan.nonEmpty, closable: plan.closable.length, closableLamports: plan.lamports, notClosable: plan.notClosable, chosen: chosen.length },
     predictedLamports: lamports.toString(),
     feesLamports: fees.toString(),
     batches: ok.map((b) => ({ accounts: b.accounts, bytes: b.bytes, unitsConsumed: b.sim.unitsConsumed, slot: b.sim.slot, i1: b.i1 })),

@@ -1,0 +1,106 @@
+// One Sell, built and checked the same way for the CLI (scripts/sell-cli.ts) and the app (/api/sell/build): the fresh
+// prediction (lib/sell-appraisal.ts) → Jupiter swap-instructions → lib/build-tx.ts → simulateTransaction → I2.
+// One Reclaim the same way for scripts/reclaim-cli.ts and /api/reclaim/build: a fresh RPC read (I1) → batches → each
+// batch simulated and checked; a failing batch is bisected until the account that refuses is named.
+import { Connection, PublicKey } from "@solana/web3.js";
+import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import {
+  buildCloseTxs,
+  buildSwapTx,
+  checkCloses,
+  checkI2,
+  defaultWrapAndUnwrap,
+  simulateWithSnapshot,
+  type BuiltTx,
+  type I1Report,
+  type I2Expect,
+  type I2Report,
+  type SimResult,
+} from "./build-tx";
+import { swapInstructions } from "./jupiter";
+import { WSOL_MINT } from "./mints";
+import { planReclaim, readTokenAccounts, type ReclaimPlan } from "./reclaim";
+import { readHolding, type SellPrediction } from "./sell-appraisal";
+
+export interface PreparedSell {
+  built: BuiltTx;
+  sim: SimResult;
+  expect: I2Expect;
+  i2: I2Report;
+  wrapAndUnwrapSol: boolean;
+}
+
+/**
+ * Build the swap for a prediction and simulate it. `replaceBlockhash: false` simulates the exact bytes that will be
+ * signed (the app, and the CLI with --send); `true` is for simulate-only runs. Throws when the transaction cannot be
+ * built at all (no route quote, holding outside the associated account, oversize); a failed simulation is returned,
+ * never thrown, so the caller can show why.
+ */
+export async function prepareSell(
+  conn: Connection,
+  pred: SellPrediction,
+  o: { fraction: number; noClose?: boolean; unwrap?: boolean; replaceBlockhash: boolean },
+): Promise<PreparedSell> {
+  const a = pred.appraisal;
+  if (!pred.quote || !a.outputMint) throw new Error(!pred.quote ? "no route quote at this size" : "no exit asset for this token");
+  const owner = pred.owner;
+  const ata = getAssociatedTokenAddressSync(new PublicKey(pred.mint), new PublicKey(owner), false, new PublicKey(pred.holding.program)).toBase58();
+  if (pred.holding.account !== ata) throw new Error(`the holding sits in ${pred.holding.account}, not the associated account ${ata}; Jupiter debits the associated account — move the tokens first`);
+  const holdsWsol = a.outputMint === WSOL_MINT ? !!(await readHolding(conn, owner, WSOL_MINT)) : false;
+  const wrapAndUnwrapSol = o.unwrap ?? defaultWrapAndUnwrap(a.outputMint, holdsWsol);
+  const closeInput = o.fraction === 1 && !o.noClose ? { account: pred.holding.account, program: pred.holding.program } : undefined;
+  const ixs = await swapInstructions(pred.quote, owner, { wrapAndUnwrapSol });
+  const built = await buildSwapTx(conn, { owner, quote: pred.quote, ixs, closeInput });
+  const sim = await simulateWithSnapshot(conn, built.tx, built.lookupTables, { replaceBlockhash: o.replaceBlockhash });
+  const expect: I2Expect = {
+    owner,
+    inputMint: pred.mint,
+    maxDebit: BigInt(pred.amountInRaw),
+    outputMint: a.outputMint,
+    minOut: BigInt(pred.quote.otherAmountThreshold),
+    feeLamports: sim.feeLamports,
+    closesInput: built.closesInput ? pred.holding.account : undefined,
+  };
+  return { built, sim, expect, i2: checkI2(sim.snapshot, expect), wrapAndUnwrapSol };
+}
+
+export interface ReclaimBatch {
+  tx: BuiltTx["tx"];
+  bytes: number;
+  accounts: string[];
+  sim: SimResult;
+  i1: I1Report;
+}
+
+export interface PreparedReclaim {
+  plan: ReclaimPlan;
+  /** Token accounts the fresh RPC read returned (Token + Token-2022). */
+  accountsRead: number;
+  chosen: ReclaimPlan["closable"];
+  batches: ReclaimBatch[];
+  refused: Array<{ account: string; error: unknown }>;
+  blockhash: string;
+  lastValidBlockHeight: number;
+}
+
+/** Fresh read → plan → batches, each simulated and I1-checked; failing batches bisected to name the refusing account. */
+export async function prepareReclaim(conn: Connection, owner: string, o: { max?: number; replaceBlockhash: boolean }): Promise<PreparedReclaim> {
+  const accounts = await readTokenAccounts(conn, owner);
+  const plan = planReclaim(owner, accounts);
+  const chosen = plan.closable.slice(0, o.max !== undefined && Number.isFinite(o.max) ? o.max : undefined);
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  const program = new Map(chosen.map((c) => [c.account, c.program]));
+  const batches: ReclaimBatch[] = [];
+  const refused: PreparedReclaim["refused"] = [];
+  const queue = chosen.length ? buildCloseTxs(owner, chosen, blockhash).map((b) => b.accounts) : [];
+  while (queue.length) {
+    const accs = queue.shift()!;
+    const [b] = buildCloseTxs(owner, accs.map((x) => ({ account: x, program: program.get(x)! })), blockhash);
+    const sim = await simulateWithSnapshot(conn, b.tx, [], { replaceBlockhash: o.replaceBlockhash });
+    const i1 = checkCloses(sim.snapshot, owner, accs, sim.feeLamports);
+    if (sim.ok && i1.ok) batches.push({ ...b, sim, i1 });
+    else if (accs.length === 1) refused.push({ account: accs[0], error: sim.ok ? i1.violations : sim.err });
+    else queue.unshift(accs.slice(0, Math.ceil(accs.length / 2)), accs.slice(Math.ceil(accs.length / 2)));
+  }
+  return { plan, accountsRead: accounts.length, chosen, batches, refused, blockhash, lastValidBlockHeight };
+}
