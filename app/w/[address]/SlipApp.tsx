@@ -1,0 +1,835 @@
+"use client";
+// The slip for one wallet. Paints from the server scan (steps 1, 3, 4), then streams in step 2 (deeper pools), step 8
+// (every token account: rent and the unpriced count) and the route check of every stamp-contributing position. The
+// model runs here in the browser (lib/slip-view.ts → lib/exit-model.ts) so the slider is instant and sends no quote.
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Attribution } from "../../_components/Attribution";
+import { buildView, quoteTargets, type AccountsInfo, type Row, type SlipView } from "@/lib/slip-view";
+import { amount, pct, short, signedPct, sol, usd, utc } from "@/lib/format";
+import { ROUTE_DISAGREE } from "@/lib/exit-model";
+import { SCAN_CAP } from "@/lib/normalize";
+import type { EmptyAccount, MeterEntry, Quote, Scan } from "@/lib/types";
+
+type ScanResp = { scan: Scan; solPriceUsd: number | null; serverMs: number };
+type AccountsResp = {
+  empties: EmptyAccount[];
+  emptiesTotal: number;
+  closableLamports: number;
+  closableCount: number;
+  inputAccountLamports: Record<string, { lamports: number; accounts: number }>;
+  nonZeroMints: string[];
+  totalAccounts: number;
+  readAt: string;
+};
+
+const QUOTE_CONCURRENCY = 3;
+const ROW_PAGE = 25;
+
+const subscribeRM = (f: () => void) => {
+  const m = window.matchMedia("(prefers-reduced-motion: reduce)");
+  m.addEventListener("change", f);
+  return () => m.removeEventListener("change", f);
+};
+function useReducedMotion() {
+  return useSyncExternalStore(subscribeRM, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
+}
+
+export function SlipApp({ address }: { address: string }) {
+  const t0 = useRef<number>(0);
+  const [scanResp, setScanResp] = useState<ScanResp | null>(null);
+  const [scanErr, setScanErr] = useState<string | null>(null);
+  const [deepen, setDeepen] = useState<"pending" | "done" | "failed">("pending");
+  const [acct, setAcct] = useState<AccountsResp | null>(null);
+  const [acctErr, setAcctErr] = useState<string | null>(null);
+  const [quotes, setQuotes] = useState<Map<string, Quote>>(() => new Map());
+  const [pending, setPending] = useState<Set<string>>(() => new Set());
+  const [fraction, setFraction] = useState(1);
+  const [paintMs, setPaintMs] = useState<number | null>(null);
+  const [routesDoneMs, setRoutesDoneMs] = useState<number | null>(null);
+  const [jupCalls, setJupCalls] = useState(0);
+  const requested = useRef(new Set<string>());
+  const queue = useRef<{ key: string; mint: string; amount: string; outputMint: string }[]>([]);
+  const running = useRef(0);
+
+  // 1. paint: steps 1, 3, 4
+  useEffect(() => {
+    t0.current = performance.now();
+    let dead = false;
+    fetch(`/api/scan?address=${address}`)
+      .then(async (r) => {
+        const body = await r.json();
+        if (dead) return;
+        if (!r.ok) setScanErr(body.error ?? `Scan failed (${r.status})`);
+        else setScanResp(body);
+      })
+      .catch((e) => !dead && setScanErr(`Scan failed: ${String(e).slice(0, 120)}`));
+    return () => {
+      dead = true;
+    };
+  }, [address]);
+
+  // time-to-slip: the first frame with a figure on it
+  useEffect(() => {
+    if (scanResp && paintMs === null) requestAnimationFrame(() => setPaintMs(Math.round(performance.now() - t0.current)));
+  }, [scanResp, paintMs]);
+
+  // 2. after the paint: step 2 (deeper pools) and step 8 (token accounts), in parallel; never delays the stamp
+  const painted = !!scanResp;
+  useEffect(() => {
+    if (!painted) return;
+    let dead = false;
+    fetch(`/api/deepen?address=${address}`)
+      .then(async (r) => {
+        const body = await r.json();
+        if (dead) return;
+        if (!r.ok || !body.scan) return setDeepen("failed");
+        setScanResp((prev) => (prev ? { ...prev, scan: body.scan } : prev));
+        setDeepen(body.scan.deepened ? "done" : "failed");
+      })
+      .catch(() => !dead && setDeepen("failed"));
+    fetch(`/api/token-accounts?address=${address}`)
+      .then(async (r) => {
+        const body = await r.json();
+        if (dead) return;
+        if (!r.ok) setAcctErr(body.error ?? "RPC read failed");
+        else setAcct(body);
+      })
+      .catch((e) => !dead && setAcctErr(String(e).slice(0, 120)));
+    return () => {
+      dead = true;
+    };
+  }, [painted, address]);
+
+  const scan = scanResp?.scan ?? null;
+  const accounts: AccountsInfo | null = useMemo(() => {
+    if (!acct || !scan) return null;
+    const listed = new Set(scan.positions.map((p) => p.mint));
+    return {
+      empties: acct.empties,
+      closable: { lamports: acct.closableLamports, count: acct.closableCount },
+      inputAccountLamports: acct.inputAccountLamports,
+      notInList: acct.nonZeroMints.filter((m) => !listed.has(m)).length,
+      totalAccounts: acct.totalAccounts,
+      readAt: acct.readAt,
+    };
+  }, [acct, scan]);
+
+  const view: SlipView | null = useMemo(
+    () => (scan ? buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, fraction, quotes, accounts) : null),
+    [scan, scanResp?.solPriceUsd, fraction, quotes, accounts],
+  );
+  const fullView = useMemo(
+    () => (scan ? (fraction === 1 ? view : buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, 1, quotes, accounts)) : null),
+    [scan, scanResp?.solPriceUsd, fraction, quotes, accounts, view],
+  );
+
+  // 3. route checks: every stamp-contributing position, largest first, at full size into the model pool's exit asset
+  const pumpRef = useRef<() => void>(() => {});
+  const pump = useCallback(() => pumpRef.current(), []);
+  useEffect(() => {
+    pumpRef.current = () => {
+    while (running.current < QUOTE_CONCURRENCY && queue.current.length) {
+      const job = queue.current.shift()!;
+      running.current++;
+      setJupCalls((n) => n + 1);
+      fetch(`/api/quote?mint=${job.mint}&amount=${job.amount}&outputMint=${job.outputMint}`)
+        .then((r) => r.json())
+        .then((q: Quote) => {
+          if (q && q.inputMint) setQuotes((m) => new Map(m).set(job.mint, q));
+        })
+        .catch(() => {
+          const q: Quote = { inputMint: job.mint, outputMint: job.outputMint, inRaw: job.amount, outRaw: null, outDecimals: 0, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: new Date().toISOString(), status: "unavailable", error: "network" };
+          setQuotes((m) => new Map(m).set(job.mint, q));
+        })
+        .finally(() => {
+          running.current--;
+          setPending((s) => {
+            const n = new Set(s);
+            n.delete(job.mint);
+            return n;
+          });
+          pumpRef.current();
+        });
+    }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fullView) return;
+    const targets = quoteTargets(fullView.rows);
+    let added = false;
+    for (const t of targets) {
+      const key = `${t.mint}:${t.amount}:${t.outputMint}`;
+      if (requested.current.has(key)) continue;
+      requested.current.add(key);
+      queue.current.push({ key, mint: t.mint, amount: t.amount, outputMint: t.outputMint });
+      added = true;
+    }
+    if (added) {
+      setPending((s) => {
+        const n = new Set(s);
+        for (const j of queue.current) n.add(j.mint);
+        return n;
+      });
+      pump();
+    }
+  }, [fullView, pump]);
+
+  useEffect(() => {
+    if (painted && deepen !== "pending" && pending.size === 0 && jupCalls > 0 && routesDoneMs === null)
+      setRoutesDoneMs(Math.round(performance.now() - t0.current));
+  }, [painted, deepen, pending.size, jupCalls, routesDoneMs]);
+
+  if (scanErr) {
+    return (
+      <div className="slip-wrap">
+        <div className="slip">
+          <div className="slip-main">
+            <SlipHead address={address} fetchedAt={null} />
+            <div className="failure" role="alert">
+              <strong>No slip: the scan failed.</strong>
+              <p style={{ margin: "6px 0 0" }}>{scanErr}</p>
+              <p style={{ margin: "6px 0 0" }} className="muted">
+                Nothing is shown from an older scan. <a href={`/w/${address}`}>Try again</a> or <Link href="/">paste another wallet</Link>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="result">
+      <div>
+        <SlipCard
+          address={address}
+          scan={scan}
+          view={view}
+          fraction={fraction}
+          deepen={deepen}
+          accounts={accounts}
+          acct={acct}
+          acctErr={acctErr}
+          pendingN={pending.size}
+          paintMs={paintMs}
+          routesDoneMs={routesDoneMs}
+        />
+        {view && scan ? (
+          <Buckets view={view} scan={scan} pending={pending} fraction={fraction} address={address} acct={acct} acctErr={acctErr} />
+        ) : null}
+        <footer className="footer">
+          <Attribution fetchedAt={scan ? utc(scan.fetchedAt) : undefined} endpoint="/onchain/wallets/{address}/balances · tokens/multi · pools/multi" />
+          <span>Routes checked with Jupiter quotes; token accounts read from Solana mainnet RPC.</span>
+        </footer>
+      </div>
+      <Rail
+        address={address}
+        scan={scan}
+        view={view}
+        fraction={fraction}
+        setFraction={setFraction}
+        acct={acct}
+        acctErr={acctErr}
+        jupCalls={jupCalls}
+        pendingN={pending.size}
+      />
+    </div>
+  );
+}
+
+function SlipHead({ address, fetchedAt, cached }: { address: string; fetchedAt: string | null; cached?: boolean }) {
+  return (
+    <>
+      <div className="slip-head">
+        <h1 className="slip-title">Appraisal slip</h1>
+        <span className="data muted" style={{ fontSize: 14 }}>
+          Solana mainnet
+        </span>
+      </div>
+      <dl className="slip-meta">
+        <dt>Wallet</dt>
+        <dd>
+          {short(address, 6)} <CopyButton text={address} label="Copy wallet address" />
+        </dd>
+        <dt>Priced</dt>
+        <dd>{fetchedAt ? `${utc(fetchedAt)}${cached ? " (cached scan, ≤ 10 min old)" : ""}` : "now…"}</dd>
+      </dl>
+    </>
+  );
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="copy"
+      aria-label={label}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1200);
+        });
+      }}
+    >
+      {done ? "copied" : "copy"}
+    </button>
+  );
+}
+
+function SlipCard(props: {
+  address: string;
+  scan: Scan | null;
+  view: SlipView | null;
+  fraction: number;
+  deepen: string;
+  accounts: AccountsInfo | null;
+  acct: AccountsResp | null;
+  acctErr: string | null;
+  pendingN: number;
+  paintMs: number | null;
+  routesDoneMs: number | null;
+}) {
+  const { address, scan, view, fraction, deepen, acct, acctErr, pendingN, paintMs, routesDoneMs } = props;
+  const reduced = useReducedMotion();
+  const s = view?.summary;
+  const claimStr = s ? usd(s.claimTotalUsd) : "";
+  const landsStr = s ? usd(s.landsTotalUsd) : "";
+
+  // the frozen moment: the claim is typed, struck, then the figure that lands is stamped
+  const [typed, setTyped] = useState(0);
+  const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
+  let stageEff: 0 | 1 | 2 | 3 = s && stage === 0 ? 1 : stage;
+  const [slammed, setSlammed] = useState(false);
+  const TYPE_STEPS = 13; // enough keystrokes for "$1,234,567.89"; a longer figure is shown whole once struck
+  const hasS = !!s;
+  useEffect(() => {
+    if (!hasS || reduced) return; // reduced motion: the final state is derived below
+    let i = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const id = setInterval(() => {
+      i++;
+      setTyped(i);
+      setStage((x) => (x === 0 ? 1 : x));
+      if (i >= TYPE_STEPS) {
+        clearInterval(id);
+        timers.push(setTimeout(() => setStage(2), 120));
+        timers.push(setTimeout(() => setStage(3), 620));
+      }
+    }, 34);
+    return () => {
+      clearInterval(id);
+      timers.forEach(clearTimeout);
+    };
+  }, [hasS, reduced]);
+
+  if (reduced) {
+    // prefers-reduced-motion: no typing, no strike draw, no slam; the figure still updates
+    stageEff = 3;
+  }
+  const slammedEff = reduced || slammed;
+  const lowGap = s && s.haircut !== null && s.haircut < 0.05;
+  const shownClaim = stageEff >= 2 ? claimStr : claimStr.slice(0, typed);
+  const band = view?.band;
+  const exclusions = s ? exclusionLines(view!, acct, acctErr) : [];
+
+  return (
+    <div className="slip-wrap">
+      <article className={`slip${stageEff === 3 && !slammedEff ? " thud" : ""}`} aria-labelledby="slip-h" aria-busy={!s}>
+        <div className="slip-main">
+          <SlipHead address={address} fetchedAt={scan?.fetchedAt ?? null} cached={scan?.cached} />
+          {s ? (
+            <p className="slip-total">
+              CoinGecko prices {fraction < 1 ? `${Math.round(fraction * 100)}% of each token in ` : ""}this wallet at{" "}
+              <span className="num">{usd(s.totalScannedClaimUsd)}</span> · appraised here: <span className="num">{usd(s.claimTotalUsd)}</span>
+            </p>
+          ) : null}
+
+          {lowGap && s ? (
+            <div className="lowgap">
+              <strong>No haircut found on the positions we could appraise.</strong>{" "}
+              {s.buckets.stuck.n > 0 ? `${s.buckets.stuck.n} token${s.buckets.stuck.n === 1 ? "" : "s"} can't be sold. ` : ""}
+              {s.rentBack.accounts > 0 ? `${sol(s.rentBack.lamports)} SOL of rent is waiting in ${s.rentBack.accounts} empty accounts. ` : ""}
+              <Link href="/#try">See a long-tail wallet →</Link>
+            </div>
+          ) : null}
+
+          <span className="slip-label" id="slip-h">
+            CoinGecko prices it at
+          </span>
+          <p className={`claim${stageEff >= 2 ? " struck" : ""}`} aria-label={s ? `CoinGecko prices it at ${claimStr}, struck through` : "counting"}>
+            {s ? shownClaim : ""}
+            {!s || stageEff === 1 ? <span className="caret" aria-hidden="true" /> : null}
+          </p>
+          {s ? <p className="claim-note">CoinGecko&rsquo;s price is right for a small trade; your size is the difference.</p> : null}
+
+          <span className="slip-label">About this would land</span>
+          <div className="stamp-zone" aria-live="polite">
+            {!s ? (
+              <p className="counting">
+                counting<span className="caret">…</span>
+              </p>
+            ) : stageEff === 3 ? (
+              <div
+                key={landsStr}
+                className={`stamp ${slammedEff ? "repress" : "slam"}`}
+                onAnimationEnd={() => setSlammed(true)}
+                aria-label={`About ${landsStr} would land`}
+              >
+                <span className="stamp-cap">lands</span>
+                <span className="stamp-fig">{landsStr}</span>
+              </div>
+            ) : (
+              <span className="visually-hidden">{`About ${landsStr} would land`}</span>
+            )}
+          </div>
+          {s && band ? (
+            band.label === "likely between" ? (
+              <p className="band">
+                likely between {usd(band.lo)} and {usd(band.hi)} <span className="muted">(error band from the bench of {band.benchDate})</span>
+              </p>
+            ) : band.label === "bench error range" ? (
+              <p className="band">
+                bench error range {usd(band.lo)} – {usd(band.hi)} <span className="muted">({band.benchDate})</span>
+              </p>
+            ) : (
+              <p className="band muted">
+                the bench error range on these positions ({usd(band.lo)} – {usd(band.hi)}) reaches CoinGecko&rsquo;s price, so the gap here is within the model&rsquo;s error
+              </p>
+            )
+          ) : null}
+
+          {s ? (
+            <section className="gap" aria-label="Where the gap goes">
+              <p className="gap-head">
+                <span className="num">{usd(s.gapUsd)}</span> stays on the page <span className="num muted">({pct(s.haircut)})</span>
+              </p>
+              <ul className="ledger">
+                <li>
+                  <span>CoinGecko&rsquo;s price vs this pool&rsquo;s own price, incl. fee</span>
+                  <span className="num">{usd(s.gapSplit.basisUsd)}</span>
+                </li>
+                <li>
+                  <span>selling this much into this pool (and the network fee)</span>
+                  <span className="num">{usd(s.gapSplit.sizeUsd)}</span>
+                </li>
+                {s.gapSplit.staleStratumUsd > 0 ? (
+                  <li className="sub">
+                    <span>of the gap, on tokens with no trade in 7 days</span>
+                    <span className="num">{usd(s.gapSplit.staleStratumUsd)}</span>
+                  </li>
+                ) : null}
+              </ul>
+              {exclusions.length ? (
+                <div className="excl">
+                  <h3>Not in the number</h3>
+                  <ul className="ledger">
+                    {exclusions.map((l) => (
+                      <li key={l.key}>
+                        <span>{l.href ? <a href={l.href}>{l.text}</a> : l.text}</span>
+                        <span className="num">{l.fig ?? ""}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+        <aside className="stub" aria-label="Receipt stub">
+          <span className="stub-title">Receipt</span>
+          <span>no sale yet</span>
+          {paintMs !== null ? <StubItem k="slip in" v={`${(paintMs / 1000).toFixed(1)} s`} /> : null}
+          {scan ? <StubItem k="CoinGecko calls" v={String(scan.meter.calls)} /> : null}
+          {s ? <StubItem k="routes checked" v={`${s.routeChecked.n}/${s.routeChecked.of}`} sub={pendingN ? "checking…" : routesDoneMs !== null ? `all in ${(routesDoneMs / 1000).toFixed(1)} s` : undefined} /> : null}
+          {s ? <StubItem k="deeper pools" v={deepen === "pending" ? "looking…" : deepen === "done" ? "checked" : "unavailable"} /> : null}
+        </aside>
+      </article>
+    </div>
+  );
+}
+
+function StubItem({ k, v, sub }: { k: string; v: string; sub?: string }) {
+  return (
+    <span className="stub-item">
+      <span>{k}</span>
+      <span className="num">{v}</span>
+      {sub ? <span>{sub}</span> : null}
+    </span>
+  );
+}
+
+type ExLine = { key: string; text: string; fig?: string; href?: string };
+
+function exclusionLines(view: SlipView, acct: AccountsResp | null, acctErr: string | null): ExLine[] {
+  const s = view.summary;
+  const L: ExLine[] = [];
+  const e = s.excluded;
+  if (s.dust.n) L.push({ key: "dust", text: `${s.dust.n} too-small positions: CoinGecko prices them at ${usd(s.dust.claimUsd)}, up to ${usd(s.dust.netUsd)} would land`, href: "#x-dust" });
+  if (e.unresolved.n) L.push({ key: "unres", text: `${e.unresolved.n} tokens we could not price (pool data incomplete)`, fig: usd(e.unresolved.claimUsd), href: "#x-unresolved" });
+  if (s.buckets.stuck.n) L.push({ key: "stuck", text: `${s.buckets.stuck.n} tokens CoinGecko prices but nobody can sell`, fig: usd(s.buckets.stuck.claimUsd), href: "#b-stuck" });
+  const ro = e["model-invalid"].n + e["route-only"].n;
+  if (ro) L.push({ key: "ro", text: `${ro} priced by route only / not in the CoinGecko number`, fig: usd(e["model-invalid"].claimUsd + e["route-only"].claimUsd), href: "#x-route-only" });
+  if (e["other-quote"].n) L.push({ key: "oq", text: `${e["other-quote"].n} exit is another token`, fig: usd(e["other-quote"].claimUsd), href: "#x-other-quote" });
+  if (e["route-disagrees"].n) L.push({ key: "rd", text: `${e["route-disagrees"].n} route check disagrees (model and route more than ${Math.round(ROUTE_DISAGREE * 100)}% apart)`, fig: usd(e["route-disagrees"].claimUsd), href: "#x-route-disagrees" });
+  if (e["pool-above-price"].n) L.push({ key: "pa", text: `${e["pool-above-price"].n} pool prices the token more than 10% above CoinGecko; depth not trusted`, fig: usd(e["pool-above-price"].claimUsd), href: "#x-pool-above-price" });
+  if (e["not-appraised"].n) L.push({ key: "na", text: `${e["not-appraised"].n} no pool data found; not appraised`, fig: usd(e["not-appraised"].claimUsd), href: "#x-not-appraised" });
+  if (s.beyondCap) L.push({ key: "cap", text: `${s.beyondCap} more positions beyond the ${SCAN_CAP}-position scan cap` });
+  if (s.notScanned) L.push({ key: "ns", text: `${s.notScanned} holdings past CoinGecko's balances list cap, not scanned` });
+  if (s.cgUnpriced) L.push({ key: "unp", text: `${s.cgUnpriced} tokens CoinGecko does not price${acct ? "" : " (so far)"}`, href: "#x-unpriced" });
+  if (acctErr) L.push({ key: "rent-x", text: "rent to reclaim: unavailable (the RPC read failed)" });
+  else if (!acct) L.push({ key: "rent-w", text: "checking rent and unpriced accounts…" });
+  else if (s.rentBack.accounts) L.push({ key: "rent", text: `+ ${sol(s.rentBack.lamports)} SOL rent back if you close ${s.rentBack.accounts} accounts (never added to the stamp)`, href: "#b-rent" });
+  return L;
+}
+
+const BADGE = (r: Row, pending: Set<string>, fraction: number): { text: string; cls: string } => {
+  const a = r.a;
+  if (pending.has(r.pos.mint) && !a.exitAsset) return { text: "checking against live routes…", cls: "checking" };
+  if (a.exitAsset) return { text: "already landed", cls: "ok" };
+  if (a.routeBadge === "route-checked") {
+    if (a.errorVsQuote !== undefined && a.errorVsQuote !== null) {
+      const t = Math.abs(a.errorVsQuote) <= ROUTE_DISAGREE ? `route agrees within ${pct(Math.abs(a.errorVsQuote))}` : `route differs by ${pct(Math.abs(a.errorVsQuote))}`;
+      return { text: fraction < 1 ? `${t} · checked at 100% only` : t, cls: Math.abs(a.errorVsQuote) <= ROUTE_DISAGREE ? "ok" : "" };
+    }
+    return { text: "route-checked", cls: "ok" };
+  }
+  if (a.routeBadge === "checking") return { text: "checking against live routes…", cls: "checking" };
+  return { text: a.routeBadge, cls: "" };
+};
+
+function whyText(r: Row): string {
+  const a = r.a;
+  if (a.exitAsset) return "";
+  if (a.bucket === "stuck") return a.stuckReason ?? "can't be sold";
+  if (a.eligible) {
+    if (a.thinLabel === "almost nothing lands") return `almost nothing lands — loses ${pct(a.haircut, 0)}`;
+    if (a.haircut !== null && a.haircut < 0) return `${pct(-a.haircut)} above CoinGecko's price`;
+    return `loses ${pct(a.haircut, a.haircut !== null && a.haircut < 0.1 ? 1 : 0)}`;
+  }
+  switch (a.excludedReason) {
+    case "dust":
+      return "too small to sell for more than $1";
+    case "unpriced":
+      return "CoinGecko does not price it";
+    case "unresolved":
+      return "pool data incomplete";
+    case "model-invalid":
+      return "pool type the model failed on in the bench";
+    case "route-only":
+      return "no CoinGecko pool; a route exists";
+    case "route-disagrees":
+      return "model and route disagree";
+    case "pool-above-price":
+      return "pool price > 10% above CoinGecko";
+    case "not-appraised":
+      return "no pool data found";
+    case "other-quote":
+      return "pools quote another token";
+    default:
+      return "";
+  }
+}
+
+function Buckets({ view, scan, pending, fraction, address, acct, acctErr }: { view: SlipView; scan: Scan; pending: Set<string>; fraction: number; address: string; acct: AccountsResp | null; acctErr: string | null }) {
+  const by = (f: (r: Row) => boolean) => view.rows.filter(f).sort((x, y) => (y.a.claimUsd || y.pos.claimUsd || 0) - (x.a.claimUsd || x.pos.claimUsd || 0));
+  const landed = by((r) => r.a.exitAsset && r.a.eligible);
+  const sellable = by((r) => r.a.eligible && r.a.bucket === "sellable");
+  const thin = by((r) => r.a.eligible && r.a.bucket === "thin");
+  const stuck = by((r) => r.a.bucket === "stuck");
+  const ex = (k: string) => by((r) => !r.a.eligible && r.a.excludedReason === k);
+  const s = view.summary;
+  const gate = `Watch-only: connect ${short(address)} to act`;
+  return (
+    <div className="buckets">
+      <Bucket id="b-sellable" title="Sells fine" count={landed.length + sellable.length} sum={s.landedAlready.usd + s.buckets.sellable.claimUsd} note="Loses 5% or less. SOL, USDC and USDT are already landed." rows={[...landed, ...sellable]} {...{ pending, fraction, scan, gate }} />
+      <Bucket id="b-thin" title="Sells for less" count={thin.length} sum={s.buckets.thin.claimUsd} note="Every row says what it loses against CoinGecko's price." rows={thin} {...{ pending, fraction, scan, gate }} />
+      <Bucket id="b-stuck" title="Can't be sold" count={stuck.length} sum={s.buckets.stuck.claimUsd} note="By mechanism: no route at this size right now, no pool data and no route found, or cannot be transferred or sold." rows={stuck} {...{ pending, fraction, scan, gate }} />
+      <section className="bucket" id="b-rent">
+        <h2>
+          Rent you can take back{" "}
+          <span className="num">{acct ? `${sol(acct.closableLamports)} SOL · ${acct.closableCount} accounts` : acctErr ? "unavailable" : "reading…"}</span>
+        </h2>
+        <p>Every token account holds a small SOL deposit; closing an empty one returns it to you.</p>
+        {acct ? (
+          <p className="muted" style={{ fontSize: 15 }}>
+            {acct.totalAccounts} token accounts read from the chain at {utc(acct.readAt)}; {acct.emptiesTotal} empty
+            {acct.emptiesTotal > acct.closableCount ? `, ${acct.emptiesTotal - acct.closableCount} of them not closable (reason listed)` : ""}
+            {acct.emptiesTotal > acct.empties.length ? ` · list shows ${acct.empties.length}, +${acct.emptiesTotal - acct.empties.length} more` : ""}.
+          </p>
+        ) : acctErr ? (
+          <p>The RPC read failed: {acctErr}</p>
+        ) : null}
+        {acct && acct.empties.some((e) => !e.closable) ? (
+          <details className="more">
+            <summary>Empty accounts that cannot be closed</summary>
+            <ul className="ledger">
+              {acct.empties
+                .filter((e) => !e.closable)
+                .map((e) => (
+                  <li key={e.account}>
+                    <span className="data">{short(e.account, 6)}</span>
+                    <span>{e.reason}</span>
+                  </li>
+                ))}
+            </ul>
+          </details>
+        ) : null}
+      </section>
+      <section className="bucket" id="b-excluded">
+        <h2>
+          Not in the number <span className="num">{view.rows.filter((r) => !r.a.eligible && r.a.bucket !== "stuck").length} positions</span>
+        </h2>
+        <p>Each one is counted on its own line under the slip, never inside the struck figure or the stamp.</p>
+        {(
+          [
+            ["x-dust", "Too small", ex("dust")],
+            ["x-route-only", "Priced by route only", [...ex("route-only"), ...ex("model-invalid")]],
+            ["x-route-disagrees", "Route check disagrees", ex("route-disagrees")],
+            ["x-other-quote", "Exit is another token", ex("other-quote")],
+            ["x-pool-above-price", "Pool price above CoinGecko's", ex("pool-above-price")],
+            ["x-unresolved", "Pool data incomplete", ex("unresolved")],
+            ["x-not-appraised", "No pool data found", ex("not-appraised")],
+            ["x-unpriced", "CoinGecko does not price", ex("unpriced")],
+          ] as [string, string, Row[]][]
+        )
+          .filter(([, , rows]) => rows.length)
+          .map(([id, title, rows]) => (
+            <details key={id} id={id} className="more">
+              <summary>
+                {title} <span className="num muted">({rows.length})</span>
+              </summary>
+              <RowList rows={rows} {...{ pending, fraction, scan, gate }} />
+            </details>
+          ))}
+      </section>
+    </div>
+  );
+}
+
+function Bucket({ id, title, count, sum, note, rows, pending, fraction, scan, gate }: { id: string; title: string; count: number; sum: number; note: string; rows: Row[]; pending: Set<string>; fraction: number; scan: Scan; gate: string }) {
+  return (
+    <section className="bucket" id={id}>
+      <h2>
+        {title}{" "}
+        <span className="num">
+          {count} · {usd(sum)}
+        </span>
+      </h2>
+      <p>{note}</p>
+      {rows.length ? <RowList rows={rows} {...{ pending, fraction, scan, gate }} /> : <p className="muted">none</p>}
+    </section>
+  );
+}
+
+function RowList({ rows, pending, fraction, scan, gate }: { rows: Row[]; pending: Set<string>; fraction: number; scan: Scan; gate: string }) {
+  const [n, setN] = useState(ROW_PAGE);
+  return (
+    <>
+      <ul className="rows">
+        {rows.slice(0, n).map((r) => (
+          <PositionRow key={r.pos.mint} r={r} pending={pending} fraction={fraction} scan={scan} gate={gate} />
+        ))}
+      </ul>
+      {rows.length > n ? (
+        <button type="button" className="btn ghost small" style={{ marginTop: 8 }} onClick={() => setN(n + 50)}>
+          Show {Math.min(50, rows.length - n)} more of {rows.length - n}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+function PositionRow({ r, pending, fraction, scan, gate }: { r: Row; pending: Set<string>; fraction: number; scan: Scan; gate: string }) {
+  const { pos, a } = r;
+  const b = BADGE(r, pending, fraction);
+  const claim = a.claimUsd || (pos.claimUsd ?? 0) * (a.exitAsset ? 1 : fraction);
+  const pool = a.pool;
+  const symOf = (m: string) => (m === pos.mint ? pos.symbol : m.startsWith("So1111") ? "SOL" : m.startsWith("EPjFW") ? "USDC" : m.startsWith("Es9vM") ? "USDT" : short(m));
+  const q = a.quote;
+  const routeOut = q && q.status === "ok" && q.outRaw ? Number(q.outRaw) / 10 ** q.outDecimals : null;
+  return (
+    <li className="row">
+      <details>
+        <summary>
+          <span className="tok">
+            <strong>{pos.symbol || short(pos.mint)}</strong> <span className="muted">{amount(pos.balance * (a.exitAsset ? 1 : fraction))}</span>
+            <span className="mint">{short(pos.mint, 5)}</span>
+          </span>
+          <span className="cell-claim" title="CoinGecko price × amount">
+            {claim ? usd(claim) : "—"}
+          </span>
+          <span className="cell-lands">{a.eligible ? usd(a.netUsd) : a.bucket === "stuck" ? "$0.00" : a.excludedReason === "dust" ? `≤ ${usd(a.netUsd)}` : "—"}</span>
+          <span className="cell-why">
+            {whyText(r)} <span className={`badge ${b.cls}`}>{b.text}</span>
+          </span>
+        </summary>
+        <div className="drawer">
+          <dl>
+            <dt>Token</dt>
+            <dd>
+              {pos.name} <span className="data">{short(pos.mint, 6)}</span> <CopyButton text={pos.mint} label={`Copy ${pos.symbol} mint`} />
+            </dd>
+            {pool ? (
+              <>
+                <dt>Pool used</dt>
+                <dd>
+                  <a href={`https://www.geckoterminal.com/solana/pools/${pool.address}?utm_source=landed&utm_medium=referral`} target="_blank" rel="noopener">
+                    {pool.name ?? short(pool.address)}
+                  </a>{" "}
+                  on {pool.dex}
+                </dd>
+                <dt>Pool type</dt>
+                <dd>
+                  {pool.dexClass}
+                  {a.classVerdict ? ` · bench verdict: ${a.classVerdict === "valid" ? "model valid" : "model not valid for this type"}` : ""}
+                </dd>
+                <dt>Fee</dt>
+                <dd className="data">
+                  {pool.feePct !== null ? `${pool.feePct}%` : "unknown"} {pool.feeSource ? `(${pool.feeSource === "onchain" ? "read on-chain" : pool.feeSource === "dex-default" ? "DEX default" : "CoinGecko"})` : ""}
+                </dd>
+                <dt>Reserves</dt>
+                <dd className="data">
+                  {amount(pool.baseReserve)} {symOf(pool.baseMint)} / {amount(pool.quoteReserve)} {symOf(pool.quoteMint)} · {usd(pool.reserveUsd)}
+                </dd>
+              </>
+            ) : null}
+            {a.outAmountFull !== null ? (
+              <>
+                <dt>Model at 100%</dt>
+                <dd className="data">
+                  {amount(a.outAmountFull)} {a.outputLabel}
+                </dd>
+              </>
+            ) : null}
+            {q ? (
+              <>
+                <dt>Route at 100%</dt>
+                <dd className="data">
+                  {q.status === "ok" ? `${amount(routeOut)} ${a.outputLabel ?? ""}` : q.status === "no-route" ? "no route found" : "unavailable"}
+                  {a.errorVsQuote !== undefined && a.errorVsQuote !== null ? ` · model ${signedPct(a.errorVsQuote)} vs route` : ""}
+                </dd>
+              </>
+            ) : null}
+            {pos.lastTradeAt ? (
+              <>
+                <dt>Last trade</dt>
+                <dd className="data">{utc(new Date(pos.lastTradeAt * 1000).toISOString())}</dd>
+              </>
+            ) : null}
+          </dl>
+          <details>
+            <summary>Sources</summary>
+            <ul className="ledger" style={{ fontSize: 14 }}>
+              <li>
+                <span>CoinGecko /onchain/wallets/&#123;address&#125;/balances (price, balance)</span>
+                <span className="num">{utc(scan.fetchedAt)}</span>
+              </li>
+              {pool ? (
+                <li>
+                  <span>CoinGecko /onchain/networks/solana/tokens/multi + pools/multi (pool, reserves, spot)</span>
+                  <span className="num">{utc(scan.fetchedAt)}</span>
+                </li>
+              ) : null}
+              {q ? (
+                <li>
+                  <span>Jupiter /quote (route check, full balance)</span>
+                  <span className="num">{utc(q.fetchedAt)}</span>
+                </li>
+              ) : null}
+            </ul>
+          </details>
+          {!a.exitAsset ? (
+            <div className="actions" style={{ marginTop: 10 }}>
+              <button type="button" className="btn sell small" disabled aria-describedby={`g-${pos.mint}`}>
+                Sell {fraction < 1 ? `${Math.round(fraction * 100)}%` : "all"}
+              </button>
+              <span className="gate" id={`g-${pos.mint}`}>
+                {gate}
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </details>
+    </li>
+  );
+}
+
+function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCalls, pendingN }: { address: string; scan: Scan | null; view: SlipView | null; fraction: number; setFraction: (f: number) => void; acct: AccountsResp | null; acctErr: string | null; jupCalls: number; pendingN: number }) {
+  const v = Math.round(fraction * 100);
+  return (
+    <aside className="rail" aria-label="Controls">
+      <section className="card">
+        <h2>
+          <label htmlFor="sell-frac">Sell how much of each token</label>
+        </h2>
+        <div className="slider-row">
+          <input
+            id="sell-frac"
+            type="range"
+            min={5}
+            max={100}
+            step={5}
+            value={v}
+            style={{ ["--pct" as string]: `${((v - 5) / 95) * 100}%` }}
+            onChange={(e) => setFraction(Number(e.target.value) / 100)}
+            aria-valuetext={`${v}% of each token`}
+            disabled={!view}
+          />
+          <output htmlFor="sell-frac">{v}%</output>
+        </div>
+        <p>Selling in pieces into the same pool lands about the same total. It only helps if the pool refills between sales.</p>
+        <p className="muted" style={{ fontSize: 14 }}>
+          The model recomputes here from the fetched pools; moving this sends no quote.
+        </p>
+      </section>
+      <section className="card">
+        <h2>Reclaim</h2>
+        <p>
+          {acct ? (
+            <>
+              Close <span className="num">{acct.closableCount}</span> empty accounts. You get back about <span className="num">{sol(acct.closableLamports)} SOL</span>. This cannot touch any
+              token you still hold.
+            </>
+          ) : acctErr ? (
+            "Rent check unavailable: the RPC read failed."
+          ) : (
+            "checking rent and unpriced accounts…"
+          )}
+        </p>
+        <button type="button" className="btn ghost small" disabled aria-describedby="g-reclaim">
+          Reclaim
+        </button>
+        <p className="gate" id="g-reclaim">
+          Watch-only: connect {short(address)} to act
+        </p>
+      </section>
+      <section className="card">
+        <h2>This scan</h2>
+        <p>
+          This scan used <span className="num">{scan ? scan.meter.calls : "…"}</span> CoinGecko calls
+          {scan?.cached ? " (served from the 10-minute cache: no new calls)" : ""} and <span className="num">{jupCalls}</span> route checks
+          {pendingN ? ` (${pendingN} still checking)` : ""}.
+        </p>
+        {scan && scan.meter.entries.length ? (
+          <details>
+            <summary>CoinGecko calls</summary>
+            <ul className="meter-list">
+              {scan.meter.entries.map((m: MeterEntry, i: number) => (
+                <li key={i}>
+                  <span>{m.endpoint}</span>
+                  <span>{m.status}</span>
+                  <span>{m.ms} ms</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </section>
+    </aside>
+  );
+}
