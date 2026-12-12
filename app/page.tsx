@@ -4,6 +4,7 @@ import { Masthead } from "./_components/Masthead";
 import { PasteForm } from "./_components/PasteForm";
 import { tryWallets } from "@/lib/demo-wallets";
 import { short } from "@/lib/format";
+import saved from "@/bench/slip-figures-20261212T043138Z.json";
 
 export default function Home() {
   const tries = tryWallets();
@@ -22,6 +23,7 @@ export default function Home() {
             No Solana wallet? You don&rsquo;t need one to look: paste any public address, or try one below. Selling asks for your own wallet app
             (Phantom, Solflare or Backpack).
           </p>
+          <SavedSlip where="inline" />
           <noscript>
             <p className="noscript">Scanning needs JavaScript: live prices, pools and quotes are fetched by your browser. The method and numbers are on <a href="/proof">Proof</a>.</p>
           </noscript>
@@ -50,7 +52,7 @@ export default function Home() {
             says where it came from and when.
           </p>
         </div>
-        <BlankSlip />
+        <SavedSlip where="side" />
       </section>
       <footer className="footer">
         <Attribution />
@@ -59,34 +61,45 @@ export default function Home() {
   );
 }
 
-/** The slip as a blank form: what you will get back, with no figure on it until a real scan fills it. */
-function BlankSlip() {
+/** A real slip, saved: the share card's figures, read off the deployed app (bench/slip-figures-20261212T043138Z.json). */
+function SavedSlip({ where }: { where: "inline" | "side" }) {
+  const priced = saved.pricedLine.match(/priced (\S+ \S+ UTC)/)?.[1] ?? "";
+  const loss = saved.lossLine.split(" ")[0];
+  const cents = saved.stampFig.match(/\.\d\d$/)?.[0] ?? "";
   return (
-    <div className="slip specimen" aria-hidden="true">
-      <div className="slip-main">
-        <div className="slip-head">
-          <p className="slip-title">Appraisal slip</p>
-          <span className="data muted" style={{ fontSize: 14 }}>
-            wallet ____________
-          </span>
-        </div>
-        <span className="slip-label">CoinGecko prices it at</span>
-        <p className="claim struck" style={{ minWidth: "8ch" }}>
-          $ ________
-        </p>
-        <p className="claim-note">price × balance: right for a small trade</p>
-        <span className="slip-label">About this would land</span>
-        <div className="stamp-zone">
-          <div className="blank-stamp">
-            <span>stamped here</span>
+    <figure className={`saved-slip saved-${where}`}>
+      <div className="slip specimen">
+        <div className="slip-main">
+          <div className="slip-head">
+            <p className="slip-title">Appraisal slip</p>
+            <span className="data muted" style={{ fontSize: 14 }}>
+              {short(saved.wallet, 5)} · {priced}
+            </span>
           </div>
+          <span className="slip-label">CoinGecko prices it at</span>
+          <p className="claim struck">{saved.claim}</p>
+          <span className="slip-label">About this would land</span>
+          <div className="stamp-zone">
+            <div className="stamp slam" aria-label={`About ${saved.stampFig} would land`}>
+              <span className="stamp-cap">{saved.stampCap}</span>
+              <span className="stamp-fig">
+                {saved.stampFig.replace(/\.\d\d$/, "")}
+                <span className="cents">{cents}</span>
+              </span>
+            </div>
+          </div>
+          <p className="loss">
+            <span className="num">{loss}</span> <span className="nb">never reaches you</span>
+          </p>
         </div>
-        <p className="claim-note">selling into each token&rsquo;s own pool, fee included</p>
+        <div className="stub">
+          <span className="stub-title">Receipt</span>
+          <span>after a sale</span>
+        </div>
       </div>
-      <div className="stub">
-        <span className="stub-title">Receipt</span>
-        <span>after a sale</span>
-      </div>
-    </div>
+      <figcaption>
+        A real slip, saved: our first-test wallet, priced {priced}. <Link href={`/w/${saved.wallet}`} prefetch={false}>Run it live</Link> or paste yours.
+      </figcaption>
+    </figure>
   );
 }

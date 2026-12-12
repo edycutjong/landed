@@ -252,15 +252,15 @@ export function SlipApp({ address }: { address: string }) {
   );
 }
 
-function SlipHead({ address, fetchedAt, cached }: { address: string; fetchedAt: string | null; cached?: boolean }) {
+function SlipHead({ address, fetchedAt }: { address: string; fetchedAt: string | null }) {
   return (
     <div className="slip-head">
       <h1 className="slip-title">Appraisal slip</h1>
       <p className="slip-meta">
         <span className="muted">wallet</span> <span className="data">{short(address, 5)}</span> <CopyButton text={address} label="Copy wallet address" />
         <span className="muted"> · priced </span>
-        <span className="data">{fetchedAt ? utc(fetchedAt) : "now…"}</span>
-        {cached ? <span className="muted"> (reused: scanned under 10 min ago)</span> : null}
+        <span className="data">{fetchedAt ? utc(fetchedAt) : <span className="ghost-time">0000-00-00 00:00:00 UTC</span>}</span>
+        
       </p>
     </div>
   );
@@ -352,7 +352,7 @@ function SlipCard(props: {
     <div className="slip-wrap">
       <article className={`slip${stageEff === 3 && !slammedEff ? " thud" : ""}`} aria-labelledby="slip-h" aria-busy={!s}>
         <div className="slip-main">
-          <SlipHead address={address} fetchedAt={scan?.fetchedAt ?? null} cached={scan?.cached} />
+          <SlipHead address={address} fetchedAt={scan?.fetchedAt ?? null} />
           {s && lt && lt.n > 0 && s.landedAlready.n > 0 ? (
             <div className="scope" role="group" aria-label="What the slip appraises">
               <button type="button" aria-pressed={scope === "longtail"} onClick={() => setScope("longtail")}>
@@ -362,6 +362,11 @@ function SlipCard(props: {
                 + SOL, USDC, USDT
               </button>
             </div>
+          ) : !s ? (
+            <div className="scope scope-ghost" aria-hidden="true">
+              <button type="button" tabIndex={-1}>tokens appraised</button>
+              <button type="button" tabIndex={-1}>+ SOL, USDC, USDT</button>
+            </div>
           ) : null}
           <span className="slip-label" id="slip-h">
             CoinGecko prices {scope === "longtail" && lt && lt.n > 0 ? (lt.n === 1 ? "it" : "them") : "it"} at
@@ -370,9 +375,9 @@ function SlipCard(props: {
             {s ? shownClaim : ""}
             {!s || stageEff === 1 ? <span className="caret" aria-hidden="true" /> : null}
           </p>
-          {s ? <p className="claim-note">CoinGecko&rsquo;s price × your balance: true for a tiny sale, but selling it all moves the price.</p> : null}
+          <p className="claim-note">CoinGecko&rsquo;s price × your balance: true for a tiny sale, but selling it all moves the price.</p>
 
-          <span className="slip-label">CoinGecko&rsquo;s pool data says about this would land</span>
+          <span className="slip-label">About this would land <span className="label-src">· our model on CoinGecko pool data</span></span>
           <div className="stamp-zone" aria-live="polite">
             {!s ? (
               <p className="counting">
@@ -413,6 +418,18 @@ function SlipCard(props: {
                 the accuracy-test error range here ({usd(band.lo)} – {usd(band.hi)}) reaches CoinGecko&rsquo;s price, so this gap is within the model&rsquo;s error
               </p>
             )
+          ) : null}
+          {s && view && view.summary.routeChecked.of > 0 ? (
+            <p className="checked-line">
+              {view.summary.routeChecked.n === view.summary.routeChecked.of
+                ? `${view.summary.routeChecked.n} of ${view.summary.routeChecked.of} checked against live Jupiter quotes`
+                : `checking against live Jupiter quotes: ${view.summary.routeChecked.n} of ${view.summary.routeChecked.of}`}
+            </p>
+          ) : null}
+          {s && !exitOnly ? (
+            <a className="to-act" href="#act">
+              Sell or reclaim
+            </a>
           ) : null}
           {s ? (
             <details className="howsure">
@@ -592,10 +609,10 @@ function exclusionLines(view: SlipView, acct: AccountsResp | null, acctErr: stri
   if (s.dust.n) L.push({ key: "dust", text: `${plural(s.dust.n, "too-small position")}: CoinGecko prices them at ${usd(s.dust.claimUsd)}, up to ${usd(s.dust.netUsd)} would land`, href: "#x-dust" });
   if (s.buckets.stuck.n) L.push({ key: "stuck", text: `${plural(s.buckets.stuck.n, "token")} CoinGecko prices but nobody can sell right now`, fig: usd(s.buckets.stuck.claimUsd), href: "#b-stuck" });
   const ro = e["model-invalid"].n + e["route-only"].n;
-  if (ro) L.push({ key: "ro", text: `${plural(ro, "token")} only a live Jupiter quote can price (no pool the model is tested on)`, fig: usd(e["model-invalid"].claimUsd + e["route-only"].claimUsd), href: "#x-route-only" });
+  if (ro) L.push({ key: "ro", text: `${plural(ro, "token")} we can only price by asking Jupiter for a live quote`, fig: usd(e["model-invalid"].claimUsd + e["route-only"].claimUsd), href: "#x-route-only" });
   if (e["route-disagrees"].n) L.push({ key: "rd", text: `${plural(e["route-disagrees"].n, "token")} where the pool maths and Jupiter's live quote are more than ${Math.round(ROUTE_DISAGREE * 100)}% apart`, fig: usd(e["route-disagrees"].claimUsd), href: "#x-route-disagrees" });
-  if (e["other-quote"].n) L.push({ key: "oq", text: `${plural(e["other-quote"].n, "token")} whose pools pay out in another token, not SOL, USDC or USDT`, fig: usd(e["other-quote"].claimUsd), href: "#x-other-quote" });
-  if (e["pool-above-price"].n) L.push({ key: "pa", text: `${plural(e["pool-above-price"].n, "token")} whose pool price is over 10% above CoinGecko's (depth not trusted)`, fig: usd(e["pool-above-price"].claimUsd), href: "#x-pool-above-price" });
+  if (e["other-quote"].n) L.push({ key: "oq", text: `${plural(e["other-quote"].n, "token")} that only sell for another token, not SOL, USDC or USDT`, fig: usd(e["other-quote"].claimUsd), href: "#x-other-quote" });
+  if (e["pool-above-price"].n) L.push({ key: "pa", text: `${plural(e["pool-above-price"].n, "token")} whose pool price is over 10% above CoinGecko's, too far off to trust`, fig: usd(e["pool-above-price"].claimUsd), href: "#x-pool-above-price" });
   if (e.unresolved.n) L.push({ key: "unres", text: `${plural(e.unresolved.n, "token")} with incomplete pool data`, fig: usd(e.unresolved.claimUsd), href: "#x-unresolved" });
   if (e["not-appraised"].n) L.push({ key: "na", text: `${plural(e["not-appraised"].n, "token")} with no pool data found`, fig: usd(e["not-appraised"].claimUsd), href: "#x-not-appraised" });
   if (s.beyondCap) L.push({ key: "cap", text: `${plural(s.beyondCap, "more position")} past the ${SCAN_CAP}-position scan limit (smallest first)` });
@@ -634,7 +651,7 @@ function whyText(r: Row): string {
   if (a.exitAsset) return "";
   if (a.bucket === "stuck") return a.stuckReason ?? "can't be sold";
   if (a.eligible) {
-    if (a.haircut !== null && a.haircut < 0) return `${pct(-a.haircut)} above CoinGecko's price`;
+    if (a.haircut !== null && a.haircut < 0) return `${pct(-a.haircut)} above CoinGecko`;
     if (a.thinLabel === "almost nothing lands") return `almost nothing lands — loses ${pct(a.haircut, 0)}`;
     return `loses ${pct(a.haircut, a.haircut !== null && a.haircut < 0.1 ? 1 : 0)}`;
   }
@@ -787,7 +804,7 @@ function PositionRow({ r, pending, fraction, scan }: { r: Row; pending: Set<stri
             <strong>{pos.symbol || short(pos.mint)}</strong> <span className="muted">{amount(pos.balance * (a.exitAsset ? 1 : fraction))}</span>
             <span className="mint">{short(pos.mint, 5)}</span>
           </span>
-          <span className="cell-claim" title="CoinGecko price × amount">
+          <span className={`cell-claim${a.eligible && claim > 0 && a.netUsd >= claim ? " not-over" : ""}`} title="CoinGecko price × amount">
             {a.exitAsset ? "" : claim ? usd(claim) : "—"}
           </span>
           <span className="cell-lands">{a.eligible ? usd(a.netUsd) : a.bucket === "stuck" ? "$0.00" : a.excludedReason === "dust" ? `≤ ${usd(a.netUsd)}` : "—"}</span>
@@ -889,7 +906,7 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
   const rc = view?.summary.routeChecked;
   const v = Math.round(fraction * 100);
   return (
-    <aside className="rail" aria-label="Controls">
+    <aside className="rail" id="act" aria-label="Controls">
       <WalletCard address={address} />
       <section className="card">
         <h2>
@@ -951,7 +968,7 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
           </li>
           <li>
             <span>CoinGecko calls</span>
-            <span className="num">{scan ? (scan.cached ? `${scan.meter.calls} new · ${scan.originalCalls ?? "?"} in all` : scan.meter.calls) : "…"}</span>
+            <span className="num">{scan ? (scan.cached ? `${scan.meter.calls} new · ${scan.originalCalls ?? "?"} in all (reused scan, under 10 min old)` : scan.meter.calls) : "…"}</span>
           </li>
         </ul>
         <details className="scan-more">

@@ -7,13 +7,33 @@
 // the recorded route quote as landed. Real receipts come only from signed mainnet transactions (receipts/).
 import { expect, test, type Page } from "@playwright/test";
 import { PublicKey } from "@solana/web3.js";
+import { readFileSync } from "node:fs";
 
 const ADDR = "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2";
 const HAR = "fixtures/e2e/slip-sell.har";
 const RECORD = !!process.env.RECORD;
 
 async function replay(page: Page) {
-  await page.routeFromHAR(HAR, { url: "**/api/**", update: RECORD, updateContent: "embed", notFound: "abort" });
+  if (RECORD) return page.routeFromHAR(HAR, { url: "**/api/**", update: true, updateContent: "embed", notFound: "abort" });
+  // Match recorded entries by method + path + query (+ body for POSTs), not host: the same fixtures then run against
+  // the local build and the live deploy (BASE_URL=https://landed-slip.vercel.app).
+  type Entry = { request: { method: string; url: string; postData?: { text?: string } }; response: { status: number; headers: { name: string; value: string }[]; content: { text?: string; encoding?: string } } };
+  const entries: Entry[] = JSON.parse(readFileSync(HAR, "utf8")).log.entries;
+  const key = (method: string, url: string) => {
+    const u = new URL(url);
+    return `${method} ${u.pathname}${u.search}`;
+  };
+  await page.route("**/api/**", async (route) => {
+    const req = route.request();
+    const k = key(req.method(), req.url());
+    const hits = entries.filter((e) => key(e.request.method, e.request.url) === k);
+    const e = hits.find((h) => (h.request.postData?.text ?? null) === (req.postData() ?? null)) ?? hits[0];
+    if (!e) return route.abort();
+    const c = e.response.content;
+    const body = c.encoding === "base64" ? Buffer.from(c.text ?? "", "base64") : (c.text ?? "");
+    const headers = Object.fromEntries(e.response.headers.filter((h) => !/^(content-length|content-encoding|transfer-encoding)$/i.test(h.name)).map((h) => [h.name, h.value]));
+    await route.fulfill({ status: e.response.status, headers, body });
+  });
 }
 
 async function mockWallet(page: Page) {
@@ -52,7 +72,7 @@ test("watch-only: Sell is off with the reason; the slip still paints from record
   await page.getByRole("textbox", { name: "Solana wallet address" }).fill(ADDR);
   await page.locator("form button[type=submit]").click();
   await expect(page).toHaveURL(new RegExp(`/w/${ADDR}$`), { timeout: 30_000 });
-  await expect(page.getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("article.slip").getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
   const row = page.locator("#b-thin .row").first();
   await row.locator("summary").first().click();
   await expect(row.locator("button.btn.sell")).toBeDisabled();
@@ -85,7 +105,7 @@ test("connected as the scanned wallet: simulate, then sign the simulated bytes, 
 
   test.setTimeout(RECORD ? 300_000 : 90_000);
   await page.goto(`/w/${ADDR}`);
-  await expect(page.getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("article.slip").getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
   // rows settle once every route check is back (live, that is up to a minute through the Jupiter limiter)
   await expect(page.getByText(/all quotes back after/)).toBeAttached({ timeout: RECORD ? 240_000 : 30_000 });
   await page.getByRole("button", { name: "Connect E2E Wallet" }).click();

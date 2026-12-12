@@ -2377,3 +2377,106 @@ input[type="range"]:active::-webkit-slider-thumb {
   text-decoration-color: currentColor;
   text-decoration-thickness: 2px;
 }
+
+/* ───────────── P4 round 2 ───────────── */
+/* the stamp cap survives the ink texture at phone size */
+.stamp .stamp-cap {
+  font-weight: 900;
+}
+.slip-label .label-src {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-weight: 500;
+}
+.checked-line {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--ok);
+}
+/* phones: a jump from the slip to the controls (beside the slip on wide screens) */
+.to-act {
+  display: inline-block;
+  margin: 10px 0 2px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.to-act:hover {
+  background: rgba(205, 191, 159, 0.3);
+}
+.to-act:active {
+  transform: translateY(1px);
+}
+@media (min-width: 980px) {
+  .to-act {
+    display: none;
+  }
+}
+#act {
+  scroll-margin-top: 16px;
+}
+/* a CoinGecko figure at or below what lands is not struck */
+.cell-claim.not-over {
+  text-decoration: none;
+}
+/* the chevron reads as a control */
+.row > details > summary::after {
+  border-color: var(--ink);
+  width: 8px;
+  height: 8px;
+}
+/* CLS placeholders while the scan is out */
+.scope-ghost {
+  visibility: hidden;
+}
+.ghost-time {
+  visibility: hidden;
+}
+.stamp-zone {
+  min-height: 104px;
+}
+@media (min-width: 640px) {
+  .stamp-zone {
+    min-height: 156px;
+  }
+}
+
+/* home: the saved real slip. Wide screens: the right column. Phones and tablets: under the form, above the fold. */
+.saved-slip {
+  margin: 0;
+}
+.saved-slip figcaption {
+  margin: 14px 4px 0;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 40em;
+}
+.saved-slip .specimen {
+  display: grid;
+  margin-top: 0;
+}
+.saved-slip .stamp.slam {
+  animation-delay: 1100ms;
+}
+.saved-slip .claim {
+  font-size: clamp(28px, 6vw, 40px);
+}
+.saved-inline {
+  display: block;
+  margin: 26px 0 4px;
+}
+.saved-side {
+  display: none;
+}
+@media (min-width: 980px) {
+  .saved-inline {
+    display: none;
+  }
+  .saved-side {
+    display: block;
+    margin-top: 18px;
+  }
+}
