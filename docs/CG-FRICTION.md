@@ -1,6 +1,6 @@
 # CoinGecko API friction log
 
-Things that surprised us while building Landed on the CoinGecko onchain API (Analyst key), grouped by endpoint,
+Things that surprised us while building Landed on the CoinGecko onchain API (a hackathon key; `GET /key` reports plan "Other", 500 requests/min, 500,000 credits/month), grouped by endpoint,
 each with what we did about it and where the evidence is. Written for the next builder and for the CoinGecko team.
 All dates are 2026-12 (UTC file dates in `bench/`).
 
@@ -14,7 +14,7 @@ Where we cannot, the fee is a labelled DEX default or the pool is left out. Evid
 
 ## 2026-12-11: reserves are vault totals, not the liquidity at the current price
 
-On Orca, Raydium CLMM and Meteora DLMM pools, `base_token_balance` / `quote_token_balance` matched the on-chain vault balances
+On the three pools we checked (one each on Orca, Raydium CLMM and Meteora DLMM), `base_token_balance` / `quote_token_balance` matched the on-chain vault balances
 to within 0.3% (`docs/KILL-TEST.md`, K1). That is correct as a vault total but it is not the depth available at the current price
 for concentrated-liquidity and bin pools, and on the 18 positions of our first anchor check a constant-product model fed the raw reserves was off by −88% to +414%
 against same-size Jupiter quotes, where the spot-anchored one was within ±1% on 15 of 18 (`bench/b1-anchor-check-2026-12-11-Evi9u3.json`). We anchor on the pool's own spot price
@@ -48,5 +48,5 @@ Evidence: `bench/k1-credits-2026-12-11.json` and `bench/k5-2026-12-11.json` (`co
 ## 2026-12-12: the attribution brand-kit page is not fetchable by a script
 
 The CoinGecko API attribution guide asks for the logo and the "On-chain data provided by GeckoTerminal" line; the brand-kit page
-returned 403 to our script (not logged; the logo file is `public/brand/coingecko-logo.png`), so we used the official logo PNG from `static.coingecko.com` and linked both as the guide says
+returned 403 to our script (the response was not saved; the logo file is `public/brand/coingecko-logo.png`), so we used the official logo PNG from `static.coingecko.com` and linked both as the guide says
 (`app/_components/Attribution.tsx`). The GeckoTerminal logo was not fetched; the text link is used.

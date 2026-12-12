@@ -20,7 +20,7 @@ export function ScanCounter({ since }: { since: string }) {
     <div className="pf-counter" aria-live="polite">
       <span className="pf-counter-fig data">{s.phase === "ok" ? s.wallets.toLocaleString("en-US") : "—"}</span>
       <span className="pf-counter-label">
-        <strong>wallets scanned (team excluded)</strong>
+        <strong>wallets scanned (our seed and demo wallets excluded)</strong>
         <small>
           {s.phase === "loading" && "reading the shared counter…"}
           {s.phase === "ok" && `${s.scans.toLocaleString("en-US")} scans since ${s.since}; distinct wallets are estimated (HyperLogLog, about 1% error). The wallets we picked ourselves are not counted.`}

@@ -1,8 +1,13 @@
 # Landed
 
-**Paste a Solana wallet and see what a sale would actually land. Our estimate, built from CoinGecko's pool data, came
-within 10% of a live Jupiter quote on 174 of 200 held-out positions (87.0%), from a median of 29 CoinGecko calls per
-scan. Every stamped position is then sent for a live quote and leaves the stamp when the two disagree by more than 10%.**
+**CoinGecko prices your wallet at one number. Selling it lands less. Landed shows the gap before you sign:** paste a
+Solana wallet and it stamps what a sale would really land, per token, at the size you choose, then checks each stamped
+position against a live Jupiter quote and takes it off the stamp when the two disagree by more than 10%.
+
+**Measured, not claimed:** the estimate came within 10% of a live quote on 174 of 200 held-out positions (87.0%), from a
+median of 29 CoinGecko calls per scan. A naive estimate with no pool depth scored 177 of 200, so the depth model did not
+beat it overall; the worst over-promise was BETS (+1,886%); the per-token "why" lines were cut after they failed their
+own test. All of it is on [`/proof`](https://landed-slip.vercel.app/proof) and in [`bench/`](bench/).
 
 **Live:** https://landed-slip.vercel.app (no wallet connection needed to scan; connect the scanned wallet to Sell or Reclaim) · **Proof:** https://landed-slip.vercel.app/proof
 
@@ -17,14 +22,14 @@ scan. Every stamped position is then sent for a live quote and leaves the stamp 
 ## The honest scorecard
 
 Measured on 200 positions of held-out wallets, with the model's settings frozen and hashed before the run
-(`bench/PREDICTION.md`); every row is committed in [`bench/`](bench/) and charted on `/proof`. (By individual DEX the model is ahead on Raydium, 72 vs 69 of 76.)
+(`bench/PREDICTION.md`); every row is committed in [`bench/`](bench/) and charted on `/proof`. (By individual DEX: ahead on Raydium, 72 vs 69 of 76; behind on PumpSwap, 64 vs 69 of 84, and Meteora DAMM v2, 9 vs 10 of 11; tied on Raydium CLMM and Orca.)
 
 | | |
 |---|---|
 | Estimate within 10% of a live route quote | **174 of 200 (87.0%)**; counting the 60 sampled positions that had no route at all as misses, 174 of 260 (66.9%) |
 | The same, at 25% of the balance | 190 of 199 (95.5%) |
 | **Against a model with no pool depth** (CoinGecko's price × balance minus the fee of the pool the model picked) | **177 of 200 (88.5%)**: the depth model did *not* beat it at full size overall, on Sellable, on haircuts above 5%, on stale pools, by DEX class, by route pool or on PumpSwap |
-| How far the estimate over-promised | P95 +3.4% (bar: ≤ 25% at the P95). **The tail is real:** 3 of 200 were more than 10% above their route; the worst, BETS (Sellable), was +1,885% (we said $31.54, the route paid $1.59) |
+| How far the estimate over-promised | P95 +3.4% (bar: ≤ 25% at the P95). **The tail is real:** 3 of 200 were more than 10% above their route; the worst, BETS (Sellable), was +1,886% (we said $31.54, the route paid $1.59) |
 | Real signed transactions | **1 so far**: the K3 sell (about $3 of PEPE into USDC, signed with the wallet owner's key through the CLI). The frozen model predicted 2.984928 USDC (committed before the send), **2.984928 landed**, Δ 0% against a 2% bar: [`3VoWecZu…`](https://solscan.io/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf). Not yet signed: a Sell through the app, a Reclaim, a haircut-sized sale |
 
 What Landed adds over the naive figure is the number for the size *you* pick from one scan, the live route check that takes
@@ -52,11 +57,15 @@ lines under the slip, never inside the struck figure or the stamp.
 
 ## How Solana is used
 
-**Reading:** every token account of the wallet (Token and Token-2022) from a keyed RPC, pool fees from on-chain pool
-state, Jupiter route checks. **Acting on the slip:** connect the wallet you scanned (any Wallet Standard wallet is detected automatically; the Android Mobile Wallet Adapter is in the
-adapter but has not been tried on a device yet) and each row gets a **Sell**, the rail a **Reclaim** for the empty accounts. Any other wallet, or none, is
-watch-only: the buttons stay off with the reason beside them, but anyone can *preview* a sale or a Reclaim (built and
-simulated on mainnet, never signed). Before the Sign button turns on, the app re-fetches that token's pools from
+- **Reads:** every token account of the wallet (Token and Token-2022) from a keyed RPC; pool fees decoded from on-chain pool state; one Jupiter route per stamped position.
+- **Sells:** a v0 transaction built by `lib/sell-tx.ts` → `lib/build-tx.ts` (no platform fee), simulated on mainnet before the Sign button turns on.
+- **Reclaims:** empty token accounts closed to return their rent, built and simulated the same way.
+- **Wallets:** any Wallet Standard wallet is detected automatically (the Android Mobile Wallet Adapter is in the adapter but has not been tried on a device). Only the wallet you scanned can act; any other, or none, is watch-only and can *preview* a sale or a Reclaim (simulated, never signed).
+- **One signed transaction exists:** the K3 sell, signed through the CLI ([`3VoWecZu…`](https://solscan.io/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf), receipt in [`receipts/`](receipts/); `receipts/K3-PLAN.md` is the verbatim pre-registration written before it, so its "not in `scripts/` yet" notes were true then). Two earlier K3 attempts in `receipts/` and `bench/sell-sim/` have `sent: null`: they were simulations that were not sent. Neither the app's own Sell button nor a Reclaim has been signed yet.
+
+<details><summary>The checks before anything is signed</summary>
+
+Before the Sign button turns on, the app re-fetches that token's pools from
 CoinGecko, asks Jupiter for one route at the chosen size, builds the v0 transaction with the same code as the CLIs
 (`lib/sell-tx.ts` → `lib/build-tx.ts`; no platform fee), and simulates exactly those bytes, checking the simulated
 balances: you receive at least the worst case, the input is debited no more than the amount sold, no other token
@@ -71,6 +80,8 @@ A simulated mainnet run of both through the deployed app, for public wallets, is
 [`receipts/`](receipts/)). Neither the app's own Sell button nor a Reclaim has been signed yet; until the wallet owner signs, the app and
 the CLIs only simulate, and `/proof` lists a transaction only once its signature is in `receipts/`.
 
+</details>
+
 ## What was built from 1 Dec
 
 The hackathon window opened on 1 Dec; this repository's history starts at 11 Dec 20:38 UTC (12 Dec 03:38 in UTC+7) with the first
@@ -81,7 +92,7 @@ published. Roughly in commit order (a few early commits were amended before the 
    ([`docs/KILL-TEST.md`](docs/KILL-TEST.md)). One feature (the "why is it stuck" lines) failed its coverage bar and was cut.
 2. **The model** (`lib/exit-model.ts`, `lib/cg.ts`, on-chain pool-fee decoders): CoinGecko reserves and spot price, constant
    product, fee included, class by class.
-3. **The accuracy check** (K1b per class, then K2 on held-out wallets with the config hash committed first: `a1cb420`, 22:57 UTC, ten minutes before the run): `scripts/bench.ts`, `bench/`.
+3. **The accuracy check** (K1b per class, then K2 on held-out wallets with the config hash committed first: `a1cb420`, 22:57:56 UTC, about 40 seconds before the first K2 scan at 22:58:38 UTC; the run finished 23:07:58 UTC): `scripts/bench.ts`, `bench/`.
 4. **Transactions** (`lib/build-tx.ts`, `lib/sell-tx.ts`, `lib/reclaim.ts`): Sell and Reclaim built, simulated and checked
    against the simulated balances before anything is signed; CLIs and app share one code path.
 5. **The slip UI**, wallet connection, receipts, then the proof pages, CI and this README.
@@ -115,8 +126,8 @@ npx tsx scripts/bench.ts --reproduce --limit 20   # the K2 procedure on the firs
 
 It refuses to run if the code's config hash differs from the frozen one and never overwrites the committed results. Our run
 on 12 Dec: 18 of 20 within 10% (`bench/reproduce-20261212T031426Z.json`); 20 positions are a smoke check, not the K2 result.
-The full 200 is `--k2` (about 440 calls). Other scripts: `npm run smoke:live` (the deployed app end to end; its dated output
-is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold paste-to-stamp time on the deployed app: p50 5.0 s, p90 5.9 s over 8 cold scans, headless Chromium at 1280×720, scans spaced 22 s apart; `bench/time-to-slip-20261212T040138Z.json`),
+The full 200 is `--k2` (about 440 calls). Other scripts: `npm run smoke:live` (a six-check smoke test of the deployed app: pages, one scan, a refused junk send; its dated output
+is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp time, opening `/w/<wallet>` directly on the deployed app: p50 5.0 s (nearest-rank; arithmetic median 5.1 s), max 5.9 s over 8 cold scans; 10 were attempted and the first 2 were refused by the app's own CoinGecko budget; headless Chromium at 1280×720, scans spaced 22 s apart; `bench/time-to-slip-20261212T040138Z.json`),
 `scripts/check_submission_readiness.ts` (the repo-side gate before submitting).
 
 ## Tests and CI
@@ -148,7 +159,7 @@ Architecture, with every box named after a real file: [`ARCHITECTURE.md`](ARCHIT
   on positions where the model predicts a haircut above 5% the naive estimate did better (42 vs 39 of 62). At full size
   the depth model does not beat the naive estimate in any slice we cut (overall, Sellable, haircut above 5%, stale, DEX
   class, route pool, PumpSwap); at 25% of the balance it is ahead in one slice, by one position
-  (Sellable, 164 vs 163; `bench/summary.json`, `bench/positions-2026-12-11.jsonl`).
+  (Sellable, 164 vs 163), but the naive estimate is also ahead overall there (192 vs 190 of 199; `bench/summary.json`, `bench/positions-2026-12-11.jsonl`).
 - **One pool per token:** the model sells into the deepest eligible pool only, and its misses are mostly
   under-predictions. Summing each position's second-pool output gives a loose upper bound on what a split could add:
   median $3,276.86 across the 15 holdout wallets, against a median band half-width of $255.38 (different wallets; the
@@ -158,7 +169,7 @@ Architecture, with every box named after a real file: [`ARCHITECTURE.md`](ARCHIT
 - **Rate budget:** this app holds itself to 100 CoinGecko requests a minute (the key is shared), and a cold scan is about 30
   calls, so a burst of more than about three cold scans in a minute is answered with "CoinGecko rate budget for this app is
   spent for this minute" and a retry time, never with a guessed figure. An unpaced run of 15 wallets hit this after the third
-  (`bench/time-to-slip-20261212T035709Z.json`, kept); the paced run above is the timing we quote.
+  (`bench/time-to-slip-20261212T035709Z.json`, kept); the paced run (which still had its first 2 scans refused, as above) is the timing we quote.
 - **Meteora DLMM, bonding curves and unknown DEX types** are not in the stamp: they did not reach the pre-registered 15
   routed positions per size in the per-class test (DLMM: 9).
 

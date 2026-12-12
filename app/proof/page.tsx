@@ -35,9 +35,8 @@ export default function ProofPage() {
           </h1>
           <p className="pf-lede">
             Landed prints an estimate and then checks it against a live route quote. This page is that check, in public: what we
-            measured, how wrong we were, and where. Every figure is generated from files committed in the repo
-            (<code>scripts/proof-data.ts</code>): every table and chart here is generated, and the sentences around them quote those
-            figures. Some of it is not flattering. It stays.
+            measured, how wrong we were, and where. Every table and chart here is generated from files committed in the repo
+            (<code>scripts/proof-data.ts</code>); the sentences around them quote figures from the bench files they name. Some of it is not flattering. It stays.
           </p>
         </header>
 

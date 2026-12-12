@@ -14,7 +14,8 @@ export function pct(x: number | null | undefined, digits = 1): string {
 
 export function signedPct(x: number | null | undefined, digits = 1): string {
   if (x === null || x === undefined || !Number.isFinite(x)) return "—";
-  return `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(digits)}%`;
+  const n = Math.abs(x * 100).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${x >= 0 ? "+" : "−"}${n}%`;
 }
 
 export function sol(lamports: number, digits = 4): string {

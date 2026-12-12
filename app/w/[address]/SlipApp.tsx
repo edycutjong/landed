@@ -390,7 +390,7 @@ function SlipCard(props: {
                 <p className="band">
                   likely between {usd(band.lo)} and {usd(band.hi)}
                 </p>
-                <p className="band-sub">error band from the accuracy test against live quotes on 200 holdout positions, {band.benchDate}</p>
+                <p className="band-sub">error band from the probe test against live quotes, scored out of sample on holdout wallets, {band.benchDate}</p>
               </>
             ) : band.label === "bench error range" ? (
               <p className="band">

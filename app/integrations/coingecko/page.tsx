@@ -13,7 +13,7 @@ const C = data.calls;
 const PRODUCT: { endpoint: string; takes: string; without: string; code: string }[] = [
   {
     endpoint: "GET /onchain/wallets/{address}/balances?networks=solana",
-    takes: "Every holding of the wallet with its USD price, value and the reserve of its biggest pool, 100 rows a page, up to 10 pages (1,000 holdings); 150 positions are modelled.",
+    takes: "Every holding of the wallet with its USD price, value and the token's total reserve across pools (`total_reserve_in_usd`), 100 rows a page, up to 10 pages (1,000 holdings); 150 positions are modelled.",
     without: "A token-account scan plus a price source plus a liquidity source for every mint.",
     code: "lib/cg.ts getBalances",
   },
@@ -134,7 +134,7 @@ export default function CoinGeckoPage() {
           <p className="pf-p">
             A route quote answers one question well: what would I get for this size of this token right now. It needs a size, it needs a route
             per token, and it cannot be re-asked for each position of the slider without another call. Landed uses the quote as the <em>check</em>{" "}
-            on the estimate, not as the source of it. Measured on the benchmark scans ({C.scans} held-out wallets, 2026-12-11):
+            on the estimate, not as the source of it. From the benchmark scans ({C.scans} held-out wallets, 2026-12-11); the first figure is measured, the second is computed from a measured median:
           </p>
           <dl className="pf-facts pf-facts-2">
             <div>
@@ -145,12 +145,12 @@ export default function CoinGeckoPage() {
               <dd className="pf-fact-note">From the call meter, {C.k2CoingeckoCalls} calls across {C.scans} scans. Answers every size on the slider (5% to 100% in 5% steps), in the browser, with no further call.</dd>
             </div>
             <div>
-              <dt>Quotes a quote-only design needs</dt>
+              <dt>Quotes a quote-only design would need (computed)</dt>
               <dd className="data">
                 {C.qualifyingPositionsMedian} positions × {C.sizesBenched} sizes = {C.quoteOnlyQuotesPerScan} per scan
               </dd>
               <dd className="pf-fact-note">
-                Median positions per scan that qualify for the stamp, times the two sizes the bench checked. One more quote for every further size the
+                Computed: the measured median of positions per scan that qualify for the stamp, times the two sizes the bench checked (the bench itself sent about 75 quotes per scan). One more quote for every further size the
                 slider settles on.
               </dd>
             </div>

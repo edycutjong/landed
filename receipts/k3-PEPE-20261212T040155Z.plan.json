@@ -197,5 +197,16 @@
     },
     "simulatedReceivedUi": 2.984928,
     "simulatedVsPredictedPct": 0
+  },
+  "sent": {
+    "signature": "3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf",
+    "at": "2026-12-12T04:02:01.283Z",
+    "state": "broadcast"
+  },
+  "preregistration": {
+    "committed": "3f0e44c",
+    "pushed": true,
+    "pushError": null,
+    "at": "2026-12-12T04:02:01.278Z"
   }
 }
