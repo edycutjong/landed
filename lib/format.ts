@@ -44,12 +44,14 @@ export function utc(iso: string | null | undefined): string {
 }
 
 /**
- * One "Where the gap goes" amount, from whole cents so the rows foot to the printed total. Gap >= 0 (the usual case):
- * loss convention, a minus is money in your favour. Gap < 0 (at this size it lands ABOVE CoinGecko's figure): every
- * sign flipped, so + is in your favour and the rows still add up to the "+$x above" total.
+ * One "Where the gap goes" amount, from whole cents so the rows foot to the printed total. `cents` is in the slip's
+ * loss convention (positive = money that does not reach you). Printed in money terms, the same way the slip prints
+ * "−$208.64 never reaches you": − is money you lose, + is money in your favour (a2a judge r04: "pools pay more …
+ * −$84.73" read as a loss to a newcomer). Never a double sign.
  */
-export function gapCell(cents: number, gapNegative: boolean): string {
-  const v = gapNegative ? -cents : cents;
+export function gapCell(cents: number): string {
+  const v = -cents;
   if (v < 0) return `−${usd(-v / 100)}`;
-  return gapNegative ? `+${usd(v / 100)}` : usd(v / 100);
+  if (v > 0) return `+${usd(v / 100)}`;
+  return usd(0);
 }

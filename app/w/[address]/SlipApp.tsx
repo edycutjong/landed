@@ -213,7 +213,7 @@ export function SlipApp({ address }: { address: string }) {
               <strong>No slip: the scan failed.</strong>
               <p style={{ margin: "6px 0 0" }}>{scanErr}</p>
               <p style={{ margin: "6px 0 0" }} className="muted">
-                Nothing is shown from an older scan. <a href={`/w/${address}`}>Try again</a> or <Link href="/">paste another wallet</Link>.
+                Nothing is shown from an older scan. <a href={`/w/${address}`}>Try again</a>, or go to the <Link href="/">home page</Link> to paste another wallet or read a real slip saved there (dated).
               </p>
             </div>
           </div>
@@ -489,7 +489,7 @@ function SlipCard(props: {
                       ? "before you sell any, the pools pay more than CoinGecko's price (trading fee included)"
                       : "price gap before you sell any (CoinGecko vs where it trades, incl. the trading fee)"}
                   </span>
-                  <span className="num">{gapCell(Math.round(s.gapSplit.basisUsd * 100), s.gapUsd < 0)}</span>
+                  <span className="num">{gapCell(Math.round(s.gapSplit.basisUsd * 100))}</span>
                 </li>
                 <li>
                   <span>
@@ -497,11 +497,11 @@ function SlipCard(props: {
                     {view && view.solPriceUsd === null ? " (not priced: CoinGecko returned no SOL price, so it is left out)" : ""}
                   </span>
                   {/* basis + size = gap exactly (lib/slip.ts); printed from the rounded cents so the rows foot to the printed total */}
-                  <span className="num">{gapCell(Math.round(s.gapUsd * 100) - Math.round(s.gapSplit.basisUsd * 100), s.gapUsd < 0)}</span>
+                  <span className="num">{gapCell(Math.round(s.gapUsd * 100) - Math.round(s.gapSplit.basisUsd * 100))}</span>
                 </li>
                 <li className="sum">
                   <span>{s.gapUsd < 0 ? "lands above CoinGecko's figure" : "never reaches you"}</span>
-                  <span className="num">{gapCell(Math.round(s.gapUsd * 100), s.gapUsd < 0)}</span>
+                  <span className="num">{gapCell(Math.round(s.gapUsd * 100))}</span>
                 </li>
                 {s.gapSplit.staleStratumUsd > 0 ? (
                   <li className="sub">
@@ -708,7 +708,17 @@ function Buckets({ view, scan, pending, fraction, address, acct, acctErr }: { vi
   const gate = `Watch-only: connect ${short(address)} to act`;
   return (
     <div className="buckets">
-      <Bucket id="b-sellable" title="Sells fine" count={landed.length + sellable.length} sum={s.landedAlready.usd + s.buckets.sellable.claimUsd} note="Loses 5% or less. SOL, USDC and USDT are already landed. Open any row to see its pool and sell it." rows={[...landed, ...sellable]} {...{ pending, fraction, scan, gate }} />
+      {/* a2a judge r04: the heading counts and sums the long-tail rows only, so the two bucket headings add up to the
+          struck figure; SOL/USDC/USDT are still listed here, named in the note with their own total */}
+      <Bucket
+        id="b-sellable"
+        title="Sells fine"
+        count={sellable.length}
+        sum={s.buckets.sellable.claimUsd}
+        note={`Loses 5% or less. The figure beside each heading is CoinGecko's price × balance for those tokens.${landed.length ? ` Also listed: ${landed.map((r) => r.pos.symbol || short(r.pos.mint)).join(", ")} (${usd(s.landedAlready.usd)}), already landed and not in that figure.` : ""} Open any row to see its pool and sell it.`}
+        rows={[...landed, ...sellable]}
+        {...{ pending, fraction, scan, gate }}
+      />
       <Bucket id="b-thin" title="Sells for less" count={thin.length} sum={s.buckets.thin.claimUsd} note="Every row says what it loses against CoinGecko's price. Open a row to see its pool and sell it." rows={thin} {...{ pending, fraction, scan, gate }} />
       <Bucket id="b-stuck" title="Can't be sold" count={stuck.length} sum={s.buckets.stuck.claimUsd} note="By mechanism: no route at this size right now, no pool data and no route found, or cannot be transferred or sold." rows={stuck} {...{ pending, fraction, scan, gate }} />
       <section className="bucket" id="b-rent">

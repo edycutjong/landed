@@ -76,7 +76,7 @@ function SavedSlip({ where }: { where: "inline" | "side" }) {
               {short(saved.wallet, 5)} · {priced}
             </span>
           </div>
-          <span className="slip-label">CoinGecko prices it at</span>
+          <span className="slip-label">CoinGecko prices its tokens at</span>
           <p className="claim struck">{saved.claim}</p>
           <span className="slip-label">About this would land <span className="label-src">· our model</span></span>
           <div className="stamp-zone">
@@ -101,7 +101,7 @@ function SavedSlip({ where }: { where: "inline" | "side" }) {
         </div>
       </div>
       <figcaption>
-        A real slip, saved: our first-test wallet, priced {priced}. <Link href={`/w/${saved.wallet}`} prefetch={false}>Run it live</Link> (the numbers will have moved) or paste yours.
+        A real slip, saved: our first-test wallet&rsquo;s long-tail tokens (SOL, USDC and USDT not included), priced {priced}. <Link href={`/w/${saved.wallet}`} prefetch={false}>Run it live</Link> (the numbers will have moved) or paste yours.
       </figcaption>
     </figure>
   );
