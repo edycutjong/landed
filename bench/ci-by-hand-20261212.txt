@@ -16,3 +16,4 @@ e2e exit 0 :  2 passed (4.0s)
 Test files: 28
 Playwright: 2 tests on recorded fixtures; /api/send and /api/receipt are stubbed (nothing broadcast).
 Local Chromium via PW_CHROMIUM (the pinned 1259 build was not installed on this machine).
+vitest run at HEAD 2d40442 2026-12-12T07:58:55Z: 28 files, 284 passed
