@@ -88,11 +88,11 @@ the CLIs only simulate, and `/proof` lists a transaction only once its signature
 
 ## Architecture
 
-![Landed architecture as built. Above a tear line, the slip only reads: the slip page sends a wallet address to server routes (lib/scan.ts, lib/cg.ts, lib/pool-fee-rpc.ts, lib/route-check.ts) that call CoinGecko, Solana RPC and Jupiter, and the exit model in the browser stamps what a sale would land ($3,005.84 struck, $2,773.41 stamped, on a real wallet). Below the tear: Sell or Reclaim, build, simulate and check, sign in the wallet, send and receipt.](docs/architecture.png)
+![Landed architecture. Above a tear line, the browser sends only the wallet address to /api/scan, which reads CoinGecko and Solana RPC; the exit model in the browser stamps $2,773.41 against CoinGecko's $3,005.84, and a Jupiter quote checks each stamped row. Below it: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)
 
-Two paths, split where the app's slip is torn: above the tear nothing can sign; below it the Sign button stays off until
-the exact bytes pass simulation, and `/api/send` re-checks whatever the wallet hands back. Drawn from the code as built; every file, route and function in it is checked by
-`test/architecture.test.ts`. Source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+Above the tear nothing can sign; below it, Sign stays off until the exact bytes pass simulation, and `/api/send` re-checks
+whatever the wallet hands back. Every file, route and function in the figure is checked to exist by `test/architecture.test.ts`.
+Source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## What was built from 1 Dec
 
@@ -152,7 +152,7 @@ clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs 
 private GitHub Actions is off, so the same commands were run by hand, including in a clean clone; the dated log is
 `bench/ci-by-hand-20261212.txt`.)
 
-Architecture, with every box named after a real file (`test/architecture.test.ts` fails if one goes missing): [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [diagram above](#architecture).
+Architecture, every box tied to a real file (`test/architecture.test.ts` fails if one goes missing): [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [diagram above](#architecture).
 
 ## Limits (known so far)
 

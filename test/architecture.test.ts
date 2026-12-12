@@ -26,6 +26,9 @@ const visible = html.replace(/data-src="[^"]*"/g, ""); // label text only, not t
 
 describe("docs/architecture.html", () => {
   it("every node's source files exist", () => {
+    const nodes = [...html.matchAll(/<g data-node="([^"]+)"( data-src="([^"]*)")?/g)];
+    expect(nodes.length).toBeGreaterThanOrEqual(14);
+    expect(nodes.filter((m) => !m[3]?.trim()).map((m) => m[1])).toEqual([]);
     const srcs = [...html.matchAll(/data-src="([^"]*)"/g)].flatMap((m) => m[1].split(" ").filter(Boolean));
     expect(new Set(srcs).size).toBeGreaterThan(20);
     expect(srcs.filter((p) => !existsSync(join(ROOT, p)))).toEqual([]);

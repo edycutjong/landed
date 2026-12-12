@@ -5,7 +5,7 @@ the code as built. Every file named below exists (`test/architecture.test.ts` fa
 
 ![Landed architecture as built: the read-only appraisal path above a tear line, the gated Sell and Reclaim path below it](docs/architecture.png)
 
-The figure is rendered from [`docs/architecture.html`](docs/architecture.html); the three diagrams below are the same system in more detail.
+The figure is [`docs/architecture.html`](docs/architecture.html) exported to PNG at 2×; the three diagrams below are the same system in more detail.
 
 ## 1. One scan: address → slip
 
