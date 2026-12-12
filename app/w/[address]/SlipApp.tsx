@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Attribution } from "../../_components/Attribution";
 import { ReclaimAction, SellAction, StubSale, WalletCard, useActions } from "./Actions";
 import { buildView, quoteTargets, type AccountsInfo, type Row, type SlipView } from "@/lib/slip-view";
-import { amount, pct, short, signedPct, sol, usd, utc } from "@/lib/format";
+import { amount, gapCell, pct, short, signedPct, sol, usd, utc } from "@/lib/format";
 import { ROUTE_DISAGREE } from "@/lib/exit-model";
 import { sellable as canSellRow } from "@/lib/action-gate";
 import { SCAN_CAP } from "@/lib/normalize";
@@ -396,9 +396,17 @@ function SlipCard(props: {
             )}
           </div>
           {s && !exitOnly && claim > 0 ? (
-            <p className="loss">
-              <span className="num">−{usd(claim - lands)}</span> <span className="nb">never reaches you</span> <span className="loss-note">{pct(haircut)} of CoinGecko&rsquo;s figure</span>
-            </p>
+            lands - claim >= 0.005 ? (
+              // small sizes can land ABOVE CoinGecko's figure (the pools trade above its price): say so, never "−−$x"
+              <p className="loss">
+                <span className="num">+{usd(lands - claim)}</span> <span className="nb">above CoinGecko&rsquo;s figure</span>{" "}
+                <span className="loss-note">at this size the pools pay {pct(haircut !== null ? -haircut : null)} more than its price</span>
+              </p>
+            ) : (
+              <p className="loss">
+                <span className="num">−{usd(Math.max(0, claim - lands))}</span> <span className="nb">never reaches you</span> <span className="loss-note">{pct(haircut !== null ? Math.max(0, haircut) : null)} of CoinGecko&rsquo;s figure</span>
+              </p>
+            )
           ) : null}
           {exitOnly ? (
             <p className="band muted">all of it is SOL, USDC or USDT: counted at CoinGecko&rsquo;s price, nothing to sell</p>
@@ -473,7 +481,7 @@ function SlipCard(props: {
 
           {s ? (
             <section className="gap" aria-label="Where the gap goes">
-              <h2>Where the {usd(s.gapUsd)} goes</h2>
+              <h2>{s.gapUsd < 0 ? <>Where the extra {usd(-s.gapUsd)} comes from</> : <>Where the {usd(s.gapUsd)} goes</>}</h2>
               <ul className="ledger">
                 <li>
                   <span>
@@ -481,7 +489,7 @@ function SlipCard(props: {
                       ? "before you sell any, the pools pay more than CoinGecko's price (trading fee included)"
                       : "price gap before you sell any (CoinGecko vs where it trades, incl. the trading fee)"}
                   </span>
-                  <span className="num">{s.gapSplit.basisUsd < 0 ? `−${usd(-s.gapSplit.basisUsd)}` : usd(s.gapSplit.basisUsd)}</span>
+                  <span className="num">{gapCell(Math.round(s.gapSplit.basisUsd * 100), s.gapUsd < 0)}</span>
                 </li>
                 <li>
                   <span>
@@ -489,11 +497,11 @@ function SlipCard(props: {
                     {view && view.solPriceUsd === null ? " (not priced: CoinGecko returned no SOL price, so it is left out)" : ""}
                   </span>
                   {/* basis + size = gap exactly (lib/slip.ts); printed from the rounded cents so the rows foot to the printed total */}
-                  <span className="num">{usd((Math.round(s.gapUsd * 100) - Math.round(s.gapSplit.basisUsd * 100)) / 100)}</span>
+                  <span className="num">{gapCell(Math.round(s.gapUsd * 100) - Math.round(s.gapSplit.basisUsd * 100), s.gapUsd < 0)}</span>
                 </li>
                 <li className="sum">
-                  <span>never reaches you</span>
-                  <span className="num">{usd(s.gapUsd)}</span>
+                  <span>{s.gapUsd < 0 ? "lands above CoinGecko's figure" : "never reaches you"}</span>
+                  <span className="num">{gapCell(Math.round(s.gapUsd * 100), s.gapUsd < 0)}</span>
                 </li>
                 {s.gapSplit.staleStratumUsd > 0 ? (
                   <li className="sub">
@@ -1021,3 +1029,4 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
     </aside>
   );
 }
+
