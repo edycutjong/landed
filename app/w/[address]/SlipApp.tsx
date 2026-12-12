@@ -472,7 +472,7 @@ function SlipCard(props: {
           {ladder && !exitOnly && lt && lt.n > 0 ? <Ladder ladder={ladder} scope={scope} /> : null}
           {lowGap && s ? (
             <div className="lowgap">
-              <strong>{exitOnly ? "Nothing here has to be sold into a thin market: what is appraised is SOL, USDC or USDT." : "No haircut found on the tokens we could appraise."}</strong>{" "}
+              <strong>{exitOnly ? "Nothing here has to be sold into a thin market: what is appraised is SOL, USDC or USDT." : "Small gap: no token here loses more than 5% at this size."}</strong>{" "}
               {s.buckets.stuck.n > 0 ? `${plural(s.buckets.stuck.n, "token")} can't be sold. ` : ""}
               {acct && acct.closableCount > 0 ? `${sol(acct.closableLamports)} SOL of rent is waiting in ${plural(acct.closableCount, "empty account")}. ` : ""}
               <Link href="/#try">See a long-tail wallet →</Link>
