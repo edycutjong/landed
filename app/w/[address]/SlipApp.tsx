@@ -119,6 +119,11 @@ export function SlipApp({ address }: { address: string }) {
     () => (scan ? buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, fraction, quotes, accounts) : null),
     [scan, scanResp?.solPriceUsd, fraction, quotes, accounts],
   );
+  // the size ladder: the same wallet, the same pools, selling 10% / 50% / 100% of each token (model only, no quotes)
+  const ladder = useMemo(
+    () => (scan ? [0.1, 0.5, 1].map((f) => ({ f, v: buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, f, quotes, null) })) : null),
+    [scan, scanResp?.solPriceUsd, quotes],
+  );
   const fullView = useMemo(
     () => (scan ? (fraction === 1 ? view : buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, 1, quotes, accounts)) : null),
     [scan, scanResp?.solPriceUsd, fraction, quotes, accounts, view],
@@ -203,7 +208,7 @@ export function SlipApp({ address }: { address: string }) {
   return (
     <div className="result">
       <div>
-        <SlipCard address={address} scan={scan} view={view} fraction={fraction} acct={acct} acctErr={acctErr} />
+        <SlipCard address={address} scan={scan} view={view} fraction={fraction} acct={acct} acctErr={acctErr} ladder={ladder} />
         {view && scan ? (
           <Buckets view={view} scan={scan} pending={pending} fraction={fraction} address={address} acct={acct} acctErr={acctErr} />
         ) : null}
@@ -274,8 +279,9 @@ function SlipCard(props: {
   fraction: number;
   acct: AccountsResp | null;
   acctErr: string | null;
+  ladder: { f: number; v: SlipView }[] | null;
 }) {
-  const { address, scan, view, fraction, acct, acctErr } = props;
+  const { address, scan, view, fraction, acct, acctErr, ladder } = props;
   const reduced = useReducedMotion();
   const s = view?.summary;
   const lt = view?.longTail;
@@ -333,10 +339,10 @@ function SlipCard(props: {
           {s && lt && lt.n > 0 && s.landedAlready.n > 0 ? (
             <div className="scope" role="group" aria-label="What the slip appraises">
               <button type="button" aria-pressed={scope === "longtail"} onClick={() => setScope("longtail")}>
-                {plural(lt.n, "token")} to sell
+                {plural(lt.n, "token")} appraised
               </button>
               <button type="button" aria-pressed={scope === "wallet"} onClick={() => setScope("wallet")}>
-                with SOL, USDC, USDT
+                + SOL, USDC, USDT
               </button>
             </div>
           ) : null}
@@ -358,12 +364,20 @@ function SlipCard(props: {
             ) : stageEff === 3 ? (
               <div key={landsStr} className={`stamp ${slammedEff ? "repress" : "slam"}`} onAnimationEnd={() => setSlammed(true)} aria-label={`About ${landsStr} would land`}>
                 <span className="stamp-cap">{haircut !== null && haircut > 0.0005 ? `lands · −${pct(haircut)}` : "lands"}</span>
-                <span className="stamp-fig">{landsStr}</span>
+                <span className="stamp-fig">
+                  {landsStr.replace(/\.\d\d$/, "")}
+                  <span className="cents">{landsStr.match(/\.\d\d$/)?.[0] ?? ""}</span>
+                </span>
               </div>
             ) : (
               <span className="visually-hidden">{`About ${landsStr} would land`}</span>
             )}
           </div>
+          {s && !exitOnly && claim > 0 ? (
+            <p className="loss">
+              <span className="num">−{usd(claim - lands)}</span> never reaches you <span className="loss-note">{pct(haircut)} of CoinGecko&rsquo;s figure</span>
+            </p>
+          ) : null}
           {exitOnly ? (
             <p className="band muted">all of it is SOL, USDC or USDT: counted at CoinGecko&rsquo;s price, nothing to sell</p>
           ) : s && band ? (
@@ -382,21 +396,30 @@ function SlipCard(props: {
               </p>
             )
           ) : null}
-          {s && scope === "longtail" && s.landedAlready.n > 0 && lt && lt.n > 0 ? (
-            <p className="claim-note">
-              + <span className="num">{usd(s.landedAlready.usd)}</span> in SOL, USDC and USDT, already landed (nothing to sell)
-            </p>
-          ) : null}
           {s ? (
             <p className="slip-total">
-              CoinGecko prices {fraction < 1 ? `${Math.round(fraction * 100)}% of each token in ` : ""}this wallet at{" "}
-              <span className="num">{usd(s.totalScannedClaimUsd)}</span>; the rest is on the lines below.
+              {(() => {
+                const landed = scope === "longtail" && lt && lt.n > 0 ? s.landedAlready.usd : 0;
+                const notIn = s.totalScannedClaimUsd - claim - landed;
+                return (
+                  <>
+                    Reconciles to CoinGecko&rsquo;s {fraction < 1 ? `${Math.round(fraction * 100)}% ` : ""}wallet figure: <span className="num">{usd(claim)}</span> appraised
+                    {landed > 0 ? (
+                      <>
+                        {" "}+ <span className="num">{usd(landed)}</span> SOL/USDC/USDT already landed
+                      </>
+                    ) : null}{" "}
+                    + <a href="#not-in">{usd(Math.max(0, notIn))} not in the number</a> = <span className="num">{usd(s.totalScannedClaimUsd)}</span>
+                  </>
+                );
+              })()}
             </p>
           ) : null}
-
+          {view && !exitOnly ? <Bites rows={view.rows} /> : null}
+          {ladder && !exitOnly && lt && lt.n > 0 ? <Ladder ladder={ladder} scope={scope} /> : null}
           {lowGap && s ? (
             <div className="lowgap">
-              <strong>No haircut found on the tokens we could appraise.</strong>{" "}
+              <strong>{exitOnly ? "Nothing here has to be sold into a thin market: what is appraised is SOL, USDC or USDT." : "No haircut found on the tokens we could appraise."}</strong>{" "}
               {s.buckets.stuck.n > 0 ? `${plural(s.buckets.stuck.n, "token")} can't be sold. ` : ""}
               {acct && acct.closableCount > 0 ? `${sol(acct.closableLamports)} SOL of rent is waiting in ${plural(acct.closableCount, "empty account")}. ` : ""}
               <Link href="/#try">See a long-tail wallet →</Link>
@@ -405,16 +428,14 @@ function SlipCard(props: {
 
           {s ? (
             <section className="gap" aria-label="Where the gap goes">
-              <p className="gap-head">
-                <span className="num">{usd(s.gapUsd)}</span> stays on the page <span className="num muted">({pct(haircut)})</span>
-              </p>
+              <h3>Where the {usd(s.gapUsd)} goes</h3>
               <ul className="ledger">
                 <li>
-                  <span>CoinGecko&rsquo;s price vs the pool&rsquo;s own price, incl. its fee</span>
+                  <span>price gap before you sell any (CoinGecko vs where it trades, incl. the trading fee)</span>
                   <span className="num">{usd(s.gapSplit.basisUsd)}</span>
                 </li>
                 <li>
-                  <span>selling this much into the pool, plus the network fee</span>
+                  <span>your own sale moving the price, plus the network fee</span>
                   <span className="num">{usd(s.gapSplit.sizeUsd)}</span>
                 </li>
                 {s.gapSplit.staleStratumUsd > 0 ? (
@@ -425,7 +446,7 @@ function SlipCard(props: {
                 ) : null}
               </ul>
               {exclusions.length ? (
-                <div className="excl">
+                <div className="excl" id="not-in">
                   <h3>Not in the number</h3>
                   <ul className="ledger">
                     {exclusions.map((l) => (
@@ -454,6 +475,7 @@ function SlipCard(props: {
           <span className="stub-title">Receipt</span>
           {s ? (
             <>
+              <span className="stub-note">{scope === "longtail" && lt && lt.n > 0 ? `${plural(lt.n, "token")}, SOL/USDC/USDT apart` : "whole wallet"}</span>
               <StubItem k="CoinGecko" v={claimStr} struck />
               <StubItem k="lands" v={landsStr} />
               <StubItem k="priced" v={scan ? utc(scan.fetchedAt).slice(11, 16) + " UTC" : "—"} />
@@ -468,6 +490,56 @@ function SlipCard(props: {
         </aside>
       </article>
     </div>
+  );
+}
+
+/** The three tokens that lose the most dollars, each as a struck/landed line with its live-quote check. */
+function Bites({ rows }: { rows: Row[] }) {
+  const bites = rows
+    .filter((r) => r.a.eligible && !r.a.exitAsset && (r.a.haircut ?? 0) > 0.05)
+    .sort((x, y) => y.a.claimUsd - y.a.netUsd - (x.a.claimUsd - x.a.netUsd))
+    .slice(0, 3);
+  if (!bites.length) return null;
+  return (
+    <section className="bites" aria-label="Biggest losses">
+      <h3>Biggest bites</h3>
+      <ul className="ledger">
+        {bites.map(({ pos, a }) => (
+          <li key={pos.mint}>
+            <span>
+              <strong>{pos.symbol || short(pos.mint)}</strong>{" "}
+              <span className="badge-inline">
+                {a.routeBadge === "route-checked" && a.errorVsQuote != null ? `live quote agrees within ${pct(Math.abs(a.errorVsQuote))}` : "live quote pending"}
+              </span>
+            </span>
+            <span className="num bite-figs">
+              <s>{usd(a.claimUsd)}</s> → <b>{usd(a.netUsd)}</b> <span className="muted">−{pct(a.haircut, 0)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Same wallet, same pools: what the loss is at 10%, 50% and all of each token. The size is the difference. */
+function Ladder({ ladder, scope }: { ladder: { f: number; v: SlipView }[]; scope: "longtail" | "wallet" }) {
+  return (
+    <section className="ladder" aria-label="Loss by how much you sell">
+      <h3>The more you sell, the more it costs</h3>
+      <p className="claim-note">same tokens, same pools, selling part of each one (pool maths; no extra quotes)</p>
+      <ol>
+        {ladder.map(({ f, v }) => {
+          const h = scope === "longtail" ? v.longTail.haircut : v.summary.haircut;
+          return (
+            <li key={f}>
+              <span className="muted">sell {Math.round(f * 100)}%</span>
+              <span className="num">{h === null ? "—" : `−${pct(Math.max(0, h))}`}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 

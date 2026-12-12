@@ -484,7 +484,7 @@ a:hover {
 }
 @media (min-width: 900px) {
   .stamp-zone {
-    min-height: 150px;
+    min-height: 136px;
   }
 }
 .stamp {
@@ -505,7 +505,7 @@ a:hover {
 .stamp .stamp-fig {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(40px, 12cqi, 56px);
+  font-size: 56px;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
@@ -1159,5 +1159,92 @@ input[type="range"]:active::-webkit-slider-thumb {
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+}
+
+.stamp .cents {
+  font-size: 0.58em;
+  vertical-align: 0.62em;
+  margin-left: 0.04em;
+}
+.loss {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 2px 0 4px;
+}
+.loss .num {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+@media (min-width: 900px) {
+  .loss {
+    font-size: 28px;
+  }
+}
+.bites,
+.ladder {
+  margin-top: 12px;
+}
+.bites h3,
+.ladder h3 {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 2px;
+}
+.bites .badge-inline {
+  font-size: 14px;
+  color: var(--ok);
+}
+.bite-figs s {
+  color: var(--muted);
+  text-decoration-color: var(--before);
+  text-decoration-thickness: 1.5px;
+}
+.bite-figs b {
+  font-weight: 700;
+}
+.ladder ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ladder li {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  padding: 6px 10px;
+  background: var(--paper);
+}
+.ladder li .num {
+  font-size: 20px;
+}
+@media (max-width: 639px) {
+  .bites .ledger li {
+    grid-template-columns: 1fr;
+  }
+  .bites .ledger .num {
+    text-align: left;
+  }
+}
+
+.loss-note {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--muted);
+}
+@media (max-width: 639px) {
+  .stamp {
+    padding: 4px 10px 2px;
+  }
+  .stamp .stamp-fig {
+    letter-spacing: -0.03em;
   }
 }

@@ -60,6 +60,23 @@ describe("slip view", () => {
   });
 });
 
+describe("tokens to sell (the slip's default scope)", () => {
+  it("is the stamp set minus SOL/wSOL/USDC/USDT: long-tail + already landed = the whole stamp (I5 holds on both)", () => {
+    for (const f of [1, 0.5, 0.1]) {
+      const v = buildView(scan, f, new Map(), null);
+      expect(v.longTail.claimUsd + v.summary.landedAlready.usd).toBeCloseTo(v.summary.claimTotalUsd, 6);
+      expect(v.longTail.landsUsd + v.summary.landedAlready.usd).toBeCloseTo(v.summary.landsTotalUsd, 6);
+      expect(v.longTail.gapUsd).toBeCloseTo(v.summary.gapUsd, 6); // exit assets add no gap
+      expect(v.longTail.n).toBe(v.summary.buckets.sellable.n + v.summary.buckets.thin.n);
+    }
+  });
+  it("loses more as more of each token is sold (the size ladder)", () => {
+    const h = [0.1, 0.5, 1].map((f) => buildView(scan, f, new Map(), null).longTail.haircut ?? 0);
+    expect(h[0]).toBeLessThanOrEqual(h[1]);
+    expect(h[1]).toBeLessThanOrEqual(h[2]);
+  });
+});
+
 describe("address input", () => {
   it("accepts a base58 Solana address and rejects anything else", () => {
     expect(parseAddress(" Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2 ")).toBe("Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2");

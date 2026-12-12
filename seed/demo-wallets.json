@@ -15,5 +15,10 @@
   "criteria": "first trader of the first token of the first page of the fixed thin-old megafilter query; no model filter"
  },
  "sampled": null,
- "sampledNote": "no candidate met every criterion on 2026-12-12 (bench/sampled-pick-2026-12-12-run2.json): the button is dropped, criteria not relaxed"
+ "sampledNote": "no candidate met every criterion on 2026-12-12 (bench/sampled-pick-2026-12-12-run2.json): the button is dropped, criteria not relaxed",
+ "buildWallet": {
+  "address": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "source": "docs/KILL-TEST.md K0 junk sample wallet (day-0 probes, 2026-12-12)",
+  "note": "picked by us while building, not at random; shown because it holds long-tail tokens; never a K2 holdout wallet"
+ }
 }
