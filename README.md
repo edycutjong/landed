@@ -88,11 +88,11 @@ the CLIs only simulate, and `/proof` lists a transaction only once its signature
 
 ## Architecture
 
-![Landed architecture. Above a tear line, the browser sends only the wallet address to /api/scan, which reads CoinGecko and Solana RPC; the exit model in the browser stamps $2,773.41 against CoinGecko's $3,005.84, and a Jupiter quote checks each stamped row. Below it: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)
+![Landed architecture. Above a tear line, the browser sends only a wallet address to /api/scan (CoinGecko, Solana RPC); the exit model in the browser stamps $2,773.41 against CoinGecko's $3,005.84, and Jupiter quotes check the rows. Below it: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)
 
-Above the tear nothing can sign; below it, Sign stays off until the exact bytes pass simulation, and `/api/send` re-checks
-whatever the wallet hands back. Every file, route and function in the figure is checked to exist by `test/architecture.test.ts`.
-Source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+Sign stays off until the exact bytes pass simulation; `/api/send` then checks the build ticket and the simulation
+ticket, or re-simulates if the wallet edited the transaction. Every file, route and function in the figure is checked to exist by
+`test/architecture.test.ts`. Source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## What was built from 1 Dec
 
