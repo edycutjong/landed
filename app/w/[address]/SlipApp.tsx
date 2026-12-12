@@ -422,8 +422,8 @@ function SlipCard(props: {
           {s && view && view.summary.routeChecked.of > 0 ? (
             <p className="checked-line">
               {view.summary.routeChecked.n === view.summary.routeChecked.of
-                ? `${view.summary.routeChecked.n} of ${view.summary.routeChecked.of} checked against live Jupiter quotes`
-                : `checking against live Jupiter quotes: ${view.summary.routeChecked.n} of ${view.summary.routeChecked.of}`}
+                ? `${view.summary.routeChecked.n} of ${view.summary.routeChecked.of} checked against a live sale quote from Jupiter`
+                : `checking against live sale quotes from Jupiter: ${view.summary.routeChecked.n} of ${view.summary.routeChecked.of}`}
             </p>
           ) : null}
           {s && !exitOnly ? (
@@ -488,7 +488,8 @@ function SlipCard(props: {
                     your own sale moving the price, plus the network fee
                     {view && view.solPriceUsd === null ? " (not priced: CoinGecko returned no SOL price, so it is left out)" : ""}
                   </span>
-                  <span className="num">{usd(s.gapSplit.sizeUsd)}</span>
+                  {/* basis + size = gap exactly (lib/slip.ts); printed from the rounded cents so the rows foot to the printed total */}
+                  <span className="num">{usd((Math.round(s.gapUsd * 100) - Math.round(s.gapSplit.basisUsd * 100)) / 100)}</span>
                 </li>
                 <li className="sum">
                   <span>never reaches you</span>
@@ -703,10 +704,10 @@ function Buckets({ view, scan, pending, fraction, address, acct, acctErr }: { vi
       <Bucket id="b-stuck" title="Can't be sold" count={stuck.length} sum={s.buckets.stuck.claimUsd} note="By mechanism: no route at this size right now, no pool data and no route found, or cannot be transferred or sold." rows={stuck} {...{ pending, fraction, scan, gate }} />
       <section className="bucket" id="b-rent">
         <h2>
-          Rent you can take back{" "}
+          SOL deposits you can take back{" "}
           <span className="num">{acct ? `${sol(acct.closableLamports)} SOL · ${acct.closableCount} accounts` : acctErr ? "unavailable" : "reading…"}</span>
         </h2>
-        <p>Every token account holds a small SOL deposit; closing an empty one returns it to you.</p>
+        <p>Every token account holds a small SOL deposit (Solana calls it rent); closing an empty one returns it to you.</p>
         {acct ? (
           <p className="muted" style={{ fontSize: 15 }}>
             {acct.totalAccounts} token accounts read from the chain at {utc(acct.readAt)}; {acct.emptiesTotal} empty
@@ -971,13 +972,19 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
             <span className="num">{paintMs !== null ? `${(paintMs / 1000).toFixed(1)} s` : "…"}</span>
           </li>
           <li>
-            <span>checked against live Jupiter quotes</span>
+            <span>checked against live sale quotes (Jupiter)</span>
             <span className="num">{rc ? `${rc.n} of ${rc.of}` : "…"}</span>
           </li>
           <li>
-            <span>CoinGecko calls</span>
-            <span className="num">{scan ? (scan.cached ? `${scan.meter.calls} new · ${scan.originalCalls ?? "?"} in all (reused scan, under 10 min old)` : scan.meter.calls) : "…"}</span>
+            <span>{scan?.cached ? "new CoinGecko calls" : "CoinGecko calls"}</span>
+            <span className="num">{scan ? scan.meter.calls : "…"}</span>
           </li>
+          {scan?.cached ? (
+            <li>
+              <span>calls in all (this slip was scanned under 10 min ago and reused)</span>
+              <span className="num">{scan.originalCalls ?? "?"}</span>
+            </li>
+          ) : null}
         </ul>
         <details className="scan-more">
           <summary>More about this scan</summary>

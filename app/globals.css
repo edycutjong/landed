@@ -2155,7 +2155,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 .pf-ep {
   font-size: 12.5px !important;
   font-weight: 400 !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; /* breaks come from <wbr> after / ? & , (P4 r3) */
   max-width: 22em;
 }
 .pf-list {
@@ -2503,4 +2503,23 @@ input[type="range"]:active::-webkit-slider-thumb {
 .try strong .data,
 .saved-slip .stub .num {
   white-space: nowrap;
+}
+
+/* P4 round 3: on phones a bucket's count sits under its heading on one line, instead of splitting mid-phrase */
+@media (max-width: 479px) {
+  .bucket h2 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .bucket h2 .num {
+    white-space: nowrap;
+  }
+}
+
+/* P4 round 3: the saved slip's stamp is server-rendered (no late paint to reserve room for), so "never reaches you"
+   sits right under it instead of below an empty band */
+.saved-slip .stamp-zone {
+  min-height: 0;
+  margin-bottom: 20px;
 }

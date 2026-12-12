@@ -49,8 +49,9 @@ export default function ProofPage() {
               <span className="data">{K2.agree}</span> of <span className="data">{K2.n}</span>
             </p>
             <p className="pf-stamp-cap">
-              positions came within 10% of a live Jupiter route quote ({pct(K2.share)}), on held-out wallets the model
-              was never tuned on ({K2.walletsUsedFor200} of the {K2.holdoutWallets} supplied the {K2.n}). The model&rsquo;s settings were frozen and hashed before this run ran, so they could not be bent to fit it
+              Of {K2.n} positions, {K2.agree} came within 10% of a live Jupiter route quote ({pct(K2.share)}). All {K2.n} came
+              from held-out wallets the model was never tuned on ({K2.walletsUsedFor200} of the {K2.holdoutWallets} held-out wallets supplied them). The model&rsquo;s
+              settings were frozen and hashed before this run, so they could not be bent to fit it
               (<span className="data">{D.configHash.slice(0, 8)}…</span>, run {utc(K2.ranAt)}).
             </p>
           </div>

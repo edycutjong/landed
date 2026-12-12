@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { openGraph } from "@/lib/site-meta";
 import { Attribution } from "../../_components/Attribution";
@@ -84,10 +85,10 @@ export default function CoinGeckoPage() {
                 {PRODUCT.map((p) => (
                   <tr key={p.endpoint}>
                     <th scope="row" className="data pf-ep">
-                      {p.endpoint}
+                      <Ep s={p.endpoint} />
                     </th>
-                    <td>{p.takes}</td>
-                    <td>{p.without}</td>
+                    <td><Inline s={p.takes} /></td>
+                    <td><Inline s={p.without} /></td>
                     <td className="data">{p.code}</td>
                   </tr>
                 ))}
@@ -178,9 +179,9 @@ export default function CoinGeckoPage() {
                 {BENCH.map((b) => (
                   <tr key={b.endpoint}>
                     <th scope="row" className="data pf-ep">
-                      {b.endpoint}
+                      <Ep s={b.endpoint} />
                     </th>
-                    <td>{b.use}</td>
+                    <td><Inline s={b.use} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -206,7 +207,7 @@ export default function CoinGeckoPage() {
                 {PROBED_CUT.map((b) => (
                   <tr key={b.endpoint}>
                     <th scope="row" className="data pf-ep">
-                      {b.endpoint}
+                      <Ep s={b.endpoint} />
                     </th>
                     <td>{b.found}</td>
                   </tr>
@@ -222,5 +223,29 @@ export default function CoinGeckoPage() {
         </footer>
       </article>
     </main>
+  );
+}
+
+/** An endpoint path that may wrap only after "/", "?", "&" or "," (never mid-word). */
+function Ep({ s }: { s: string }) {
+  const parts = s.split(/(?<=[/?&,])/);
+  return (
+    <>
+      {parts.map((x, i) => (
+        <Fragment key={i}>
+          {x}
+          {i < parts.length - 1 ? <wbr /> : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Plain text where `backticked` spans render as code. */
+function Inline({ s }: { s: string }) {
+  return (
+    <>
+      {s.split("`").map((x, i) => (i % 2 ? <code key={i}>{x}</code> : <Fragment key={i}>{x}</Fragment>))}
+    </>
   );
 }
