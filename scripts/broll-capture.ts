@@ -110,17 +110,20 @@ const OVERLAY = String.raw`(() => {
   // the figures on screen, every time they change (claim, stamp, loss, band, reconciliation, slider, stub, bites)
   const SEL = ['.slip-head', '.scope', '.claim', '.stamp-cap', '.stamp-fig', '.loss', '.band', '.band-sub', '.slip-total', '.stub', '.bites', '.ladder', 'output[for=sell-frac]', '.counting'];
   let last = '', queued = false, seenClaim = false, seenSlam = false, lastPath = location.pathname;
+  const live = (s) => { for (const el of document.querySelectorAll(s)) if (!el.closest('.saved-slip') && el.getClientRects().length) return el; return null; };
   function snap() {
     queued = false;
     if (location.pathname !== lastPath) { lastPath = location.pathname; if (ui) ui.querySelectorAll('.broll-key').forEach((o) => o.remove()); }
     const f = {};
-    for (const s of SEL) { const el = document.querySelector(s); if (el) f[s] = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    // only the live slip: the home page stays mounted (hidden) after a client-side visit, and its saved slip has the
+    // same class names; a hidden element has no client rects
+    for (const s of SEL) { const el = live(s); if (el) f[s] = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(); }
     const claim = f['.claim'] || '';
     if (!seenClaim && claim && location.pathname.startsWith('/w/')) {
       seenClaim = true; stopWatch(); B.mark('claim-first');
       watch.classList.add('off'); watch.classList.remove('on');
     }
-    if (!seenSlam && document.querySelector('.stamp.slam')) { seenSlam = true; B.mark('slam'); }
+    if (!seenSlam && location.pathname.startsWith('/w/') && live('.stamp.slam')) { seenSlam = true; B.mark('slam'); }
     const j = JSON.stringify(f);
     if (j !== last) { last = j; B.figs.push({ t: now(), path: location.pathname, f }); }
   }
@@ -128,13 +131,13 @@ const OVERLAY = String.raw`(() => {
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(snap); } }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'value'] });
     snap();
   }
-  addEventListener('animationend', (e) => { const el = e.target; if (el && el.classList && el.classList.contains('stamp') && e.animationName === 'slam') B.mark('stamp-settled'); }, true);
+  addEventListener('animationend', (e) => { const el = e.target; if (el && el.classList && el.classList.contains('stamp') && e.animationName === 'slam' && !el.closest('.saved-slip') && location.pathname.startsWith('/w/')) B.mark('stamp-settled'); }, true);
 })();`;
 
 type Pt = { x: number; y: number };
 
 async function centerOf(page: Page, sel: string): Promise<Pt> {
-  const b = await page.locator(sel).first().boundingBox();
+  const b = await page.locator(sel).filter({ visible: true }).first().boundingBox(); // the kept home page is hidden, not gone
   if (!b) throw new Error(`no box for ${sel}`);
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 }
@@ -295,7 +298,7 @@ async function main() {
 
     // 2. the live scan, the struck CoinGecko figure, the stamp
     await page.waitForURL(`**/w/${wallet}`);
-    await page.waitForFunction(() => (window as unknown as { __broll: { ev: { type: string }[] } }).__broll.ev.some((e) => e.type === "stamp-settled"), null, { timeout: 180_000 });
+    await page.waitForFunction(() => (window as unknown as { __broll: { ev: { type: string }[] } }).__broll.ev.some((e) => e.type === "stamp-settled" && String((e as { path?: string }).path).startsWith("/w/")), null, { timeout: 180_000 });
     mark("stamp-settled");
     await nap(1700); // hold the stamped slip: the moment to read
 
@@ -325,7 +328,9 @@ async function main() {
     await page.waitForURL(`${base}/`);
     await page.waitForSelector("#addr");
     mark("home-rendered");
-    await nap(950); // the home headline's strike draws (900 ms) and settles: the loop point
+    // the kept home page replays its CSS animations when shown again: the headline strike (900 ms) and the saved
+    // slip's stamp (450 ms delay + 750 ms slam); both settle before the loop point, so the last frame matches the first
+    await nap(1400);
     await page.mouse.move(brand.x + 0.5, brand.y); // refresh :hover under a still pointer
     await nap(150);
     mark("take-end");
