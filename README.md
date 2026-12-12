@@ -7,9 +7,9 @@ each token's own pool would actually land.**
 
 ![The appraisal slip for a real wallet: CoinGecko's figure struck, what would land stamped](docs/screenshots/slip-desktop.png)
 
-| On a phone | Positions that sell for less, each route-checked |
+| On a phone | The biggest bites, each checked against a live quote |
 |---|---|
-| <img src="docs/screenshots/slip-phone.png" alt="The slip on a 390 px phone" width="260"> | <img src="docs/screenshots/buckets.png" alt="Sells-for-less rows with route-check badges" width="520"> |
+| <img src="docs/screenshots/slip-phone.png" alt="The slip on a 390 px phone" width="260"> | <img src="docs/screenshots/buckets.png" alt="The biggest bites, each checked against a live Jupiter quote" width="520"> |
 
 How one scan works (all live, Solana mainnet):
 
