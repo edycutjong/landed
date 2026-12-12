@@ -209,6 +209,16 @@
    "p95": 0.0344,
    "holds": true
   },
+  "overPrediction": {
+   "above10": 3,
+   "worst": {
+    "symbol": "BETS",
+    "e": 18.8554,
+    "modelUsd": 31.5427,
+    "routeUsd": 1.5886243518584657,
+    "bucket": "sellable"
+   }
+  },
   "band": {
    "wallets": 15,
    "covered": 12,
@@ -358,10 +368,11 @@
  },
  "simulated": {
   "dir": "bench/app-sim/",
-  "note": "built and simulated through the deployed app's own routes; nothing signed or sent",
-  "sell": 4,
-  "reclaim": 4,
-  "firstAt": "2026-12-12T01:05:46.521Z",
+  "note": "built and simulated through the deployed app's own routes; nothing signed or sent. Counted: runs whose recorded base is the deployed URL; the others ran against a local server.",
+  "sell": 3,
+  "reclaim": 3,
+  "localRuns": 2,
+  "firstAt": "2026-12-12T01:22:55.530Z",
   "lastAt": "2026-12-12T03:04:04.605Z"
  },
  "calls": {

@@ -95,7 +95,7 @@ The holdout list was re-drawn once before any K2 run: the first draw (`bench/sam
 most 162 positions worth $5 or more under the 40-per-wallet cap (`bench/sample-frame-v1-value5.json`), so 200 was out
 of reach; the second adds one CoinGecko-only criterion (≥ 20 holdings worth ≥ $5) and widens the token frame (60 → 180
 megafilter tokens, 2 → 3 queries). The config (formula files, K1b verdicts, band, thresholds) was frozen and hashed into `bench/PREDICTION.md`
-(`config-hash: 7d576c60…`) and pushed before the run; `scripts/bench.ts --k2` refuses to run on any other hash. Sample:
+(`config-hash: 7d576c60…`) and committed before the run (`a1cb420`, 22:57 UTC; the run is 23:07 UTC); `scripts/bench.ts --k2` refuses to run on any other hash. Sample:
 holdout wallets (`seed/holdout-wallets.json`, chosen on CoinGecko fields only, never used in K1b or tuning), sorted by
 address; per wallet the 40 largest stamp-eligible positions (SOL/USDC/USDT pool, `valid` class, claim ≥ $5) in mint
 order; the first 200 with a route. Model vs a Jupiter quote for the full balance, proceeds before the network fee,

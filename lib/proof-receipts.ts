@@ -4,6 +4,9 @@
 // signature and are not read.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { USDC_MINT, WSOL_MINT } from "./mints";
+
+const labelOf = (mint: unknown): string | null => (typeof mint !== "string" ? null : mint === USDC_MINT ? "USDC" : mint === WSOL_MINT ? "SOL" : `${mint.slice(0, 4)}…`);
 
 export interface ProofReceipt {
   kind: "sell" | "reclaim";
@@ -12,6 +15,8 @@ export interface ProofReceipt {
   owner: string | null;
   /** UI amount of the output token that landed (SOL for a reclaim) */
   landedUi: number | null;
+  /** what that amount is: USDC, SOL or a shortened mint */
+  outLabel: string | null;
   /** raw-unit prediction, when one was written first */
   predictedOut: string | null;
   deltaPct: number | null;
@@ -36,6 +41,7 @@ function fromSell(r: Rec, file: string): ProofReceipt[] {
       file,
       owner: typeof r.owner === "string" ? r.owner : null,
       landedUi: typeof r.landedOutUi === "number" ? r.landedOutUi : null,
+      outLabel: labelOf(r.outMint),
       predictedOut: typeof r.predictedOut === "string" ? r.predictedOut : null,
       deltaPct: typeof r.deltaPct === "number" ? r.deltaPct : null,
       k3Pass: r.k3 && typeof r.k3.pass === "boolean" ? r.k3.pass : null,
@@ -56,6 +62,7 @@ function fromReclaim(r: Rec, file: string): ProofReceipt[] {
       file,
       owner: typeof rc.owner === "string" ? rc.owner : null,
       landedUi: typeof rc.landedOutUi === "number" ? rc.landedOutUi : null,
+      outLabel: "SOL",
       predictedOut: typeof rc.predictedOut === "string" ? rc.predictedOut : null,
       deltaPct: typeof rc.deltaPct === "number" ? rc.deltaPct : null,
       k3Pass: null,

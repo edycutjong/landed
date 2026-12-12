@@ -23,7 +23,8 @@ flowchart LR
     SC["lib/scan.ts"]
     RC["lib/route-check.ts"]
     CG["lib/cg.ts"]
-    PF["lib/pool-fee.ts"]
+    PF["lib/pool-fee-rpc.ts"]
+    PD["lib/pool-fee.ts"]
     LIM["lib/limiter.ts"]
     IPL["lib/ip-limit.ts"]
     CACHE["lib/scan-cache.ts"]
@@ -31,6 +32,7 @@ flowchart LR
     R2 --> SC
     SC --> CG
     SC --> PF
+    PF --> PD
     SC --> CACHE
     R4 --> RC
     CG --> LIM
@@ -47,12 +49,12 @@ flowchart LR
   CACHE --> UP[("Upstash Redis")]
 ```
 
-- **Steps 1 and 3 paint the slip**, then 2 and 4 stream in. The model (`lib/exit-model.ts`) runs in the browser on the server's
+- **Step 1 (`/api/scan`) paints the slip**; steps 2, 3 and 4 stream in after it and never delay the stamp. The model (`lib/exit-model.ts`) runs in the browser on the server's
   scan, with the class verdicts and error band from `lib/frozen.ts` (frozen and hashed before the accuracy check), so the sell
   slider is instant and sends no quote.
 - **The route never becomes the figure.** `lib/route-check.ts` asks Jupiter for one quote per stamped position; the model
   compares it and moves a position whose estimate and quote disagree by more than 10% onto a named line.
-- **The CoinGecko key stays on the server.** `lib/cg.ts` is the only caller; its limiter (`lib/limiter.ts`, ≤ 100 requests a
+- **The CoinGecko key stays on the server.** `lib/cg.ts` is the only caller in the app (the day-0 probes in `scripts/b0/` call it directly); its limiter (`lib/limiter.ts`, ≤ 100 requests a
   minute across instances), a monthly budget and the per-network limit in `lib/ip-limit.ts` stop it rather than overspend a key
   shared with other apps. Scans are cached 10 minutes under salted-hash keys (`lib/scan-cache.ts`).
 
@@ -88,9 +90,9 @@ Reclaim is the same path with `app/api/reclaim/build` and `lib/reclaim.ts` (clos
 every batch simulated, invariant I1: only the planned empty accounts close and all their rent returns). The CLIs
 (`scripts/sell-cli.ts`, `scripts/reclaim-cli.ts`) call the same `lib/sell-tx.ts`; they simulate unless the owner passes `--send --keyfile`.
 
-**Invariants, each tested** (`test/tx-safety.test.ts`, `test/b4-gates.test.ts`, `test/send-guards.test.ts`):
+**Invariants** (tested in `test/tx-safety.test.ts`, `test/authority.test.ts`, `test/reclaim.test.ts`, `test/b4-gates.test.ts`, `test/send-guards.test.ts`, `test/recorded.test.ts`, `test/properties.test.ts`; I4 holds by construction, keys are read only from server environment variables, and `test/client.test.ts` checks the CoinGecko wrapper):
 I1 Reclaim closes only planned empty accounts · I2 a Sell returns at least the worst case, debits the input no more than the amount
-sold, touches no other balance · I3 Sign is enabled only after a passing simulation of exactly those bytes, and the server refuses
+sold, touches no other token balance (apart from the sold token's own emptied account closing on a 100% sale, and a wSOL account being unwrapped) · I3 Sign is enabled only after a passing simulation of exactly those bytes, and the server refuses
 anything else · I4 no key reaches the browser bundle · I5 every figure on a slip is one set summed once · I7 Sell and Reclaim are
 enabled only for the wallet that was scanned.
 
@@ -101,6 +103,8 @@ flowchart LR
   B1["bench/summary.json"] --> PD["scripts/proof-data.ts"]
   B2["bench/k1b-2026-12-11-run2.json"] --> PD
   B3["bench/positions-2026-12-11.jsonl"] --> PD
+  B4["bench/sample-frame.json"] --> PD
+  B5["bench/app-sim/"] --> PD
   PD --> J["lib/proof-data.json"]
   J --> P["app/proof/page.tsx"]
   J --> I["app/integrations/coingecko/page.tsx"]
@@ -108,8 +112,9 @@ flowchart LR
   CT["app/api/counter/route.ts"] --> SCN["app/_components/ScanCounter.tsx"] --> P
 ```
 
-`/proof` and `/integrations/coingecko` print only what `lib/proof-data.json` holds, generated from the committed bench files
-(`test/proof.test.ts` fails if it drifts). A transaction is listed on `/proof` only if its signature is in `receipts/`; the scan
+Every benchmark table and chart on `/proof` and `/integrations/coingecko` is read from `lib/proof-data.json`, generated from the
+committed bench files (`test/proof.test.ts` fails if it drifts); the sentences around them quote the day-0 probe numbers
+from `docs/KILL-TEST.md` and the bench files they name. A transaction is listed on `/proof` only if its signature is in `receipts/`; the scan
 counter is read live and says so when it cannot be read (`lib/scan-cache.ts`; wallets in `lib/team-wallets.ts` are not counted).
 
 ## 4. How the accuracy was measured

@@ -49,8 +49,15 @@ describe("real receipts only", () => {
     expect(isRealSignature("E2E" + "7".repeat(84))).toBe(false);
     expect(isRealSignature(SIG)).toBe(true);
   });
-  it("the repo has no receipt yet, so /proof must say so", () => {
-    expect(loadReceipts(join(__dirname, "..", "receipts"))).toEqual([]);
+  it("every receipt /proof would list from this repo is a real, landed fill with an on-chain-shaped signature", () => {
+    const r = loadReceipts(join(__dirname, "..", "receipts"));
+    for (const x of r) {
+      expect(isRealSignature(x.signature)).toBe(true);
+      expect(x.landedUi).toBeGreaterThan(0);
+      if (x.k3Pass !== null) expect(typeof x.deltaPct).toBe("number");
+    }
+    // a plan file (prediction written before a send) is never a receipt
+    expect(r.every((x) => !x.file.endsWith(".plan.json"))).toBe(true);
   });
 });
 

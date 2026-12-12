@@ -4,7 +4,7 @@
 within 10% of a live Jupiter quote on 174 of 200 held-out positions (87.0%), from a median of 29 CoinGecko calls per
 scan. Every stamped position is then sent for a live quote and leaves the stamp when the two disagree by more than 10%.**
 
-**Live:** https://landed-slip.vercel.app (read-only; no wallet connection needed to scan) · **Proof:** https://landed-slip.vercel.app/proof
+**Live:** https://landed-slip.vercel.app (no wallet connection needed to scan; connect the scanned wallet to Sell or Reclaim) · **Proof:** https://landed-slip.vercel.app/proof
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000?logo=nextdotjs) ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=fff) ![CoinGecko API](https://img.shields.io/badge/CoinGecko_API-8dc63f) ![Solana](https://img.shields.io/badge/Solana-9945ff?logo=solana&logoColor=fff) ![Jupiter](https://img.shields.io/badge/Jupiter-c7f284) ![RPC Fast](https://img.shields.io/badge/RPC_Fast-111) ![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel)
 
@@ -17,15 +17,15 @@ scan. Every stamped position is then sent for a live quote and leaves the stamp 
 ## The honest scorecard
 
 Measured on 200 positions of held-out wallets, with the model's settings frozen and hashed before the run
-(`bench/PREDICTION.md`); every row is committed in [`bench/`](bench/) and charted on `/proof`.
+(`bench/PREDICTION.md`); every row is committed in [`bench/`](bench/) and charted on `/proof`. (By individual DEX the model is ahead on Raydium, 72 vs 69 of 76.)
 
 | | |
 |---|---|
 | Estimate within 10% of a live route quote | **174 of 200 (87.0%)**; counting the 60 sampled positions that had no route at all as misses, 174 of 260 (66.9%) |
 | The same, at 25% of the balance | 190 of 199 (95.5%) |
-| **Against a model with no pool depth at all** (CoinGecko's price minus the pool fee) | **177 of 200 (88.5%)**: the depth model did *not* beat it at full size, in any slice we cut |
-| Largest over-promise (P95 of estimate above the route) | +3.4% (bar: ≤ 25%) |
-| Real signed transactions | **none yet**; the K3 sell and the Reclaim wait on the wallet owner's signature |
+| **Against a model with no pool depth** (CoinGecko's price × balance minus the fee of the pool the model picked) | **177 of 200 (88.5%)**: the depth model did *not* beat it at full size overall, on Sellable, on haircuts above 5%, on stale pools, by DEX class, by route pool or on PumpSwap |
+| How far the estimate over-promised | P95 +3.4% (bar: ≤ 25% at the P95). **The tail is real:** 3 of 200 were more than 10% above their route; the worst, BETS (Sellable), was +1,885% (we said $31.54, the route paid $1.59) |
+| Real signed transactions | **1 so far**: the K3 sell (about $3 of PEPE into USDC, signed with the wallet owner's key through the CLI). The frozen model predicted 2.984928 USDC (committed before the send), **2.984928 landed**, Δ 0% against a 2% bar: [`3VoWecZu…`](https://solscan.io/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf). Not yet signed: a Sell through the app, a Reclaim, a haircut-sized sale |
 
 What Landed adds over the naive figure is the number for the size *you* pick from one scan, the live route check that takes
 a position off the stamp when estimate and quote disagree, and named lines for everything that cannot be sold. It does not
@@ -47,38 +47,41 @@ One scan, all live on Solana mainnet:
 
 The four endpoints, what each gives the model and what it would take without them: [`/integrations/coingecko`](https://landed-slip.vercel.app/integrations/coingecko). Median **29 CoinGecko calls per scan** (max 44; `bench/summary.json`), and one scan answers every size on the sell slider.
 
-Every figure on the slip carries its source and fetch time; positions the model cannot appraise are counted on named
+The slip carries its fetch time and endpoints, and each position's drawer lists its sources and times; positions the model cannot appraise are counted on named
 lines under the slip, never inside the struck figure or the stamp.
 
 ## How Solana is used
 
 **Reading:** every token account of the wallet (Token and Token-2022) from a keyed RPC, pool fees from on-chain pool
-state, Jupiter route checks. **Acting on the slip:** connect the wallet you scanned (Phantom, Solflare, Backpack; on Android the Mobile Wallet
-Adapter) and each row gets a **Sell**, the rail a **Reclaim** for the empty accounts. Any other wallet, or none, is
+state, Jupiter route checks. **Acting on the slip:** connect the wallet you scanned (any Wallet Standard wallet is detected automatically; the Android Mobile Wallet Adapter is in the
+adapter but has not been tried on a device yet) and each row gets a **Sell**, the rail a **Reclaim** for the empty accounts. Any other wallet, or none, is
 watch-only: the buttons stay off with the reason beside them, but anyone can *preview* a sale or a Reclaim (built and
 simulated on mainnet, never signed). Before the Sign button turns on, the app re-fetches that token's pools from
 CoinGecko, asks Jupiter for one route at the chosen size, builds the v0 transaction with the same code as the CLIs
 (`lib/sell-tx.ts` → `lib/build-tx.ts`; no platform fee), and simulates exactly those bytes, checking the simulated
 balances: you receive at least the worst case, the input is debited no more than the amount sold, no other token
-balance drops, and no account is closed, handed to another owner or given a delegate (Sell); or only the planned empty
+balance drops, and no account is closed (except the sold token's own emptied account on a 100% sale, and a wSOL account being
+unwrapped), handed to another owner or given a delegate (Sell); or only the planned empty
 accounts close and all their rent returns (Reclaim). The network fee may not exceed 0.005 SOL. The server broadcasts
 only bytes that passed that simulation; if your wallet changes the transaction while signing, only a priority fee,
 Lighthouse assertions or a memo may be added, and the changed bytes are simulated and checked again. The
 receipt is read back from the confirmed transaction and compared with the prediction.
 A simulated mainnet run of both through the deployed app, for public wallets, is in
-[`bench/app-sim/`](bench/app-sim/). **No signed transaction exists yet**: the app and the CLIs only simulate until the wallet owner signs,
-and `/proof` lists a transaction only once its signature is in `receipts/`.
+[`bench/app-sim/`](bench/app-sim/). **One signed transaction exists**: the K3 sell, signed through the CLI ([`3VoWecZu…`](https://solscan.io/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf), receipt in
+[`receipts/`](receipts/)). Neither the app's own Sell button nor a Reclaim has been signed yet; until the wallet owner signs, the app and
+the CLIs only simulate, and `/proof` lists a transaction only once its signature is in `receipts/`.
 
 ## What was built from 1 Dec
 
-The repository's history starts on **12 Dec 2026** with the first commit (`85a3d76`, "B0/K0: first live CoinGecko call");
-there is no earlier history, and the order of the commits is the order of the work (`git log --reverse`):
+The hackathon window opened on 1 Dec; this repository's history starts at 11 Dec 20:38 UTC (12 Dec 03:38 in UTC+7) with the first
+commit (`85a3d76`, "B0/K0: first live CoinGecko call"). Nothing in it predates that, and what came before (planning) is not
+published. Roughly in commit order (a few early commits were amended before the first push):
 
-1. **Day-0 probes (K0, K1, K4, K5).** Every external dependency was called live on Solana mainnet before any product code
+1. **Day-0 probes (K0, K1, K4, K5).** CoinGecko, the keyed Solana RPC and Jupiter were each called live on Solana mainnet before any product code
    ([`docs/KILL-TEST.md`](docs/KILL-TEST.md)). One feature (the "why is it stuck" lines) failed its coverage bar and was cut.
 2. **The model** (`lib/exit-model.ts`, `lib/cg.ts`, on-chain pool-fee decoders): CoinGecko reserves and spot price, constant
    product, fee included, class by class.
-3. **The accuracy check** (K1b per class, then K2 on held-out wallets with the config hash pushed first): `scripts/bench.ts`, `bench/`.
+3. **The accuracy check** (K1b per class, then K2 on held-out wallets with the config hash committed first: `a1cb420`, 22:57 UTC, ten minutes before the run): `scripts/bench.ts`, `bench/`.
 4. **Transactions** (`lib/build-tx.ts`, `lib/sell-tx.ts`, `lib/reclaim.ts`): Sell and Reclaim built, simulated and checked
    against the simulated balances before anything is signed; CLIs and app share one code path.
 5. **The slip UI**, wallet connection, receipts, then the proof pages, CI and this README.
@@ -89,19 +92,20 @@ Not built: pitch deck, native/Seeker app, "why is it stuck" lines (cut, K5), spl
 
 ```bash
 npm ci
-cp .env.example .env.local   # a CoinGecko Pro API key (this build runs on the Analyst plan) + a Solana RPC URL
+cp .env.example .env.local   # a CoinGecko Pro API key (this build ran on a hackathon key: 500 requests a minute, 500,000 credits a month) + a Solana RPC URL
 npm run dev                  # http://localhost:3101
 npm test                     # 278 tests across 28 files (Vitest: unit, property-based, component, recorded fixtures)
 npm run e2e                  # Playwright on recorded fixtures: needs `npm run build` first and a Chromium (npx playwright install chromium)
 ```
 
-Environment the code reads (all server-side; `.env.example` lists them): `COINGECKO_API_KEY` (+ `COINGECKO_BASE_URL`),
+Main environment variables (all server-side; `.env.example` lists them): `COINGECKO_API_KEY` (+ `COINGECKO_BASE_URL`),
 `SOLANA_RPC_URL` (+ `SOLANA_RPC_TOKEN`), `JUPITER_BASE_URL`; optional `UPSTASH_REDIS_REST_URL` / `_TOKEN` (shared scan
 cache and rate counters; in-process without them), `LANDED_KEY_SALT` (required on any Vercel deployment: it salts the
-cache keys and keys the transaction tickets), `LANDED_CG_RPM` (≤ 100) and `LANDED_CG_MONTHLY` (default 100,000).
+cache keys and keys the transaction tickets) and `LANDED_TICKET_SECRET` (optional override for the ticket key), `LANDED_CG_RPM` (≤ 100) and `LANDED_CG_MONTHLY` (default 100,000).
 
 The CoinGecko key is shared with other apps, so this one holds itself to ≤ 100 requests a minute across instances and
-100,000 a month, with a per-network limit on the routes that spend it; past any of them it says so and stops.
+100,000 a month (both counted in Upstash; without it each instance falls back to 25 requests a minute and no monthly cap), with a per-network
+limit on the routes that spend it; past any of them it says so and stops.
 
 **Reproduce the accuracy check** (live; needs the two keys above):
 
@@ -112,14 +116,15 @@ npx tsx scripts/bench.ts --reproduce --limit 20   # the K2 procedure on the firs
 It refuses to run if the code's config hash differs from the frozen one and never overwrites the committed results. Our run
 on 12 Dec: 18 of 20 within 10% (`bench/reproduce-20261212T031426Z.json`); 20 positions are a smoke check, not the K2 result.
 The full 200 is `--k2` (about 440 calls). Other scripts: `npm run smoke:live` (the deployed app end to end; its dated output
-is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold paste-to-stamp time; `bench/time-to-slip-*.json`),
+is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold paste-to-stamp time on the deployed app: p50 5.0 s, p90 5.9 s over 8 cold scans, headless Chromium at 1280×720, scans spaced 22 s apart; `bench/time-to-slip-20261212T040138Z.json`),
 `scripts/check_submission_readiness.ts` (the repo-side gate before submitting).
 
 ## Tests and CI
 
-**278 tests in 28 files**, run on every push by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
-grep and gitleaks over the whole history, and the Playwright test on recorded fixtures (real mainnet responses replayed from
-a HAR: watch-only gate, connect, simulate, the wallet is handed exactly the simulated message, receipt). A fourth job
+**278 tests in 28 files**, run on every push to `main` and every pull request, once the repository is public, by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
+grep over the tracked files and gitleaks over a full clone, and the Playwright test on recorded fixtures (`/api/*` responses recorded from live mainnet and replayed from
+a HAR: watch-only gate, connect, build, simulate, the wallet is handed exactly the simulated message; `/api/send` and `/api/receipt` are
+stubbed, so nothing is broadcast and the receipt in that test is not from the chain). A fourth job
 clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs the same test. (While the repository is
 private GitHub Actions is off, so the same commands were run by hand, including in a clean clone; the dated log is
 `bench/ci-by-hand-20261212.txt`.)
@@ -128,11 +133,11 @@ Architecture, with every box named after a real file: [`ARCHITECTURE.md`](ARCHIT
 
 ## Limits (known so far)
 
-- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on all 94 pools
-  of the day-0 probe and all 149 recorded pools). The fee is read from on-chain state (pool account, config account,
+- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on all 96 pools
+  of the day-0 probe (94 with a recorded fee value, `docs/KILL-TEST.md`) and all 149 recorded pools). The fee is read from on-chain state (pool account, config account,
   or PumpSwap's global config). Where it is not, Raydium AMM v4 pools (owner confirmed) and PumpSwap pools use a
   labelled DEX default and any other pool is left unresolved (curve and unknown pools are model-invalid first).
-  Each position's drawer on the slip shows which ("read on-chain" or "DEX default"). Details: `docs/MODEL.md`.
+  Each position's drawer on the slip shows which ("read on-chain" or "the exchange's published default"). Details: `docs/MODEL.md`.
 - **No "why is it stuck" lines:** remove-liquidity events are not tracked for most Solana DEXes, and wallet history
   comes in 30-day windows. Coverage was 0% and 16.7% against a 70% bar, so these lines were cut.
 - **Routes:** for thin tokens, Jupiter's route often uses a different pool from the one CoinGecko lists first. 22 of
@@ -150,6 +155,10 @@ Architecture, with every box named after a real file: [`ARCHITECTURE.md`](ARCHIT
   bound exceeds the wallet's whole modelled value in 4 of 15). Measured against route quotes, a wallet's route total
   exceeded the model by at most 9.4% ($581.44 on that wallet; the largest dollar gap was $684.48, 3.2%), and the 3
   wallets outside the band all had route totals above it.
+- **Rate budget:** this app holds itself to 100 CoinGecko requests a minute (the key is shared), and a cold scan is about 30
+  calls, so a burst of more than about three cold scans in a minute is answered with "CoinGecko rate budget for this app is
+  spent for this minute" and a retry time, never with a guessed figure. An unpaced run of 15 wallets hit this after the third
+  (`bench/time-to-slip-20261212T035709Z.json`, kept); the paced run above is the timing we quote.
 - **Meteora DLMM, bonding curves and unknown DEX types** are not in the stamp: they did not reach the pre-registered 15
   routed positions per size in the per-class test (DLMM: 9).
 

@@ -5,7 +5,7 @@ import { ScanCounter } from "../_components/ScanCounter";
 import data from "@/lib/proof-data.json";
 import { COUNTER_SINCE } from "@/lib/proof-meta";
 import { explorerUrl, loadReceipts, receiptsDir } from "@/lib/proof-receipts";
-import { pct, short, signedPct, utc } from "@/lib/format";
+import { pct, short, signedPct, usd, utc } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Proof · Landed",
@@ -36,7 +36,8 @@ export default function ProofPage() {
           <p className="pf-lede">
             Landed prints an estimate and then checks it against a live route quote. This page is that check, in public: what we
             measured, how wrong we were, and where. Every figure is generated from files committed in the repo
-            (<code>scripts/proof-data.ts</code>), not typed in. Some of it is not flattering. It stays.
+            (<code>scripts/proof-data.ts</code>): every table and chart here is generated, and the sentences around them quote those
+            figures. Some of it is not flattering. It stays.
           </p>
         </header>
 
@@ -71,9 +72,14 @@ export default function ProofPage() {
               <dd className="pf-fact-note">Reported, not part of the pass bar.</dd>
             </div>
             <div>
-              <dt>The estimate never promised more than a route paid</dt>
-              <dd className="data">P95 over-prediction {signedPct(K2.invariant.p95)}</dd>
-              <dd className="pf-fact-note">Bar: no more than +25% on Sellable and Thin rows. {K2.invariant.holds ? "Held." : "Did not hold."}</dd>
+              <dt>How far it over-promised</dt>
+              <dd className="data">P95 {signedPct(K2.invariant.p95)}</dd>
+              <dd className="pf-fact-note">
+                The bar was a P95 of at most +25% on Sellable and Thin rows: {K2.invariant.holds ? "it held" : "it did not hold"}. But the tail is real:{" "}
+                {K2.overPrediction.above10} of {K2.n} positions were more than 10% above their route, and the worst,{" "}
+                {K2.overPrediction.worst.symbol} ({K2.overPrediction.worst.bucket}), was {signedPct(K2.overPrediction.worst.e, 0)}: we said{" "}
+                {usd(K2.overPrediction.worst.modelUsd)}, the route paid {usd(K2.overPrediction.worst.routeUsd)}.
+              </dd>
             </div>
           </dl>
         </section>
@@ -175,7 +181,7 @@ export default function ProofPage() {
         <section className="pf-sec" aria-labelledby="naive">
           <h2 id="naive">Does depth add anything? Against a model with no depth at all</h2>
           <p className="pf-p">
-            The naive estimate is CoinGecko&rsquo;s price × balance minus the pool fee: no pool depth. If our model is worth its calls it
+            The naive estimate is CoinGecko&rsquo;s price × balance minus the fee of the pool the model picked: nothing about how deep the pool is. If our model is worth its calls it
             should beat that. On the same {K2.n} positions, scored the same way:
           </p>
           <div className="pf-tablewrap">
@@ -211,8 +217,8 @@ export default function ProofPage() {
             </table>
           </div>
           <p className="pf-callout">
-            <strong>Honest reading.</strong> {naive.agree} of {K2.n} for the naive estimate is not lower than our {K2.agree}. At full size the
-            depth model did not beat it in any slice we cut. What Landed adds is not a better single number for a tiny sale. It is the number for
+            <strong>Honest reading.</strong> {naive.agree} of {K2.n} for the naive estimate is not lower than our {K2.agree}. In the slices
+            above the depth model does not beat it at full size. What Landed adds is not a better single number for a tiny sale. It is the number for
             the size you actually pick, from one scan, plus the route check that takes a position off the stamp when the two disagree by more
             than 10%, and the named lines for what cannot be sold at all.
           </p>
@@ -267,12 +273,15 @@ export default function ProofPage() {
 
         <section className="pf-sec" aria-labelledby="tx">
           <h2 id="tx">Real transactions</h2>
+          {receipts.length > 0 && !receipts.some((r) => r.kind === "reclaim") ? (
+            <p className="pf-note">No Reclaim has been signed yet, and none of the transactions below was signed through the app's own Sell button unless its receipt says so.</p>
+          ) : null}
           {receipts.length === 0 ? (
             <div className="pf-empty">
               <p>
                 <strong>No signed transaction yet.</strong> A Sell and a Reclaim have been built and simulated on mainnet through this deployed app
-                ({D.simulated.sell} Sell and {D.simulated.reclaim} Reclaim runs, {utc(D.simulated.firstAt)} to {utc(D.simulated.lastAt)};{" "}
-                <code>{D.simulated.dir}</code>), but nothing from a simulation is shown here as a receipt. A transaction appears on this page only
+                ({D.simulated.sell} Sell and {D.simulated.reclaim} Reclaim runs on the deployed URL, {utc(D.simulated.firstAt)} to {utc(D.simulated.lastAt)};{" "}
+                <code>{D.simulated.dir}</code>; {D.simulated.localRuns} more ran on a local server), but nothing from a simulation is shown here as a receipt. A transaction appears on this page only
                 once its signature is in <code>receipts/</code>.
               </p>
             </div>
@@ -283,7 +292,7 @@ export default function ProofPage() {
                   <span className="pf-stub-kind">{r.kind === "sell" ? "Sell" : "Reclaim"}</span>
                   <span className="pf-stub-main">
                     <span className="data">
-                      {r.landedUi === null ? "landed" : `${r.landedUi} ${r.kind === "reclaim" ? "SOL" : ""} landed`}
+                      {r.landedUi === null ? "landed" : `${r.landedUi} ${r.outLabel ?? ""} landed`}
                       {r.deltaPct !== null ? ` · ${r.deltaPct >= 0 ? "+" : "−"}${Math.abs(r.deltaPct).toFixed(2)}% vs predicted` : ""}
                       {r.closed ? ` · ${r.closed} accounts closed` : ""}
                     </span>

@@ -1,0 +1,135 @@
+{
+  "tool": "scripts/time-to-slip.ts",
+  "base": "https://landed-slip.vercel.app",
+  "at": "2026-12-12T03:57:09.671Z",
+  "viewport": "1280x720",
+  "what": "ms from page load start to .stamp-fig visible, headless Chromium on this machine's network",
+  "cold": {
+    "n": 3,
+    "p50": 5242,
+    "p90": 5312,
+    "min": 4470,
+    "max": 5312
+  },
+  "cachedRuns": 0,
+  "failed": 12,
+  "rows": [
+    {
+      "wallet": "37VSxo5MzWymxUZExMQqqs2hKYzajEWgESDGL65BzRWv",
+      "cold": true,
+      "stampMs": 5312,
+      "scanServerMs": 2335,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "4fKvuTKTAee6GRv8mabH7j81m67R6V9cjv1qx6Ay15su",
+      "cold": true,
+      "stampMs": 5242,
+      "scanServerMs": 2401,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "61zL6bXggckHyyPxP13Xi9hUEBFD3SfL1enx1dE5hhfT",
+      "cold": true,
+      "stampMs": 4470,
+      "scanServerMs": 1843,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "29MCf9fM9XGqdDAgS7ESXVtkkJjbyYFRQRA2L79tSG7V",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "6JKsihiTDLf5aHUY9YgX359J2y7hdFHpoyj2JVXTkjfD",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "EPJKvidniLWzd32gAj4Dmo8cndNhEpWzA18d7QACbcfp",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "7UAtsYVMnj4HCcG8v5QzQ31kCnjXfhc17Sp6MbYyz5c4",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "j1opmdubY84LUeidrPCsSGskTCYmeJVzds1UWm6nngb",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "BXq2xEHQ4ad31CwbXQvfFVDch3QYoL2GyKp6gTsZLgcm",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "4suNYdgLYL1CfP6sdsVe8zJEQ9ZBiPcZtFrKzNiWRWS1",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "9pAGsc5QaKC9oR2p47GqAe4fdofut8uqFgRrYeBWR3sh",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "CJn2KF3BTtYwd1owmhycA3Ym8AHwMc6uN4cR7UP6UnAh",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "ERuysDxYnHLmAuBxCsrpn3wakFNSs9S8VxYZn8ZgJVjt",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "2T46y49hhfZ5878bmCVamEAZC59QmMDcKcqXx2WgaRXg",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ const C = data.calls;
 const PRODUCT: { endpoint: string; takes: string; without: string; code: string }[] = [
   {
     endpoint: "GET /onchain/wallets/{address}/balances?networks=solana",
-    takes: "Every holding of the wallet with its USD price, value and the reserve of its biggest pool, 100 rows a page, paged to the end.",
+    takes: "Every holding of the wallet with its USD price, value and the reserve of its biggest pool, 100 rows a page, up to 10 pages (1,000 holdings); 150 positions are modelled.",
     without: "A token-account scan plus a price source plus a liquidity source for every mint.",
     code: "lib/cg.ts getBalances",
   },
@@ -102,13 +102,13 @@ export default function CoinGeckoPage() {
         <section className="pf-sec" aria-labelledby="probe">
           <h2 id="probe">What the day-0 probe found on Solana</h2>
           <p className="pf-p">
-            Before any product code, each of these was called live on Solana mainnet (2026-12-11). Raw output is in <code>bench/k1-2026-12-11.json</code>,
+            Before any product code, each of these was called live on Solana mainnet (2026-12-11). Raw output is in <code>bench/k1-2026-12-11.json</code> and <code>bench/k5-2026-12-11.json</code>,
             the write-up in <code>docs/KILL-TEST.md</code>.
           </p>
           <ul className="pf-list">
             <li>
-              <strong>Pool fee is null.</strong> <code>pool_fee_percentage</code> came back null on all 94 Solana pools checked on day 0 (and on all
-              149 recorded pools later). Landed reads the fee from on-chain pool state instead, by the program that owns the pool.
+              <strong>Pool fee is null.</strong> <code>pool_fee_percentage</code> came back null on all 96 Solana pools checked on day 0 (94 of them with a recorded fee value; see <code>docs/KILL-TEST.md</code>), and on all
+              149 recorded pools later. Landed reads the fee from on-chain pool state instead, by the program that owns the pool.
             </li>
             <li>
               <strong>Reserves are vault totals.</strong> On the three pools checked against the chain, CoinGecko&rsquo;s reserves matched the vault
@@ -117,7 +117,7 @@ export default function CoinGeckoPage() {
             </li>
             <li>
               <strong>Inactive tokens need a flag.</strong> With <code>include_inactive_source=true</code> top pools came back for 29 of 29 tokens
-              with no trade in over 7 days; without it, 3 of 29.
+              with no trade in over 7 days; without it, 3 of 29 (<code>bench/k5-2026-12-11.json</code>).
             </li>
             <li>
               <strong>Holdings were complete on the four wallets checked.</strong> All 811 non-zero token mints the RPC listed on four wallets came back from the
@@ -142,7 +142,7 @@ export default function CoinGeckoPage() {
               <dd className="data">
                 median {C.perScanMedian} · max {C.perScanMax}
               </dd>
-              <dd className="pf-fact-note">From the call meter, {C.k2CoingeckoCalls} calls across {C.scans} scans. Answers every size on the slider from 1% to 100%, in the browser, with no further call.</dd>
+              <dd className="pf-fact-note">From the call meter, {C.k2CoingeckoCalls} calls across {C.scans} scans. Answers every size on the slider (5% to 100% in 5% steps), in the browser, with no further call.</dd>
             </div>
             <div>
               <dt>Quotes a quote-only design needs</dt>
@@ -189,8 +189,8 @@ export default function CoinGeckoPage() {
         <section className="pf-sec" aria-labelledby="cut">
           <h2 id="cut">Probed and cut: three endpoints that did not clear the bar</h2>
           <p className="pf-p">
-            We planned a &ldquo;why is it stuck&rdquo; line for Stuck tokens from three more endpoints. Each line needed 70% coverage on real Stuck
-            rows before it could ship. None did, so the lines are not in the product, and nothing here pretends they are.
+            We planned a &ldquo;why is it stuck&rdquo; line for Stuck tokens from three more endpoints. Each line needed 70% coverage on a proxy for stuck rows (30 tokens from 2 wallets: pool reserve under $1,000, or no trade in 30 days)
+            before it could ship. None did, so the lines are not in the product, and nothing here pretends they are.
           </p>
           <div className="pf-tablewrap">
             <table className="pf-table">

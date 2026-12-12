@@ -1,0 +1,91 @@
+{
+  "tool": "scripts/time-to-slip.ts",
+  "base": "https://landed-slip.vercel.app",
+  "at": "2026-12-12T04:01:38.448Z",
+  "viewport": "1280x720",
+  "paceSeconds": 22,
+  "what": "ms from page load start to .stamp-fig visible, headless Chromium on this machine's network",
+  "cold": {
+    "n": 8,
+    "p50": 4981,
+    "p90": 5931,
+    "min": 4279,
+    "max": 5931
+  },
+  "cachedRuns": 0,
+  "failed": 2,
+  "rows": [
+    {
+      "wallet": "29MCf9fM9XGqdDAgS7ESXVtkkJjbyYFRQRA2L79tSG7V",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
+      "cold": null,
+      "stampMs": null,
+      "scanServerMs": null,
+      "scanStatus": 429,
+      "error": "the page showed a failure: No slip: the scan failed.\n\nCoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in (scan 429 CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.)"
+    },
+    {
+      "wallet": "6JKsihiTDLf5aHUY9YgX359J2y7hdFHpoyj2JVXTkjfD",
+      "cold": true,
+      "stampMs": 5735,
+      "scanServerMs": 3147,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "EPJKvidniLWzd32gAj4Dmo8cndNhEpWzA18d7QACbcfp",
+      "cold": true,
+      "stampMs": 5767,
+      "scanServerMs": 3062,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "7UAtsYVMnj4HCcG8v5QzQ31kCnjXfhc17Sp6MbYyz5c4",
+      "cold": true,
+      "stampMs": 4981,
+      "scanServerMs": 2127,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "j1opmdubY84LUeidrPCsSGskTCYmeJVzds1UWm6nngb",
+      "cold": true,
+      "stampMs": 4946,
+      "scanServerMs": 2194,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "BXq2xEHQ4ad31CwbXQvfFVDch3QYoL2GyKp6gTsZLgcm",
+      "cold": true,
+      "stampMs": 5247,
+      "scanServerMs": 2701,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "4suNYdgLYL1CfP6sdsVe8zJEQ9ZBiPcZtFrKzNiWRWS1",
+      "cold": true,
+      "stampMs": 5931,
+      "scanServerMs": 3008,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "9pAGsc5QaKC9oR2p47GqAe4fdofut8uqFgRrYeBWR3sh",
+      "cold": true,
+      "stampMs": 4923,
+      "scanServerMs": 2307,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "CJn2KF3BTtYwd1owmhycA3Ym8AHwMc6uN4cR7UP6UnAh",
+      "cold": true,
+      "stampMs": 4279,
+      "scanServerMs": 1640,
+      "scanStatus": 200
+    }
+  ]
+}
