@@ -423,10 +423,10 @@ async function main() {
       await press();
       mark("meter-open");
       await nap(1200);
-      const over = await page.evaluate(() => { const r = document.querySelector("aside") as HTMLElement | null; return r ? { ov: r.scrollWidth - r.clientWidth, sl: r.scrollLeft } : null; });
+      const over = await page.evaluate(() => { const r = (document.querySelector(".scan-more")?.closest("aside") ?? null) as HTMLElement | null; return r ? { ov: r.scrollWidth - r.clientWidth, sl: r.scrollLeft } : null; });
       if (over && (over.ov > 2 || over.sl)) {
         mark("rail-overflow", { note: JSON.stringify(over) });
-        await page.evaluate(() => { const r = document.querySelector("aside") as HTMLElement | null; if (r) r.scrollLeft = 0; });
+        await page.evaluate(() => { const r = (document.querySelector(".scan-more")?.closest("aside") ?? null) as HTMLElement | null; if (r) r.scrollLeft = 0; });
       }
       const sm2 = await box(".scan-more");
       if (railSel && sm2) {
