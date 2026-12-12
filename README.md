@@ -11,7 +11,9 @@ each token's own pool would actually land.**
 |---|---|
 | <img src="docs/screenshots/slip-phone.png" alt="The slip on a 390 px phone" width="260"> | <img src="docs/screenshots/buckets.png" alt="The biggest bites, each checked against a live Jupiter quote" width="520"> |
 
-How one scan works (all live, Solana mainnet):
+## How Coingecko API is used
+
+One scan, all live on Solana mainnet:
 
 1. CoinGecko `/onchain/wallets/{address}/balances` (paged), `tokens/multi` (top pools, reserves, spot price) and
    `pools/multi` (DEX, launchpad migration) → the slip paints. Pool fees are read from on-chain pool state, because
@@ -25,14 +27,20 @@ How one scan works (all live, Solana mainnet):
 Every figure on the slip carries its source and fetch time; positions the model cannot appraise are counted on named
 lines under the slip, never inside the struck figure or the stamp.
 
-**Acting on the slip.** Connect the wallet you scanned (Phantom, Solflare, Backpack; on Android the Mobile Wallet
+## How Solana is used
+
+**Reading:** every token account of the wallet (Token and Token-2022) from a keyed RPC, pool fees from on-chain pool
+state, Jupiter route checks. **Acting on the slip:** connect the wallet you scanned (Phantom, Solflare, Backpack; on Android the Mobile Wallet
 Adapter) and each row gets a **Sell**, the rail a **Reclaim** for the empty accounts. Any other wallet, or none, is
 watch-only: the buttons stay off with the reason beside them, but anyone can *preview* a sale or a Reclaim (built and
 simulated on mainnet, never signed). Before the Sign button turns on, the app re-fetches that token's pools from
 CoinGecko, asks Jupiter for one route at the chosen size, builds the v0 transaction with the same code as the CLIs
 (`lib/sell-tx.ts` → `lib/build-tx.ts`; no platform fee), and simulates exactly those bytes, checking the simulated
-balances: you receive at least the worst case and nothing else leaves the wallet (Sell), or only the planned empty
-accounts close and all their rent returns (Reclaim). The server broadcasts only bytes that passed that simulation. The
+balances: you receive at least the worst case, the input is debited no more than the amount sold, no other token
+balance drops, and no account is closed, handed to another owner or given a delegate (Sell); or only the planned empty
+accounts close and all their rent returns (Reclaim). The network fee may not exceed 0.005 SOL. The server broadcasts
+only bytes that passed that simulation; if your wallet changes the transaction while signing, only a priority fee,
+Lighthouse assertions or a memo may be added, and the changed bytes are simulated and checked again. The
 receipt is read back from the confirmed transaction and compared with the prediction.
 A simulated mainnet run of both through the deployed app, for public wallets, is in
 [`bench/app-sim/`](bench/app-sim/); the first signed ones are still to come.
@@ -53,7 +61,13 @@ npm run dev                  # http://localhost:3101
 npm test                     # unit + property tests (Vitest)
 ```
 
-Upstash Redis (`UPSTASH_REDIS_REST_URL` / `_TOKEN`) is optional: without it the 10-minute scan cache is in-process.
+Environment the code reads (all server-side; `.env.example` lists them): `COINGECKO_API_KEY` (+ `COINGECKO_BASE_URL`),
+`SOLANA_RPC_URL` (+ `SOLANA_RPC_TOKEN`), `JUPITER_BASE_URL`; optional `UPSTASH_REDIS_REST_URL` / `_TOKEN` (shared scan
+cache and rate counters; in-process without them), `LANDED_KEY_SALT` (required on any Vercel deployment: it salts the
+cache keys and keys the transaction tickets), `LANDED_CG_RPM` (≤ 100) and `LANDED_CG_MONTHLY` (default 100,000).
+
+The CoinGecko key is shared with other apps, so this one holds itself to ≤ 100 requests a minute across instances and
+100,000 a month, with a per-network limit on the routes that spend it; past any of them it says so and stops.
 
 ## Limits (known so far)
 
