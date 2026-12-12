@@ -72,7 +72,7 @@ test("watch-only: Sell is off with the reason; the slip still paints from record
   await page.getByRole("textbox", { name: "Solana wallet address" }).fill(ADDR);
   await page.locator("form button[type=submit]").click();
   await expect(page).toHaveURL(new RegExp(`/w/${ADDR}$`), { timeout: 30_000 });
-  await expect(page.locator("article.slip").getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("article.slip .loss").getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
   const row = page.locator("#b-thin .row").first();
   await row.locator("summary").first().click();
   await expect(row.locator("button.btn.sell")).toBeDisabled();
@@ -105,7 +105,7 @@ test("connected as the scanned wallet: simulate, then sign the simulated bytes, 
 
   test.setTimeout(RECORD ? 300_000 : 90_000);
   await page.goto(`/w/${ADDR}`);
-  await expect(page.locator("article.slip").getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("article.slip .loss").getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
   // rows settle once every route check is back (live, that is up to a minute through the Jupiter limiter)
   await expect(page.getByText(/all quotes back after/)).toBeAttached({ timeout: RECORD ? 240_000 : 30_000 });
   await page.getByRole("button", { name: "Connect E2E Wallet" }).click();

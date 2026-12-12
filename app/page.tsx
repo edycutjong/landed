@@ -78,7 +78,7 @@ function SavedSlip({ where }: { where: "inline" | "side" }) {
           </div>
           <span className="slip-label">CoinGecko prices it at</span>
           <p className="claim struck">{saved.claim}</p>
-          <span className="slip-label">About this would land</span>
+          <span className="slip-label">About this would land <span className="label-src">· our model</span></span>
           <div className="stamp-zone">
             <div className="stamp slam" aria-label={`About ${saved.stampFig} would land`}>
               <span className="stamp-cap">{saved.stampCap}</span>
@@ -94,11 +94,11 @@ function SavedSlip({ where }: { where: "inline" | "side" }) {
         </div>
         <div className="stub">
           <span className="stub-title">Receipt</span>
-          <span>after a sale</span>
+          <span>saved {priced.slice(0, 10)}</span>
         </div>
       </div>
       <figcaption>
-        A real slip, saved: our first-test wallet, priced {priced}. <Link href={`/w/${saved.wallet}`} prefetch={false}>Run it live</Link> or paste yours.
+        A real slip, saved: our first-test wallet, priced {priced}. <Link href={`/w/${saved.wallet}`} prefetch={false}>Run it live</Link> (the numbers will have moved) or paste yours.
       </figcaption>
     </figure>
   );

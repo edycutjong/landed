@@ -2480,3 +2480,21 @@ input[type="range"]:active::-webkit-slider-thumb {
     margin-top: 18px;
   }
 }
+
+/* P4 round 3: the saved stamp paints in every capture (no blend inside the rotated card), lands sooner,
+   and its pre-slam size never widens the page (390 px h-scroll) */
+.saved-slip .stamp {
+  mix-blend-mode: normal;
+}
+.saved-slip .stamp.slam {
+  animation-delay: 450ms;
+}
+.saved-slip .stamp-zone {
+  overflow: clip;
+  overflow-clip-margin: 20px;
+}
+.gap .ledger li.sum {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 0;
+  font-weight: 600;
+}

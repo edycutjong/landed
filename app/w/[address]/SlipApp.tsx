@@ -476,8 +476,12 @@ function SlipCard(props: {
               <h2>Where the {usd(s.gapUsd)} goes</h2>
               <ul className="ledger">
                 <li>
-                  <span>price gap before you sell any (CoinGecko vs where it trades, incl. the trading fee)</span>
-                  <span className="num">{usd(s.gapSplit.basisUsd)}</span>
+                  <span>
+                    {s.gapSplit.basisUsd < 0
+                      ? "before you sell any, the pools pay more than CoinGecko's price (trading fee included)"
+                      : "price gap before you sell any (CoinGecko vs where it trades, incl. the trading fee)"}
+                  </span>
+                  <span className="num">{s.gapSplit.basisUsd < 0 ? `−${usd(-s.gapSplit.basisUsd)}` : usd(s.gapSplit.basisUsd)}</span>
                 </li>
                 <li>
                   <span>
@@ -485,6 +489,10 @@ function SlipCard(props: {
                     {view && view.solPriceUsd === null ? " (not priced: CoinGecko returned no SOL price, so it is left out)" : ""}
                   </span>
                   <span className="num">{usd(s.gapSplit.sizeUsd)}</span>
+                </li>
+                <li className="sum">
+                  <span>never reaches you</span>
+                  <span className="num">{usd(s.gapUsd)}</span>
                 </li>
                 {s.gapSplit.staleStratumUsd > 0 ? (
                   <li className="sub">
@@ -804,7 +812,7 @@ function PositionRow({ r, pending, fraction, scan }: { r: Row; pending: Set<stri
             <strong>{pos.symbol || short(pos.mint)}</strong> <span className="muted">{amount(pos.balance * (a.exitAsset ? 1 : fraction))}</span>
             <span className="mint">{short(pos.mint, 5)}</span>
           </span>
-          <span className={`cell-claim${a.eligible && claim > 0 && a.netUsd >= claim ? " not-over" : ""}`} title="CoinGecko price × amount">
+          <span className={`cell-claim${a.eligible && claim > 0 && (a.netUsd >= claim || usd(a.netUsd) === usd(claim)) ? " not-over" : ""}`} title="CoinGecko price × amount">
             {a.exitAsset ? "" : claim ? usd(claim) : "—"}
           </span>
           <span className="cell-lands">{a.eligible ? usd(a.netUsd) : a.bucket === "stuck" ? "$0.00" : a.excludedReason === "dust" ? `≤ ${usd(a.netUsd)}` : "—"}</span>
