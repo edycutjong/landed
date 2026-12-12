@@ -149,6 +149,20 @@ describe("Reclaim sheet — Sign all (one wallet prompt)", () => {
     await waitFor(() => expect([...document.querySelectorAll(".batch .failure")].map((e) => e.textContent)).toEqual(["test receipt for 1111", "test receipt for 2222", "test receipt for 3333"]));
   });
 
+  it("while the wallet is open the button stays on screen, disabled, reading Signing… (no second prompt can start)", async () => {
+    let release: () => void = () => {};
+    signAllSpy.mockImplementationOnce((txs: VersionedTransaction[]) => new Promise((res) => (release = () => res(txs))));
+    renderSheet();
+    const btn = await screen.findByRole("button", { name: `Sign all ${N} batches (one wallet prompt)` });
+    await act(async () => fireEvent.click(btn));
+    const busyBtn = await screen.findByRole("button", { name: "Signing…" });
+    expect((busyBtn as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => fireEvent.click(busyBtn));
+    expect(signAllSpy).toHaveBeenCalledTimes(1);
+    await act(async () => release());
+    await waitFor(() => expect(calls.filter((c) => c.url === "/api/send")).toHaveLength(N));
+  });
+
   it("leaves out a batch whose simulation was refused: only the passing ones are signed", async () => {
     simFor = (tx) => (tx === batches[1].tx ? { ok: false, kind: "reclaim", simulation: { ok: false, outcome: { kind: "generic", plain: "account not empty" }, logsTail: [] }, check: { name: "I1", ok: false, violations: ["x"] }, simTicket: null, message: batches[1].message } : simPass(tx));
     renderSheet();

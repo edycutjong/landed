@@ -678,11 +678,12 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
       setMsg(r.status === "landed" ? null : (r.plain ?? null));
     }
   };
-  /** Every batch whose own simulation passed and that is not done yet, signed with ONE wallet prompt. */
+  /** Every batch whose own simulation passed and that is not done yet, signed with ONE wallet prompt. `busy` is left out
+   * here (the button's `disabled` carries it) so the button stays on screen, reading "Signing…", while the wallet is open. */
   const ready = b?.ok
     ? b.batches
         .map((x, i) => ({ x, i, s: sims[i] }))
-        .filter(({ x, i, s }) => !done[i] && !!s?.simTicket && canSign({ gate: ctx.gate, messageB64: x.message, sim: { messageB64: s.message ?? "", ok: !!s.simulation?.ok, checkOk: !!s.check?.ok }, expiresAt, busy: busy !== null }).ok)
+        .filter(({ x, i, s }) => !done[i] && !!s?.simTicket && canSign({ gate: ctx.gate, messageB64: x.message, sim: { messageB64: s.message ?? "", ok: !!s.simulation?.ok, checkOk: !!s.check?.ok }, expiresAt, busy: false }).ok)
     : [];
   const onSignAll = async () => {
     if (!b?.ok || !signAll || ready.length < 2) return;
