@@ -926,7 +926,7 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
           </li>
           <li>
             <span>CoinGecko calls</span>
-            <span className="num">{scan ? (scan.cached ? `0 new (${scan.originalCalls ?? "?"} when priced)` : scan.meter.calls) : "…"}</span>
+            <span className="num">{scan ? (scan.cached ? `${scan.meter.calls} new (${scan.originalCalls ?? "?"} in all for this slip)` : scan.meter.calls) : "…"}</span>
           </li>
           <li>
             <span>checked against live Jupiter quotes</span>

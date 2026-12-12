@@ -185,7 +185,9 @@ export async function deepenScan(scan: Scan, now = Date.now()): Promise<Scan> {
       deepened: ok,
       feesOnchain: scan.feesOnchain && (!ok || allFeesOnchain(positions)),
       deepenSkipped: ok ? skipped : 0,
-      cached: scan.cached && entries.length === 0,
+      // a2a r03: the painted prices still came from the cache (fetchedAt is unchanged), so the slip keeps its "cached"
+      // tag even when step 2 made new calls; meter.calls counts this request's calls, originalCalls the slip's total.
+      cached: scan.cached,
       originalCalls: scan.cached ? (scan.originalCalls ?? 0) + entries.length : undefined,
       meter: { calls: scan.meter.calls + entries.length, entries: [...scan.meter.entries, ...entries] },
     },

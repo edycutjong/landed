@@ -178,6 +178,20 @@ describe("step 2 (deepenScan)", () => {
     expect(a.excludedReason).toBe("unresolved");
   });
 
+  it("deepening a CACHED slip keeps its cached tag and timestamp; new calls and the slip's total are both counted (a2a r03)", async () => {
+    mode.hideTopPoolOf = target();
+    const { scanWallet, deepenScan } = await import("../lib/scan");
+    const fresh = await scanWallet(WALLET);
+    // what lib/scan.ts fromCache() hands back on a hit: prices from the cache, this request's meter at zero
+    const hit = { ...fresh, cached: true, originalCalls: fresh.meter.calls, meter: { calls: 0, entries: [] } };
+    const deep = await deepenScan(hit);
+    expect(deep.deepened).toBe(true);
+    expect(deep.cached).toBe(true);
+    expect(deep.fetchedAt).toBe(fresh.fetchedAt);
+    expect(deep.meter.calls).toBeGreaterThan(0);
+    expect(deep.originalCalls).toBe(fresh.meter.calls + deep.meter.calls);
+  });
+
   it("if the fee read fails during step 2, the painted scan stands (deepened false) and the calls made are still metered", async () => {
     mode.hideTopPoolOf = target();
     const { scanWallet, deepenScan } = await import("../lib/scan");
