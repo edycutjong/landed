@@ -199,7 +199,7 @@ export function ActionsProvider({ address, children }: { address: string; childr
     <ActionsCtx.Provider value={value}>
       {children}
       {sheet ? (
-        <Sheet onClose={() => setSheet(null)} title={sheet.kind === "sell" ? `${sheet.preview ? "Preview: sell" : "Sell"} ${sheet.fraction < 1 ? `${Math.round(sheet.fraction * 100)}% of` : "all of"} ${sheet.symbol}` : sheet.preview ? "Preview: reclaim rent" : "Reclaim rent"}>
+        <Sheet onClose={() => setSheet(null)} title={sheet.kind === "sell" ? `${sheet.preview ? "Preview: sell" : "Sell"} ${sheet.fraction < 1 ? `${Math.round(sheet.fraction * 100)}% of ` : ""}${sheet.symbol}` : sheet.preview ? "Preview: reclaim deposits" : "Reclaim deposits"}>
           {sheet.kind === "sell" ? (
             <SellFlow req={sheet} ctx={value} noteOutcome={noteOutcome} addReceipt={addReceipt} />
           ) : (
@@ -233,6 +233,16 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 type StepState = "todo" | "run" | "ok" | "fail";
+/** Once the receipt prints, the five checks fold into one line so the receipt is the whole view. */
+function StepsWrap({ done, children }: { done: boolean; children: ReactNode }) {
+  if (!done) return <>{children}</>;
+  return (
+    <details className="steps-done">
+      <summary>All five checks passed before you signed</summary>
+      {children}
+    </details>
+  );
+}
 function Steps({ steps }: { steps: Array<{ k: string; s: StepState; v?: ReactNode }> }) {
   return (
     <ol className="steps" aria-live="polite">
@@ -261,7 +271,7 @@ function useCountdown(until: number | null) {
 function Slippage({ value, onChange, disabled }: { value: number; onChange: (n: number) => void; disabled?: boolean }) {
   return (
     <fieldset className="slippage" disabled={disabled}>
-      <legend>Slippage limit</legend>
+      <legend>Worst price you&rsquo;ll accept (slippage)</legend>
       <div className="seg">
         {SLIPPAGE_CHOICES.map((b) => (
           <label key={b} className={b === value ? "on" : ""}>
@@ -270,7 +280,7 @@ function Slippage({ value, onChange, disabled }: { value: number; onChange: (n: 
           </label>
         ))}
       </div>
-      <p className="hint">The swap fails instead of filling below the worst case this sets. Changing it re-quotes.</p>
+      <p className="hint">If the price moves more than this before the sale lands, it cancels and you keep your tokens (only the network fee is spent). Changing it asks for a new quote.</p>
     </fieldset>
   );
 }
@@ -415,36 +425,52 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
           {b?.ok && b.closesInput ? (
             <>
               {" "}
-              And it closes this token&rsquo;s account: <strong className="num">{rentBack !== null ? `${sol(rentBack, 5)} SOL` : "its"}</strong> rent back.
+              It also closes this token&rsquo;s account, so its SOL deposit comes back{rentBack !== null ? (
+                <>
+                  : <strong className="num">{sol(rentBack, 5)} SOL</strong>
+                </>
+              ) : null}
+              .
             </>
           ) : null}
         </p>
       ) : (
         <p className="plain muted">Re-pricing this token from its pools and asking Jupiter for one route at this size…</p>
       )}
-      {b?.ok && b.closeSkipped ? <p className="hint">The emptied account stays open ({b.closeSkipped}).</p> : null}
+      {sim?.ok && received !== null && s ? (
+        <p className="plain sim-says">
+          The simulation, run on Solana just now, says you would receive{" "}
+          <strong className="num">
+            {amount(received)} {outL}
+          </strong>
+          . Only {s.symbol} leaves your wallet, plus a network fee of at most <span className="num">{sol(Number(sim.feeLamports ?? 0), 6)} SOL</span>.
+        </p>
+      ) : null}
+      {b?.ok && b.closeSkipped ? <p className="hint">The emptied token account stays open (it did not fit in this transaction); Reclaim can close it later.</p> : null}
 
+      <StepsWrap done={!!rc}>
       <Steps
         steps={[
-          { k: "CoinGecko pools, re-fetched", s: !b ? "run" : s ? "ok" : "fail", v: s ? `${utc(s.coingeckoFetchedAt).slice(11, 19)} UTC${s.pool ? ` · ${s.pool.dex}` : ""}` : null },
+          { k: "Pools re-read from CoinGecko", s: !b ? "run" : s ? "ok" : "fail", v: s ? `${utc(s.coingeckoFetchedAt).slice(11, 19)} UTC${s.pool ? ` · ${s.pool.dex}` : ""}` : null },
           {
-            k: "Jupiter route at this size",
+            k: "Live Jupiter quote for this amount",
             s: !b ? "run" : route !== null ? "ok" : "fail",
-            v: route !== null ? `${amount(route)} ${outL}${s?.modelVsRoutePct != null ? ` · pool maths ${signedPct(s.modelVsRoutePct / 100, 2)} vs this quote` : ""}` : b && !b.ok ? "none" : null,
+            v: route !== null ? `${amount(route)} ${outL}${s?.modelVsRoutePct != null ? ` · our pool maths ${signedPct(s.modelVsRoutePct / 100, 2)} from it` : ""}` : b && !b.ok ? "none" : null,
           },
-          { k: "Transaction built", s: !b ? "run" : b.ok ? "ok" : "fail", v: b?.ok ? `v0 · ${b.bytes} bytes · no platform fee` : b ? "no" : null },
+          { k: "Transaction built", s: !b ? "run" : b.ok ? "ok" : "fail", v: b?.ok ? <>one swap through Jupiter, no fee to this app <span className="tech">v0 · {b.bytes} bytes</span></> : b ? "no" : null },
           {
-            k: "Simulated on mainnet",
+            k: "Simulated on Solana mainnet",
             s: phase === "build" ? "todo" : phase === "sim" ? "run" : sim?.simulation?.ok ? "ok" : sim ? "fail" : "todo",
-            v: sim?.simulation?.ok ? `slot ${sim.slot} · ${sim.unitsConsumed} CU` : (sim?.simulation?.outcome.plain ?? sim?.plain ?? null),
+            v: sim?.simulation?.ok ? <>would succeed if signed now <span className="tech">slot {sim.slot} · {sim.unitsConsumed} compute units</span></> : (sim?.simulation?.outcome.plain ?? sim?.plain ?? null),
           },
           {
             k: "Safety check on the simulated balances",
             s: !sim ? (phase === "sim" ? "run" : "todo") : sim.check?.ok ? "ok" : "fail",
-            v: sim?.check?.ok ? `you receive ${amount(received)} ${outL} ≥ worst case` : sim?.check ? sim.check.violations.join("; ") : null,
+            v: sim?.check?.ok ? `you receive ${amount(received)} ${outL}, at least the worst case; nothing else leaves` : sim?.check ? sim.check.violations.join("; ") : null,
           },
         ]}
       />
+      </StepsWrap>
 
       {b && !b.ok ? (
         <p className="failure" role="alert">
@@ -457,13 +483,13 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
         </p>
       ) : null}
       {sim && !sim.ok && sim.simulation?.outcome.kind === "token-specific" ? (
-        <p className="hint">This row now reads &ldquo;Can&rsquo;t be sold: cannot be transferred or sold&rdquo;.</p>
+        <p className="hint">This token itself refuses to move, so the slip now lists it under &ldquo;Can&rsquo;t be sold&rdquo;.</p>
       ) : null}
 
       {rc ? null : <Slippage value={slippageBps} onChange={setSlippageBps} disabled={phase === "signing" || phase === "confirming"} />}
 
       {rc ? (
-        <ReceiptCard receipt={rc} outLabel={outL} predictedLabel="pool maths predicted" resimulated={sent?.resimulated} record={appRecord(b as Extract<SellBuild, { ok: true }>, sim!, sent!, rc)} claimUsd={s?.claimUsd} outPriceUsd={s?.outPriceUsd} />
+        <ReceiptCard receipt={rc} outLabel={outL} predictedLabel="we predicted (pool maths)" resimulated={sent?.resimulated} record={appRecord(b as Extract<SellBuild, { ok: true }>, sim!, sent!, rc)} claimUsd={s?.claimUsd} outPriceUsd={s?.outPriceUsd} symbol={s?.symbol} />
       ) : (
         <div className="sign-row">
           {req.preview || !ctx.gate.canAct ? (
@@ -627,8 +653,12 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
           This round takes the {b.chosen} with the largest deposits of {b.closable} closable. After these land, Reclaim again for the next {Math.min(130, b.remaining)}.
         </p>
       ) : null}
+      <p className="hint">
+        Every token account holds a small SOL deposit (&ldquo;rent&rdquo;). Closing an empty one returns it. Solana fits at most 26 closes in one transaction, so they go in batches: each batch is one approval in your wallet.
+      </p>
       <details className="accts">
         <summary>
+          <span className="accts-open">Show the accounts</span>{" "}
           Read at {utc(b.readAt).slice(11, 19)} UTC: {b.tokenAccounts} token accounts · {b.holding} hold tokens · {b.closable} empty and closable
           {b.leftAlone.length ? ` · ${b.leftAlone.length} empty but left alone` : ""}
         </summary>
@@ -664,7 +694,7 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
                 Batch {i + 1} of {b.batches.length} · {x.accounts.length} closes · <span className="num">{sol(Number(x.lamports), 5)} SOL</span>
               </span>
               <span className="batch-sim">
-                {!s ? "simulating…" : s.ok ? `simulated · slot ${s.slot} · ${s.check?.name} pass` : `refused: ${s.simulation?.outcome.plain ?? s.plain ?? s.check?.violations.join("; ")}`}
+                {!s ? "simulating…" : s.ok ? "simulated just now: only these empty accounts close, every deposit comes back to you" : `refused: ${s.simulation?.outcome.plain ?? s.plain ?? s.check?.violations.join("; ")}`}
               </span>
               {d ? (
                 typeof d === "string" ? (
@@ -675,9 +705,12 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
                   </a>
                 )
               ) : preview || !ctx.gate.canAct ? null : (
-                <button type="button" className="btn small" disabled={!v.ok} onClick={() => onSign(i)}>
-                  {busy === i ? "Signing…" : `Sign batch ${i + 1}`}
-                </button>
+                <span className="batch-act">
+                  <button type="button" className="btn small" disabled={!v.ok} onClick={() => onSign(i)}>
+                    {busy === i ? "Signing…" : `Sign batch ${i + 1}`}
+                  </button>
+                  {!v.ok && v.why !== "working" ? <span className="gate">{v.why === "not simulated yet" ? "simulating first" : v.why}</span> : null}
+                </span>
               )}
             </li>
           );
@@ -703,7 +736,15 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
       </div>
       {landed.length ? (
         <ReceiptCard
-          receipt={{ ...landed[0], landedOut: String(landed.reduce((t, r) => t + Number(r.landedOut), 0)), landedOutUi: landed.reduce((t, r) => t + r.landedOutUi, 0), predictedOut: String(landed.reduce((t, r) => t + Number(r.predictedOut ?? 0), 0)), deltaPct: null }}
+          receipt={{
+            ...landed[0],
+            landedOut: String(landed.reduce((t, r) => t + Number(r.landedOut), 0)),
+            landedOutUi: landed.reduce((t, r) => t + r.landedOutUi, 0),
+            predictedOut: String(landed.reduce((t, r) => t + Number(r.predictedOut ?? 0), 0)),
+            networkFeeLamports: landed.reduce((t, r) => t + r.networkFeeLamports, 0),
+            deltaPct: null,
+          }}
+          signatures={landed.map((r) => r.signature)}
           outLabel="SOL"
           predictedLabel="deposits read before signing"
           batches={landed.length}
@@ -722,27 +763,51 @@ export function matched(r: Pick<ReceiptJson, "predictedOut" | "landedOut" | "fil
   return (d < BigInt(0) ? -d : d) * BigInt(100) <= BigInt(MATCH_TOLERANCE_PCT) * p;
 }
 
-function ReceiptCard({ receipt: r, outLabel, predictedLabel, resimulated, record, batches, claimUsd, outPriceUsd }: { receipt: ReceiptJson; outLabel: string; predictedLabel: string; resimulated?: boolean; record?: Record<string, unknown>; batches?: number; claimUsd?: number | null; outPriceUsd?: number | null }) {
+function ReceiptCard({
+  receipt: r,
+  outLabel,
+  predictedLabel,
+  resimulated,
+  record,
+  batches,
+  claimUsd,
+  outPriceUsd,
+  symbol,
+  signatures,
+}: {
+  receipt: ReceiptJson;
+  outLabel: string;
+  predictedLabel: string;
+  resimulated?: boolean;
+  record?: Record<string, unknown>;
+  batches?: number;
+  claimUsd?: number | null;
+  outPriceUsd?: number | null;
+  symbol?: string;
+  signatures?: string[];
+}) {
   const ok = matched(r);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     // a block body: scrollIntoView returns a Promise in current Chromium, and an effect must not return one
     const el = ref.current;
-    if (el && typeof el.scrollIntoView === "function") void el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (el && typeof el.scrollIntoView === "function") void el.scrollIntoView({ block: "center", behavior: "smooth" });
   }, []);
   const pred = raw(r.predictedOut, r.outDecimals);
   const route = raw(r.routeQuoteOut, r.outDecimals);
   const delta = pred !== null && pred > 0 ? ((r.landedOutUi - pred) / pred) * 100 : null;
   const landedUsd = outPriceUsd ? r.landedOutUi * outPriceUsd : null;
+  const vsClaim = claimUsd && landedUsd !== null ? landedUsd / claimUsd - 1 : null;
+  const reclaim = r.kind === "reclaim";
   const lines: Array<[string, string, string?]> = [
     ...(claimUsd ? ([["CoinGecko priced it at", usd(claimUsd), "rcpt-claim"]] as Array<[string, string, string]>) : []),
     [predictedLabel, pred !== null ? `${amount(pred)} ${outLabel}` : "—"],
     ...(route !== null ? ([["Jupiter quoted", `${amount(route)} ${outLabel}`]] as Array<[string, string]>) : []),
-    ["landed", `${amount(r.landedOutUi)} ${outLabel}`, "landed"],
-    ...(landedUsd !== null ? ([[`at CoinGecko's ${outLabel} price`, `≈ ${usd(landedUsd)}`]] as Array<[string, string]>) : []),
-    ...(delta !== null ? ([["difference", signedPct(delta / 100, 2)]] as Array<[string, string]>) : []),
-    ["network fee", `${sol(r.networkFeeLamports, 6)} SOL`],
-    ...(r.kind === "sell" && Number(r.rent.returned) > 0 ? ([["account rent back", `${sol(Number(r.rent.returned), 5)} SOL`]] as Array<[string, string]>) : []),
+    [reclaim ? "came back" : "landed", `${amount(r.landedOutUi)} ${outLabel}`, "landed"],
+    ...(landedUsd !== null && !reclaim ? ([[`worth, at CoinGecko's ${outLabel} price`, `≈ ${usd(landedUsd)}`]] as Array<[string, string]>) : []),
+    ...(delta !== null ? ([[reclaim ? "difference" : "vs our prediction", signedPct(delta / 100, 2)]] as Array<[string, string]>) : []),
+    [batches && batches > 1 ? `network fees (${batches} transactions)` : "network fee", `${sol(r.networkFeeLamports, 6)} SOL`],
+    ...(r.kind === "sell" && Number(r.rent.returned) > 0 ? ([["account deposit back", `${sol(Number(r.rent.returned), 5)} SOL`]] as Array<[string, string]>) : []),
   ];
   const download = () => {
     if (!record) return;
@@ -753,40 +818,81 @@ function ReceiptCard({ receipt: r, outLabel, predictedLabel, resimulated, record
     a.click();
     URL.revokeObjectURL(a.href);
   };
+  const stamp = !r.fill
+    ? reclaim
+      ? "Failed on chain · nothing closed"
+      : "Failed on chain · nothing sold"
+    : ok === true
+      ? reclaim
+        ? "Deposits returned in full"
+        : (
+            <>
+              Matched our prediction<small> · within {MATCH_TOLERANCE_PCT}%</small>
+            </>
+          )
+      : ok === false
+        ? `Off our prediction by ${signedPct(delta !== null ? delta / 100 : null, 2)}`
+        : "Landed";
+  const sigs = signatures ?? [r.signature];
   return (
     <figure ref={ref} className={`rcpt${r.fill ? "" : " failed"}`} aria-label="Receipt">
+      {/* the stub stays behind; the body pulls away along the perforation */}
       <div className="rcpt-perf" aria-hidden="true" />
-      <figcaption className="rcpt-title">
-        Receipt <span className="data">No. {r.signature.slice(0, 6).toUpperCase()}</span>
-        {batches && batches > 1 ? <span className="muted"> · {batches} transactions</span> : null}
-      </figcaption>
-      <dl className="rcpt-lines">
-        {lines.map(([k, v, cls], i) => (
-          <div key={k} className={`rcpt-line${cls ? ` ${cls}` : ""}`} style={{ animationDelay: `${120 + i * 110}ms` }}>
-            <dt>{k}</dt>
-            <dd className="num">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {r.fill ? (
-        <div className={`rcpt-stamp ${ok ? "ok" : "off"}`} style={{ animationDelay: `${180 + lines.length * 110}ms` }}>
-          {ok === true ? `Matched · within ${MATCH_TOLERANCE_PCT}%` : ok === false ? `Off by ${signedPct(delta !== null ? delta / 100 : null, 2)}` : "Landed"}
+      <div className="rcpt-body">
+        <figcaption className="rcpt-title">
+          Receipt <span className="data">No. {r.signature.slice(0, 6).toUpperCase()}</span>
+        </figcaption>
+        {r.fill ? (
+          <p className="rcpt-hero">
+            {reclaim ? (
+              <>
+                You got back <span className="num">{amount(r.landedOutUi)} SOL</span>
+              </>
+            ) : claimUsd && landedUsd !== null ? (
+              <>
+                CoinGecko said <s className="num">{usd(claimUsd)}</s> · you got <span className="num">{usd(landedUsd)}</span>
+              </>
+            ) : (
+              <>
+                You got <span className="num">{amount(r.landedOutUi)} {outLabel}</span>
+              </>
+            )}
+            {vsClaim !== null && !reclaim ? (
+              <span className="rcpt-sub">
+                {vsClaim < 0 ? `${signedPct(vsClaim, 1).replace(/^[−-]/, "")} less than the price shown for ${symbol ?? "it"}` : `${signedPct(vsClaim, 1)} vs the price shown for ${symbol ?? "it"}`}, and {ok ? "exactly what we predicted before you signed" : "not what we predicted"}.
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+        <dl className="rcpt-lines">
+          {lines.map(([k, v, cls], i) => (
+            <div key={k} className={`rcpt-line${cls ? ` ${cls}` : ""}`} style={{ animationDelay: `${120 + i * 110}ms` }}>
+              <dt>{k}</dt>
+              <dd className="num">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={`rcpt-stamp ${r.fill && ok ? "ok" : "off"}`} style={{ animationDelay: `${180 + lines.length * 110}ms` }}>
+          {stamp}
         </div>
-      ) : (
-        <div className="rcpt-stamp off">Failed on chain · nothing sold</div>
-      )}
-      <p className="rcpt-foot">
-        <a href={explorer(r.signature)} target="_blank" rel="noopener">
-          {short(r.signature, 8)} on Solscan ↗
-        </a>
-        {r.time ? <span className="muted"> · {utc(r.time).slice(11, 19)} UTC · slot {r.slot}</span> : null}
-        {resimulated ? <span className="muted"> · your wallet changed the transaction; the changed version was simulated and checked before sending</span> : null}
-      </p>
-      {record ? (
-        <button type="button" className="btn ghost small" onClick={download}>
-          Download receipt (JSON)
-        </button>
-      ) : null}
+        <p className="rcpt-foot">
+          {sigs.map((sg, i) => (
+            <span key={sg}>
+              {i ? " · " : ""}
+              <a href={explorer(sg)} target="_blank" rel="noopener">
+                {short(sg, sigs.length > 1 ? 4 : 8)} on Solscan ↗
+              </a>
+            </span>
+          ))}
+          {r.time ? <span className="muted"> · {utc(r.time).slice(11, 19)} UTC</span> : null}
+          {resimulated ? <span className="muted"> · your wallet changed the transaction; the changed version was simulated and checked before sending</span> : null}
+        </p>
+        {record ? (
+          <button type="button" className="btn ghost small" onClick={download}>
+            Download receipt (JSON)
+          </button>
+        ) : null}
+      </div>
     </figure>
   );
 }
@@ -811,7 +917,7 @@ export function WalletCard({ address }: { address: string }) {
             <span className="tick" aria-hidden="true">
               ✓
             </span>{" "}
-            {wallet?.adapter.name ?? "Wallet"} connected as <span className="data">{short(address)}</span>: Sell and Reclaim are on. Every transaction is simulated before you sign.
+            {wallet?.adapter.name ?? "Wallet"} connected as <span className="data">{short(address)}</span>: Sell and Reclaim are on. Every transaction is simulated before you sign, and checked again if your wallet changes it.
           </p>
           <button type="button" className="btn ghost small" onClick={() => disconnect()}>
             Disconnect
@@ -820,7 +926,7 @@ export function WalletCard({ address }: { address: string }) {
       ) : g.kind === "other" ? (
         <>
           <p>
-            {g.text}. Watch-only.
+            {g.text}: it can only watch this slip.
           </p>
           <div className="actions">
             <a className="btn small" href={`/w/${g.connected}`}>
@@ -948,8 +1054,14 @@ export function StubSale() {
           {amount(r.landedOutUi)} {last.outLabel} {ok ? <span className="tick">✓</span> : null}
         </span>
       </span>
+      {pred !== null && pred > 0 ? (
+        <span className="stub-item">
+          <span>off by</span>
+          <span className="num">{signedPct((r.landedOutUi - pred) / pred, 2)}</span>
+        </span>
+      ) : null}
       <a className="stub-note" href={explorer(r.signature)} target="_blank" rel="noopener">
-        {short(r.signature, 5)} ↗
+        {short(r.signature, 4)} ↗
       </a>
     </span>
   );

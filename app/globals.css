@@ -1554,23 +1554,57 @@ input[type="range"]:active::-webkit-slider-thumb {
 .rcpt {
   position: relative;
   margin: 18px 0 0;
-  padding: 18px 18px 16px 30px;
+  padding-left: 26px;
+}
+/* the stub (left strip, perforated) stays; the body tears away from it */
+.rcpt-body {
+  position: relative;
+  padding: 18px 18px 16px 16px;
   background: #fffdf6;
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-left: 1.5px dashed var(--rule);
+  border-radius: 0 2px 2px 0;
   box-shadow: var(--shadow-slip);
-  transform-origin: 0 0;
-  animation: tear 900ms 1.4s var(--ease-out) both;
+  transform-origin: 0 50%;
+  animation: tear 900ms 2.2s var(--ease-out) both;
+}
+.rcpt-hero {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4.6vw, 34px);
+  line-height: 1.1;
+  font-weight: 900;
+  margin: 4px 0 10px;
+}
+.rcpt-hero .num {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.rcpt-hero s {
+  color: var(--muted);
+  text-decoration-color: var(--before);
+  text-decoration-thickness: 3px;
+}
+.rcpt-sub {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body, inherit);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
 }
 .rcpt-perf {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 14px;
+  width: 26px;
+  background-color: #fffdf6;
   background-image: radial-gradient(circle, var(--bg) 2.4px, transparent 2.9px);
-  background-size: 14px 12px;
+  background-size: 26px 12px;
   background-repeat: repeat-y;
-  background-position: 0 4px;
-  border-right: 1.5px dashed var(--rule);
+  background-position: 18px 4px;
+  border: 1px solid var(--rule);
+  border-right: 0;
+  border-radius: 2px 0 0 2px;
 }
 .rcpt-title {
   font-family: var(--font-display);
@@ -1608,7 +1642,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .rcpt-line.landed dd {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: clamp(26px, 5vw, 38px);
   font-weight: 900;
 }
 .rcpt-stamp {
@@ -1620,13 +1654,18 @@ input[type="range"]:active::-webkit-slider-thumb {
   outline-offset: 2px;
   border-radius: 5px;
   font-family: var(--font-display);
-  font-size: 17px;
-  letter-spacing: 0.14em;
+  font-size: clamp(16px, 3vw, 21px);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transform: rotate(-3deg);
   filter: url(#ink);
   mix-blend-mode: multiply;
   animation: slam-small 320ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.rcpt-stamp small {
+  display: block;
+  font-size: 0.62em;
+  letter-spacing: 0.16em;
 }
 .rcpt-stamp.ok {
   color: var(--ok);
@@ -1639,8 +1678,44 @@ input[type="range"]:active::-webkit-slider-thumb {
   margin: 8px 0 10px;
   overflow-wrap: anywhere;
 }
-.rcpt.failed {
+.rcpt.failed .rcpt-body {
   animation: none;
+}
+.steps-done > summary {
+  cursor: pointer;
+  color: var(--ok);
+  font-weight: 700;
+  margin: 8px 0;
+}
+.tech {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sim-says {
+  margin: 10px 0 0;
+}
+.batch-act {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.batch-act .gate {
+  font-size: 12px;
+  color: var(--muted);
+}
+.accts-open {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rcpt-body,
+  .rcpt-line,
+  .rcpt-stamp {
+    animation: none !important;
+  }
 }
 .stub-sale {
   display: contents;
@@ -1697,10 +1772,10 @@ input[type="range"]:active::-webkit-slider-thumb {
     transform: none;
   }
   45% {
-    transform: translate(10px, 3px) rotate(1.6deg);
+    transform: translate(16px, 4px) rotate(1.8deg);
   }
   100% {
-    transform: translate(4px, 2px) rotate(0.8deg);
+    transform: translate(9px, 3px) rotate(1deg);
   }
 }
 .rcpt-line.rcpt-claim dd {

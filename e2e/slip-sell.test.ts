@@ -95,12 +95,16 @@ test("connected as the scanned wallet: simulate, then sign the simulated bytes, 
   await row.locator("summary").first().click();
   await row.locator("button.btn.sell").click();
   const sheet = page.locator("dialog.sheet[open]");
-  await expect(sheet.locator(".plain")).toContainText(/You send .* Expected to receive about .* Worst case/, { timeout: 30_000 });
+  await expect(sheet.locator(".plain").first()).toContainText(/You send .* Expected to receive about .* Worst case/, { timeout: 30_000 });
   const sign = sheet.getByRole("button", { name: "Sign and sell" });
   await expect(sheet.locator(".step.ok")).toHaveCount(5, { timeout: 30_000 });
   await expect(sign).toBeEnabled();
   await sign.click();
-  await expect(sheet.locator(".rcpt-stamp")).toHaveText(/Matched · within 2%/i, { timeout: 20_000 });
+  await expect(sheet.locator(".rcpt-stamp")).toHaveText(/Matched our prediction · within 2%/i, { timeout: 20_000 });
+  if (process.env.SHOT) {
+    await page.waitForTimeout(3500); // let the stamp land and the stub tear
+    await sheet.screenshot({ path: process.env.SHOT });
+  }
   expect(sentMessage).not.toBeNull();
   expect(sentMessage).toBe(built!.message); // the wallet was handed exactly the simulated message
   await page.keyboard.press("Escape");

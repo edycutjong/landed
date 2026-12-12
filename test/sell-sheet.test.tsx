@@ -121,7 +121,7 @@ describe("Sell sheet — I3", () => {
     const btn = await screen.findByRole("button", { name: /Sign and sell/ });
     await waitFor(() => expect((btn as HTMLButtonElement).disabled).toBe(false));
     await act(async () => fireEvent.click(btn));
-    await screen.findByText(/Matched · within 2%/);
+    await waitFor(() => expect(document.querySelector(".rcpt-stamp")?.textContent).toMatch(/Matched our prediction · within 2%/));
     expect(wallet.signTransaction).toHaveBeenCalledTimes(1);
     const signed = wallet.signTransaction.mock.calls[0][0] as VersionedTransaction;
     expect(b64(signed.message.serialize())).toBe(T.message);

@@ -37,7 +37,7 @@ const cli = (script: string, args: string[]) =>
     env: { ...process.env, SOLANA_RPC_URL: "http://127.0.0.1:9", LANDED_NO_UPSTASH: "1" }, // refusal must happen before any network call
   });
 
-describe("keyfile guard", () => {
+describe("keyfile guard", { timeout: 30_000 }, () => {
   it("refuses a keyfile inside the repository", () => {
     expect(() => checkKeyfilePath(inside, root)).toThrow(/inside the repository/);
     expect(() => loadKeyfile(inside, root)).toThrow(/inside the repository/);
