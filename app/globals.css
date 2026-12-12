@@ -2523,3 +2523,18 @@ input[type="range"]:active::-webkit-slider-thumb {
   min-height: 0;
   margin-bottom: 20px;
 }
+
+/* P4 round 3: the sticky rail is taller than a laptop screen (~1,200 px vs 800–900); stuck at the top, its lower
+   cards (Reclaim's preview, This scan) were out of reach until the page ended. Capped to the viewport, it scrolls on
+   its own; the padding keeps focus rings and card edges inside the scroll box. */
+@media (min-width: 900px) {
+  .rail {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+    padding: 4px 6px 16px;
+    margin: -4px -6px 0;
+  }
+}
