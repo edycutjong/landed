@@ -46,6 +46,10 @@ describe("receipt copy", () => {
     expect(text(".rcpt-stamp")).toBe("Landed");
     expect(text(".rcpt-sub")).not.toMatch(/predicted/);
   });
+  it("nothing to say: no sub-line at all (no stray period)", () => {
+    render(<ReceiptCard receipt={{ ...base, predictedOut: null }} outLabel="SOL" predictedLabel="we predicted" />);
+    expect(document.querySelector(".rcpt-sub")).toBeNull();
+  });
   it("a miss over 2% says so with the number", () => {
     render(<ReceiptCard receipt={{ ...base, landedOut: "18800000000", landedOutUi: 18.8 }} outLabel="SOL" predictedLabel="we predicted" />);
     expect(text(".rcpt-stamp")).toMatch(/Off our prediction by −5\.17%/);

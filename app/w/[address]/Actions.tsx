@@ -220,7 +220,11 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
     // no close() in a cleanup: it fires "close" → onClose, which would unmount a sheet that is re-mounting
   }, []);
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby="sheet-title" onClose={onClose} onCancel={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby="sheet-title" onClose={onClose} onCancel={(e) => {
+        // Esc: let the dialog close itself (that restores focus); its "close" event then unmounts it
+        e.preventDefault();
+        ref.current?.close();
+      }}>
       <div className="sheet-head">
         <h2 id="sheet-title">{title}</h2>
         <button type="button" className="sheet-x" aria-label="Close" onClick={() => (ref.current?.open ? ref.current.close() : onClose())}>
@@ -755,7 +759,8 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
             ...landed[0],
             landedOut: String(landed.reduce((t, r) => t + Number(r.landedOut), 0)),
             landedOutUi: landed.reduce((t, r) => t + r.landedOutUi, 0),
-            predictedOut: String(landed.reduce((t, r) => t + Number(r.predictedOut ?? 0), 0)),
+            // one batch without a reading makes the total unknown, not smaller
+            predictedOut: landed.every((r) => r.predictedOut != null) ? String(landed.reduce((t, r) => t + Number(r.predictedOut), 0)) : null,
             networkFeeLamports: landed.reduce((t, r) => t + r.networkFeeLamports, 0),
             deltaPct: null,
           }}
@@ -822,7 +827,7 @@ export function ReceiptCard({
     [reclaim ? "came back" : "landed", `${amount(r.landedOutUi)} ${outLabel}`, "landed"],
     ...(landedUsd !== null && !reclaim ? ([[`worth, at CoinGecko's ${outLabel} price`, `≈ ${usd(landedUsd)}`]] as Array<[string, string]>) : []),
     ...(delta !== null ? ([[reclaim ? "vs deposits read" : "vs our prediction", signedPct(delta / 100, 2)]] as Array<[string, string]>) : []),
-    [batches && batches > 1 ? `network fees (${batches} transactions)` : "network fee", `${sol(r.networkFeeLamports, 6)} SOL`],
+    [batches && batches > 1 ? `network fees (${batches} landed transactions)` : "network fee", `${sol(r.networkFeeLamports, 6)} SOL`],
     ...(r.kind === "sell" && Number(r.rent.returned) > 0 ? ([["account deposit back", `${sol(Number(r.rent.returned), 5)} SOL`]] as Array<[string, string]>) : []),
   ];
   const download = () => {
@@ -853,6 +858,17 @@ export function ReceiptCard({
           ? `Differs from the deposits read by ${signedPct(delta !== null ? delta / 100 : null, 2)}`
           : `Off our prediction by ${signedPct(delta !== null ? delta / 100 : null, 2)}`
         : "Landed";
+  const subLine = [
+    landedUsd !== null ? `Paid in ${outLabel}: ${amount(r.landedOutUi)} ${outLabel}, valued at CoinGecko's ${outLabel} price` : null,
+    vsClaim !== null ? (vsClaim < 0 ? `${signedPct(vsClaim, 1).replace(/^[−-]/, "")} less than the value shown for ${symbol ?? "it"}` : `${signedPct(vsClaim, 1).replace(/^\+/, "")} more than the value shown for ${symbol ?? "it"}`) : null,
+    ok === true && delta !== null
+    ? `${Math.abs(delta) < 0.005 ? "the same as" : `${signedPct(delta / 100, 2)} from`} what we predicted before you signed`
+    : ok === false && delta !== null
+    ? `${signedPct(delta / 100, 2)} off what we predicted before you signed`
+    : null,
+  ]
+    .filter(Boolean)
+    .join("; ");
   const sigs = signatures ?? [r.signature];
   return (
     <figure ref={ref} className={`rcpt${r.fill ? "" : " failed"}`} aria-label="Receipt">
@@ -878,22 +894,7 @@ export function ReceiptCard({
                 You got <span className="num">{amount(r.landedOutUi)} {outLabel}</span>
               </>
             )}
-            {!reclaim ? (
-              <span className="rcpt-sub">
-                {[
-                  landedUsd !== null ? `Paid in ${outLabel}: ${amount(r.landedOutUi)} ${outLabel}, valued at CoinGecko's ${outLabel} price` : null,
-                  vsClaim !== null ? (vsClaim < 0 ? `${signedPct(vsClaim, 1).replace(/^[−-]/, "")} less than the value shown for ${symbol ?? "it"}` : `${signedPct(vsClaim, 1).replace(/^\+/, "")} more than the value shown for ${symbol ?? "it"}`) : null,
-                  ok === true && delta !== null
-                    ? `${Math.abs(delta) < 0.005 ? "the same as" : `${signedPct(delta / 100, 2)} from`} what we predicted before you signed`
-                    : ok === false && delta !== null
-                      ? `${signedPct(delta / 100, 2)} off what we predicted before you signed`
-                      : null,
-                ]
-                  .filter(Boolean)
-                  .join("; ")}
-                .
-              </span>
-            ) : null}
+            {!reclaim && subLine ? <span className="rcpt-sub">{subLine}.</span> : null}
           </p>
         ) : null}
         <dl className="rcpt-lines">
