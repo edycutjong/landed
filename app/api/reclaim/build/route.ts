@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { RECLAIM_APP_MAX } from "@/lib/action-gate";
 import { parseAddress } from "@/lib/address";
+import { ipAllowed } from "@/lib/ip-limit";
 import { rpcConnection } from "@/lib/pool-fee-rpc";
 import { prepareReclaim } from "@/lib/sell-tx";
 import { issue, type ReclaimExpectJson } from "@/lib/tx-ticket";
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
   const body = await readJson(req);
   const owner = parseAddress(body?.owner as string);
   if (!owner) return NextResponse.json({ ok: false, plain: "owner (a Solana address) required" }, { status: 400 });
+  const gate = await ipAllowed(req, "rpc");
+  if (!gate.ok) return NextResponse.json({ ok: false, plain: gate.plain }, { status: 429, headers: { "retry-after": String(gate.retryAfterS), ...noStore } });
   const t0 = Date.now();
   let r;
   try {
@@ -44,6 +47,9 @@ export async function POST(req: Request) {
       closableLamports: r.plan.lamports,
       chosen: r.chosen.length,
       chosenLamports: r.chosen.reduce((t, c) => t + c.lamports, 0),
+      // what the built batches actually close (refused accounts excluded): the figure to show (a2a r03)
+      batched: batches.reduce((t, b) => t + b.accounts.length, 0),
+      batchedLamports: batches.reduce((t, b) => t + BigInt(b.lamports), BigInt(0)).toString(),
       remaining: r.plan.closable.length - r.chosen.length,
       leftAlone: r.plan.notClosable.map((x) => ({ account: x.account, mint: x.mint, lamports: x.lamports, reason: x.reason })),
       leftAloneByReason: byReason,

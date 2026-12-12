@@ -7,6 +7,12 @@ export const realClock: Clock = {
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
 };
 
+export class LimiterBusyError extends Error {
+  constructor(readonly waitMs: number) {
+    super(`limiter: the next slot is ${Math.ceil(waitMs / 1000)} s away`);
+  }
+}
+
 export class SlidingWindowLimiter {
   private stamps: number[] = [];
   private tail: Promise<unknown> = Promise.resolve();
@@ -19,8 +25,11 @@ export class SlidingWindowLimiter {
     if (!(max >= 1) || !(windowMs > 0)) throw new Error("limiter: max >= 1 and windowMs > 0 required");
   }
 
-  /** Resolves with the milliseconds this caller waited. */
-  acquire(): Promise<number> {
+  /**
+   * Resolves with the milliseconds this caller waited. With `maxWaitMs`, a caller that would have to wait longer is
+   * rejected at once with LimiterBusyError instead of sleeping (a request must answer inside its function time limit).
+   */
+  acquire(maxWaitMs = Infinity): Promise<number> {
     const run = async () => {
       const start = this.clock.now();
       for (;;) {
@@ -30,7 +39,9 @@ export class SlidingWindowLimiter {
           this.stamps.push(now);
           return now - start;
         }
-        await this.clock.sleep(this.stamps[0] + this.windowMs - now);
+        const wait = this.stamps[0] + this.windowMs - now;
+        if (now - start + wait > maxWaitMs) throw new LimiterBusyError(wait);
+        await this.clock.sleep(wait);
       }
     };
     const p = this.tail.then(run, run);

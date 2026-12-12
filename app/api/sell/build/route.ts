@@ -5,12 +5,14 @@
 // here: the browser asks /api/simulate for exactly these bytes before the Sign button is enabled (I3).
 import { NextResponse } from "next/server";
 import { parseAddress } from "@/lib/address";
+import { budgetErrorOf } from "@/lib/cg";
+import { ipAllowed } from "@/lib/ip-limit";
 import { isExitAsset } from "@/lib/mints";
 import { rpcConnection } from "@/lib/pool-fee-rpc";
 import { predictSell } from "@/lib/sell-appraisal";
 import { buildSell } from "@/lib/sell-tx";
 import { issue, type SellExpectJson } from "@/lib/tx-ticket";
-import { SLIPPAGE_CHOICES } from "@/lib/action-gate";
+import { SLIPPAGE_CHOICES, sellable } from "@/lib/action-gate";
 import { b64, messageB64, noStore, readJson } from "@/lib/tx-server";
 
 export const maxDuration = 60;
@@ -25,6 +27,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, stage: "input", plain: `owner, mint, fraction in (0, 1] and slippageBps in ${SLIPPAGE_CHOICES.join("/")} required` }, { status: 400 });
   if (isExitAsset(mint)) return NextResponse.json({ ok: false, stage: "input", plain: "SOL, USDC and USDT are already landed; there is nothing to sell them into." }, { status: 400 });
 
+  const gate = await ipAllowed(req, "cg");
+  if (!gate.ok) return NextResponse.json({ ok: false, stage: "input", plain: gate.plain }, { status: 429, headers: { "retry-after": String(gate.retryAfterS), ...noStore } });
+
   const conn = rpcConnection();
   const t0 = Date.now();
   let pred;
@@ -32,6 +37,8 @@ export async function POST(req: Request) {
     pred = await predictSell(conn, { owner, mint, fraction, slippageBps });
   } catch (e) {
     const m = (e as Error).message;
+    const budget = budgetErrorOf(e);
+    if (budget) return NextResponse.json({ ok: false, stage: "predict", plain: budget.message }, { status: 429, headers: noStore });
     return NextResponse.json({ ok: false, stage: "predict", plain: /holds no/.test(m) ? "This wallet no longer holds this token." : `Could not price this sale: ${m}` }, { status: 200, headers: noStore });
   }
   const a = pred.appraisal;
@@ -66,6 +73,11 @@ export async function POST(req: Request) {
     outPriceUsd: pred.coingecko.outPriceUsd,
     coingeckoFetchedAt: pred.coingecko.fetchedAt,
   };
+  if (a.outputMint && !sellable(a))
+    return NextResponse.json(
+      { ok: false, stage: "input", plain: a.bucket === "stuck" ? `The slip marks this token Stuck (${a.stuckReason ?? "no route"}); there is nothing to sign.` : "CoinGecko has no price for this token, so the app cannot say what the sale is worth.", sell: summary },
+      { headers: noStore },
+    );
   if (!pred.quote || !a.outputMint)
     return NextResponse.json(
       {

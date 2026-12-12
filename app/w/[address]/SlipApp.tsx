@@ -9,6 +9,7 @@ import { ReclaimAction, SellAction, StubSale, WalletCard, useActions } from "./A
 import { buildView, quoteTargets, type AccountsInfo, type Row, type SlipView } from "@/lib/slip-view";
 import { amount, pct, short, signedPct, sol, usd, utc } from "@/lib/format";
 import { ROUTE_DISAGREE } from "@/lib/exit-model";
+import { sellable as canSellRow } from "@/lib/action-gate";
 import { SCAN_CAP } from "@/lib/normalize";
 import type { EmptyAccount, MeterEntry, Quote, Scan } from "@/lib/types";
 
@@ -142,12 +143,12 @@ export function SlipApp({ address }: { address: string }) {
       running.current++;
       setJupCalls((n) => n + 1);
       fetch(`/api/quote?mint=${job.mint}&amount=${job.amount}&outputMint=${job.outputMint}`)
-        .then((r) => r.json())
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status === 429 ? "rate-limited" : `HTTP ${r.status}`))))
         .then((q: Quote) => {
           if (q && q.inputMint) setQuotes((m) => new Map(m).set(job.mint, q));
         })
-        .catch(() => {
-          const q: Quote = { inputMint: job.mint, outputMint: job.outputMint, inRaw: job.amount, outRaw: null, outDecimals: 0, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: new Date().toISOString(), status: "unavailable", error: "network" };
+        .catch((e: unknown) => {
+          const q: Quote = { inputMint: job.mint, outputMint: job.outputMint, inRaw: job.amount, outRaw: null, outDecimals: 0, outUsd: null, thresholdOut: null, routePools: [], fetchedAt: new Date().toISOString(), status: "unavailable", error: e instanceof Error ? e.message : "network" };
           setQuotes((m) => new Map(m).set(job.mint, q));
         })
         .finally(() => {
@@ -850,7 +851,7 @@ function PositionRow({ r, pending, fraction, scan }: { r: Row; pending: Set<stri
               mint={pos.mint}
               symbol={pos.symbol || short(pos.mint)}
               fraction={fraction}
-              sellable={!!a.outputMint && a.bucket !== "stuck" && a.excludedReason !== "unpriced"}
+              sellable={canSellRow(a)}
               why={a.bucket === "stuck" ? `Can't be sold: ${a.stuckReason ?? "no route"}.` : !a.outputMint ? "No pool into SOL, USDC or USDT: nothing to sell it into here." : undefined}
             />
           ) : null}

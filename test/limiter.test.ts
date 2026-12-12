@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SlidingWindowLimiter, type Clock } from "../lib/limiter";
+import { LimiterBusyError, SlidingWindowLimiter, type Clock } from "../lib/limiter";
 
 function fakeClock(): Clock & { t: number } {
   const c = {
@@ -33,5 +33,26 @@ describe("sliding-window limiter (≤ 100 rpm for this entry)", () => {
   });
   it("refuses a nonsensical configuration", () => {
     expect(() => new SlidingWindowLimiter(0, 1)).toThrow();
+  });
+});
+
+describe("bounded wait (a request must answer inside its function limit — a2a r03)", () => {
+  it("rejects at once with LimiterBusyError when the next slot is further away than maxWaitMs", async () => {
+    const clock = fakeClock();
+    const l = new SlidingWindowLimiter(2, 60_000, clock);
+    await l.acquire(8_000);
+    await l.acquire(8_000);
+    await expect(l.acquire(8_000)).rejects.toBeInstanceOf(LimiterBusyError);
+    expect(clock.t).toBe(0); // it did not sleep first
+    expect(l.inWindow()).toBe(2); // and took no slot
+  });
+  it("waits when the next slot is within maxWaitMs, and later callers are not blocked by a rejected one", async () => {
+    const clock = fakeClock();
+    const l = new SlidingWindowLimiter(1, 5_000, clock);
+    await l.acquire(8_000);
+    expect(await l.acquire(8_000)).toBe(5_000);
+    clock.t += 1_000;
+    await expect(l.acquire(1_000)).rejects.toBeInstanceOf(LimiterBusyError);
+    expect(await l.acquire()).toBe(4_000);
   });
 });

@@ -55,11 +55,25 @@ async function poolsWithMigrations(addresses: string[]): Promise<Resource[]> {
   return migrated.length ? [...first.data, ...(await getPoolsMulti(migrated)).data] : first.data;
 }
 
+/** Single flight per instance (a2a r03): concurrent cold requests for one address share one pipeline. */
+const inflight = new Map<string, Promise<Scan>>();
+
 export async function scanWallet(address: string, opts: { fresh?: boolean } = {}): Promise<Scan> {
   if (!opts.fresh) {
     const hit = await cacheGet<Cached>("scan", address);
     if (hit) return fromCache(address, hit.value, hit.fetchedAt, hit.backend);
+    const running = inflight.get(address);
+    if (running) return running;
   }
+  const p = scanFresh(address);
+  if (!opts.fresh) {
+    inflight.set(address, p);
+    p.finally(() => inflight.delete(address)).catch(() => undefined);
+  }
+  return p;
+}
+
+async function scanFresh(address: string): Promise<Scan> {
   const fetchedAt = new Date().toISOString();
   const { result, entries } = await withMeter(async () => {
     const balances = await getBalances(address);

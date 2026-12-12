@@ -5,7 +5,7 @@
 import { SlidingWindowLimiter } from "./limiter";
 
 export const JUP_BASE = process.env.JUPITER_BASE_URL ?? "https://lite-api.jup.ag/swap/v1";
-export const JUP_RPM = 50; // half of the measured window, leaving room for the sibling entries on this IP
+export const JUP_RPM = 50; // half of the measured window, leaving room for other apps on the same IP
 const limiter = new SlidingWindowLimiter(JUP_RPM, 60_000);
 
 export interface JupQuote {

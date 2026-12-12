@@ -144,7 +144,9 @@ export async function predictSell(
     const other = pool.baseMint === p.mint ? pool.quoteMint : pool.quoteMint === p.mint ? pool.baseMint : null;
     if (other && isExitQuote(other)) pos.pools.push(pool);
   }
-  const fee = Number.isFinite(solPriceUsd) ? networkFeeUsd(solPriceUsd) : 0;
+  // no SOL price → the network fee cannot be priced: refuse rather than predict with a fee of 0 (a2a r03)
+  if (!Number.isFinite(solPriceUsd) || solPriceUsd <= 0) throw new Error("CoinGecko returned no SOL price just now, so the network fee cannot be priced. Try again in a moment");
+  const fee = networkFeeUsd(solPriceUsd);
   const modelOnly = appraise(pos, { fraction: p.fraction, verdicts: VERDICTS, networkFeeUsd: fee });
   const outMint = modelOnly.outputMint;
   const outDecimals = outMint ? OUT_DECIMALS[outMint] ?? null : null;

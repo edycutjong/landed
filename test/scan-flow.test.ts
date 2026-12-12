@@ -11,7 +11,7 @@ const pools = readFixture("cg/pools-multi.json");
 const acc = readFixture("fees/accounts.json");
 const strip = (id: string) => id.replace(/^solana_/, "");
 
-type Mode = { rpcDown?: boolean; hideTopPoolOf?: string; dropPool?: string; balancesPages?: unknown[]; upstashCount?: number };
+type Mode = { rpcDown?: boolean; hideTopPoolOf?: string; dropPool?: string; balancesPages?: unknown[]; upstashCount?: number; upstashSeq?: number[]; upstashMonth?: number };
 let mode: Mode = {};
 let requests: string[] = [];
 
@@ -21,7 +21,10 @@ const accountsByAddr = new Map<string, any>([...acc.accounts, ...acc.configs].ma
 async function transport(input: any, init: any): Promise<Response> {
   const url = typeof input === "string" ? input : input.url;
   requests.push(url);
-  if (url.startsWith("https://upstash.test")) return json([{ result: mode.upstashCount ?? 1 }, { result: 1 }]);
+  if (url.startsWith("https://upstash.test")) {
+    const minute = mode.upstashSeq?.length ? mode.upstashSeq.shift()! : (mode.upstashCount ?? 1);
+    return json([{ result: minute }, { result: 1 }, { result: null }, { result: mode.upstashMonth ?? 1 }, { result: 1 }]);
+  }
   if (url.startsWith("https://rpc.test")) {
     if (mode.rpcDown) return new Response("down", { status: 503 });
     const body = JSON.parse(init.body);
@@ -197,23 +200,54 @@ describe("normalize: a top_pools reference that did not come back", () => {
   });
 });
 
-describe("shared CoinGecko budget across instances", () => {
-  it("waits for the next minute when the shared counter is spent, then fails closed — no CoinGecko request is sent", async () => {
-    vi.useFakeTimers();
-    process.env.UPSTASH_REDIS_REST_URL = "https://upstash.test";
-    process.env.UPSTASH_REDIS_REST_TOKEN = "t";
-    mode.upstashCount = 101;
-    const { getPoolsMulti, RateBudgetError } = await import("../lib/cg");
-    const p = getPoolsMulti(["Poo1111111111111111111111111111111111111111"]);
-    const settled = p.then(
+describe("shared CoinGecko budget across instances (answers inside the 60 s function limit)", () => {
+  const upstash = () => requests.filter((u) => u.startsWith("https://upstash.test")).length;
+  const settle = (p: Promise<unknown>) =>
+    p.then(
       () => "resolved",
       (e) => e,
     );
-    for (let i = 0; i < 40; i++) await vi.advanceTimersByTimeAsync(15_000); // 10 minutes, covering SDK retries
+  beforeEach(() => {
+    process.env.UPSTASH_REDIS_REST_URL = "https://upstash.test";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "t";
+  });
+
+  it("minute spent and the next minute > 8 s away: fails closed at once, SDK retries do not wait again, no CoinGecko request", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-12T03:00:10.000Z")); // 50 s to the next minute
+    mode.upstashCount = 101;
+    const { getPoolsMulti, budgetErrorOf, RateBudgetError } = await import("../lib/cg");
+    const settled = settle(getPoolsMulti(["Poo1111111111111111111111111111111111111111"]));
+    for (let i = 0; i < 40; i++) await vi.advanceTimersByTimeAsync(500); // 20 s of fake time covers the SDK's retry backoff
     const out = await settled;
     expect(out).toBeInstanceOf(Error);
-    const chain = [out, (out as { cause?: unknown }).cause];
-    expect(chain.some((e) => e instanceof RateBudgetError)).toBe(true); // the budget error reaches the caller
-    expect(requests.filter((u) => u.includes("coingecko"))).toHaveLength(0);
+    expect(out instanceof RateBudgetError).toBe(false); // the SDK wraps it (APIConnectionError) …
+    expect(budgetErrorOf(out)?.scope).toBe("minute"); // … and the routes look through the cause chain
+    expect(cgCalls()).toBe(0);
+    expect(upstash()).toBe(1); // the SDK's two retries were refused in-process, not re-counted
+    expect(Date.now() - Date.parse("2026-12-12T03:00:10.000Z")).toBeLessThanOrEqual(20_000);
+  });
+
+  it("minute spent but the next minute starts within 8 s: waits once, then the call goes through", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-12T03:00:55.000Z")); // 5 s to the next minute
+    mode.upstashSeq = [101, 1];
+    const { getPoolsMulti } = await import("../lib/cg");
+    const settled = settle(getPoolsMulti(["Poo1111111111111111111111111111111111111111"]));
+    for (let i = 0; i < 20; i++) await vi.advanceTimersByTimeAsync(500);
+    expect(await settled).toBe("resolved");
+    expect(cgCalls()).toBe(1);
+  });
+
+  it("this app's monthly budget spent: fails closed with a month message, no CoinGecko request", async () => {
+    mode.upstashMonth = 100_001;
+    const { getPoolsMulti, budgetErrorOf, CG_MONTHLY } = await import("../lib/cg");
+    expect(CG_MONTHLY).toBe(100_000);
+    const out = await settle(getPoolsMulti(["Poo1111111111111111111111111111111111111111"]));
+    const b = budgetErrorOf(out);
+    expect(b?.scope).toBe("month");
+    expect(b?.message).toMatch(/budget for the month is spent/);
+    expect(cgCalls()).toBe(0);
   });
 });
+

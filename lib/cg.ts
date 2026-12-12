@@ -3,7 +3,7 @@
 // The key comes from process.env only and is never logged, returned or sent anywhere but CoinGecko (invariant I4).
 import { AsyncLocalStorage } from "node:async_hooks";
 import Coingecko from "@coingecko/coingecko-typescript";
-import { SlidingWindowLimiter } from "./limiter";
+import { LimiterBusyError, SlidingWindowLimiter } from "./limiter";
 import { redisPipeline } from "./upstash";
 import type { MeterEntry } from "./types";
 
@@ -17,6 +17,9 @@ export const BALANCES_PER_PAGE = 100;
 export const BALANCES_MAX_PAGES = 10;
 
 const limiter = new SlidingWindowLimiter(CG_RPM, 60_000);
+/** When Upstash (the shared counter) is unreachable, each instance also holds itself to a quarter of the budget, so a
+ * few concurrent instances cannot multiply the app's rate on the shared key (a2a r03). */
+const fallbackLimiter = new SlidingWindowLimiter(Math.max(1, Math.floor(CG_RPM / 4)), 60_000);
 
 /** Per-scan meter: requests made inside `withMeter` are also recorded on that scan's own list (concurrency-safe). */
 const scanMeter = new AsyncLocalStorage<MeterEntry[]>();
@@ -31,10 +34,27 @@ export async function withMeter<T>(fn: () => Promise<T>): Promise<{ result: T; e
   }
 }
 
+/** This app's monthly CoinGecko call budget (K0: 100,000 = 75,000 build + 25,000 judging-week reserve). Counted from
+ * this app's own calls in Upstash (`landed:rl:cg:mo:<YYYY-MM>`); past it the app says so and stops — never a canned wallet. */
+const monthlyEnv = Math.floor(Number(process.env.LANDED_CG_MONTHLY ?? 100_000));
+export const CG_MONTHLY = Number.isFinite(monthlyEnv) && monthlyEnv >= 1 ? monthlyEnv : 100_000;
+/** The longest one CoinGecko call may wait for a rate slot: the routes must answer inside their 60 s function limit. */
+export const CG_MAX_WAIT_MS = 8_000;
+
 export class RateBudgetError extends Error {
-  constructor() {
-    super("CoinGecko rate budget for this app is spent across instances; retry in a minute");
+  constructor(readonly scope: "minute" | "month" = "minute") {
+    super(
+      scope === "month"
+        ? "This app's CoinGecko budget for the month is spent, so it cannot fetch new data. Cached slips still open."
+        : "CoinGecko rate budget for this app is spent for this minute (the key is shared). Try again in a minute.",
+    );
   }
+}
+
+/** The SDK wraps an error thrown by the injected fetch as APIConnectionError({ cause }): look through the cause chain. */
+export function budgetErrorOf(e: unknown): RateBudgetError | null {
+  for (let x: unknown = e, i = 0; x && i < 5; x = (x as { cause?: unknown }).cause, i++) if (x instanceof RateBudgetError) return x;
+  return null;
 }
 
 // ---- call meter: every request this process made (endpoint family only; no key, no address) ----
@@ -70,26 +90,70 @@ function record(entry: MeterEntry) {
   if (meterState.entries.length > RING) meterState.entries.shift();
 }
 
-/** Cross-instance budget: a per-minute counter in Upstash shared by this app's instances. If the minute is spent, wait
- * once for the next minute; if that one is spent too, fail closed (the key is shared by four entries — never overspend
- * it). The SDK may retry a failed request (maxRetries 2), so the worst case is bounded at about three minutes. */
+/** Once the budget is found spent, every call in this instance fails at once until this time (no stampede, and the
+ * SDK's own retries of the thrown error return immediately instead of waiting again). */
+let spentUntil = 0;
+let spentScope: "minute" | "month" = "minute";
+
+const monthKey = (now: number) => new Date(now).toISOString().slice(0, 7);
+
+/** Cross-instance budget: a per-minute counter (and this app's monthly counter) in Upstash, shared by this app's
+ * instances. If the minute is spent and the next one starts within CG_MAX_WAIT_MS, wait for it once; otherwise fail
+ * closed at once (the key is shared by four entries — never overspend it, and answer inside the function limit). */
 async function crossInstanceGate(): Promise<void> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const minute = Math.floor(Date.now() / 60_000);
+    const now = Date.now();
+    const minute = Math.floor(now / 60_000);
     const r = await redisPipeline([
       ["INCR", `landed:rl:cg:${minute}`],
       ["EXPIRE", `landed:rl:cg:${minute}`, 120],
+      ["GET", `landed:rl:cg:${minute - 1}`],
+      ["INCR", `landed:rl:cg:mo:${monthKey(now)}`],
+      ["EXPIRE", `landed:rl:cg:mo:${monthKey(now)}`, 40 * 86_400],
     ]);
-    if (!r) return; // Upstash unreachable: the in-process limiter still holds this instance to the budget
-    if (Number(r[0]) <= CG_RPM) return;
+    if (!r) {
+      // Upstash unreachable: a quarter of the budget per instance (the in-process limiter alone would allow N × 100)
+      try {
+        meterState.waitedMs += await fallbackLimiter.acquire(CG_MAX_WAIT_MS);
+      } catch (e) {
+        if (e instanceof LimiterBusyError) throw new RateBudgetError("minute");
+        throw e;
+      }
+      return;
+    }
+    if (Number(r[3]) > CG_MONTHLY) {
+      meterState.crossInstanceWaits++;
+      spentUntil = Date.now() + 60_000; // re-checked each minute (the budget can be raised by env)
+      spentScope = "month";
+      throw new RateBudgetError("month");
+    }
+    // sliding-window estimate across the minute boundary: this minute + the unexpired share of the last one, so 100 at
+    // :59.9 and 100 at :00.1 cannot both pass (a fixed window alone allows 2 × CG_RPM in a rolling minute)
+    const elapsed = (now - minute * 60_000) / 60_000;
+    if (Number(r[0]) + Number(r[2] ?? 0) * (1 - elapsed) <= CG_RPM) return;
     meterState.crossInstanceWaits++;
-    if (attempt === 0) await new Promise((res) => setTimeout(res, (minute + 1) * 60_000 - Date.now() + 50));
+    const toNext = (minute + 1) * 60_000 - Date.now() + 50;
+    if (attempt === 0 && toNext <= CG_MAX_WAIT_MS) {
+      await new Promise((res) => setTimeout(res, toNext));
+      continue;
+    }
+    spentUntil = (minute + 1) * 60_000;
+    spentScope = "minute";
+    throw new RateBudgetError("minute");
   }
-  throw new RateBudgetError();
+  spentUntil = (Math.floor(Date.now() / 60_000) + 1) * 60_000;
+  spentScope = "minute";
+  throw new RateBudgetError("minute");
 }
 
 const meteredFetch: typeof fetch = async (input, init) => {
-  meterState.waitedMs += await limiter.acquire();
+  if (Date.now() < spentUntil) throw new RateBudgetError(spentScope);
+  try {
+    meterState.waitedMs += await limiter.acquire(CG_MAX_WAIT_MS);
+  } catch (e) {
+    if (e instanceof LimiterBusyError) throw new RateBudgetError("minute");
+    throw e;
+  }
   await crossInstanceGate();
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   const t0 = performance.now();
@@ -218,4 +282,10 @@ export async function getTokenPools(mint: string): Promise<{ data: Resource[] }>
 /** GET /key — account-wide (shared by four entries); never attributed to one scan. */
 export async function getKeyUsage() {
   return cg().key.get();
+}
+
+/** Tests only: forget a spent budget seen earlier in this process. */
+export function _resetBudgetState() {
+  spentUntil = 0;
+  spentScope = "minute";
 }

@@ -11,6 +11,12 @@ export const DEFAULT_SLIPPAGE_BPS = 200;
 /** Reclaim accounts per app round, largest deposits first: keeps the build + parallel simulation within a few seconds. */
 export const RECLAIM_APP_MAX = 130;
 
+/** One rule for "this row can be sold here", read by the Sell button AND by /api/sell/build (a2a r03: the server built
+ * tickets for rows the slip shows as unsellable): an exit asset to sell into, not Stuck, and a CoinGecko price. */
+export function sellable(a: { outputMint?: string | null; bucket?: string | null; excludedReason?: string | null }): boolean {
+  return !!a.outputMint && a.bucket !== "stuck" && a.excludedReason !== "unpriced";
+}
+
 export type Gate =
   | { kind: "none"; canAct: false; text: string }
   | { kind: "other"; canAct: false; text: string; connected: string }

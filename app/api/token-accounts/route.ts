@@ -3,6 +3,7 @@
 // non-zero mints (the client counts those CoinGecko's list does not carry). Never cached: I1 wants a fresh read.
 import { NextRequest, NextResponse } from "next/server";
 import { parseAddress } from "@/lib/address";
+import { ipAllowed } from "@/lib/ip-limit";
 import { rpcConnection } from "@/lib/pool-fee-rpc";
 import { planReclaim, readTokenAccounts } from "@/lib/reclaim";
 
@@ -12,6 +13,8 @@ const LIST_CAP = 500;
 export async function GET(req: NextRequest) {
   const address = parseAddress(req.nextUrl.searchParams.get("address"));
   if (!address) return NextResponse.json({ error: "Not a Solana address." }, { status: 400 });
+  const gate = await ipAllowed(req, "rpc");
+  if (!gate.ok) return NextResponse.json({ error: gate.plain }, { status: 429, headers: { "retry-after": String(gate.retryAfterS) } });
   try {
     const accounts = await readTokenAccounts(rpcConnection(), address);
     const plan = planReclaim(address, accounts);
