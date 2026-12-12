@@ -2,7 +2,7 @@
 // prediction (lib/sell-appraisal.ts) → Jupiter swap-instructions → lib/build-tx.ts → simulateTransaction → I2.
 // One Reclaim the same way for scripts/reclaim-cli.ts and /api/reclaim/build: a fresh RPC read (I1) → batches → each
 // batch simulated and checked; a failing batch is bisected until the account that refuses is named.
-import { Connection, PublicKey } from "@solana/web3.js";
+import { AddressLookupTableAccount, Connection, PublicKey, VersionedTransaction, type MessageV0 } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import {
   buildCloseTxs,
@@ -10,6 +10,7 @@ import {
   checkCloses,
   checkI2,
   defaultWrapAndUnwrap,
+  maxFeeLamports,
   simulateWithSnapshot,
   type BuiltTx,
   type I1Report,
@@ -30,17 +31,18 @@ export interface PreparedSell {
   wrapAndUnwrapSol: boolean;
 }
 
+export interface BuiltSell {
+  built: BuiltTx;
+  expect: I2Expect;
+  wrapAndUnwrapSol: boolean;
+}
+
 /**
- * Build the swap for a prediction and simulate it. `replaceBlockhash: false` simulates the exact bytes that will be
- * signed (the app, and the CLI with --send); `true` is for simulate-only runs. Throws when the transaction cannot be
- * built at all (no route quote, holding outside the associated account, oversize); a failed simulation is returned,
- * never thrown, so the caller can show why.
+ * Build the swap for a prediction (no simulation): the app returns these bytes to the browser, which asks for the
+ * simulation of exactly them before the Sign button is enabled (I3). Throws when the transaction cannot be built at all
+ * (no route quote, holding outside the associated account, oversize).
  */
-export async function prepareSell(
-  conn: Connection,
-  pred: SellPrediction,
-  o: { fraction: number; noClose?: boolean; unwrap?: boolean; replaceBlockhash: boolean },
-): Promise<PreparedSell> {
+export async function buildSell(conn: Connection, pred: SellPrediction, o: { fraction: number; noClose?: boolean; unwrap?: boolean }): Promise<BuiltSell> {
   const a = pred.appraisal;
   if (!pred.quote || !a.outputMint) throw new Error(!pred.quote ? "no route quote at this size" : "no exit asset for this token");
   const owner = pred.owner;
@@ -51,17 +53,42 @@ export async function prepareSell(
   const closeInput = o.fraction === 1 && !o.noClose ? { account: pred.holding.account, program: pred.holding.program } : undefined;
   const ixs = await swapInstructions(pred.quote, owner, { wrapAndUnwrapSol });
   const built = await buildSwapTx(conn, { owner, quote: pred.quote, ixs, closeInput });
-  const sim = await simulateWithSnapshot(conn, built.tx, built.lookupTables, { replaceBlockhash: o.replaceBlockhash });
   const expect: I2Expect = {
     owner,
     inputMint: pred.mint,
     maxDebit: BigInt(pred.amountInRaw),
     outputMint: a.outputMint,
     minOut: BigInt(pred.quote.otherAmountThreshold),
-    feeLamports: sim.feeLamports,
+    feeLamports: maxFeeLamports(built.tx.message as MessageV0),
     closesInput: built.closesInput ? pred.holding.account : undefined,
   };
-  return { built, sim, expect, i2: checkI2(sim.snapshot, expect), wrapAndUnwrapSol };
+  return { built, expect, wrapAndUnwrapSol };
+}
+
+/** Simulate a built (or signed) swap and run I2 on the simulated post-balances. */
+export async function simulateSell(conn: Connection, tx: VersionedTransaction, alts: AddressLookupTableAccount[], expect: I2Expect, o: { replaceBlockhash: boolean }) {
+  const sim = await simulateWithSnapshot(conn, tx, alts, o);
+  return { sim, i2: checkI2(sim.snapshot, { ...expect, feeLamports: sim.feeLamports }) };
+}
+
+/**
+ * Build and simulate in one step (the CLIs). `replaceBlockhash: false` simulates the exact bytes that will be signed
+ * (--send); `true` is for simulate-only runs. A failed simulation is returned, never thrown, so the caller can show why.
+ */
+export async function prepareSell(
+  conn: Connection,
+  pred: SellPrediction,
+  o: { fraction: number; noClose?: boolean; unwrap?: boolean; replaceBlockhash: boolean },
+): Promise<PreparedSell> {
+  const { built, expect, wrapAndUnwrapSol } = await buildSell(conn, pred, o);
+  const { sim, i2 } = await simulateSell(conn, built.tx, built.lookupTables, expect, { replaceBlockhash: o.replaceBlockhash });
+  return { built, sim, expect: { ...expect, feeLamports: sim.feeLamports }, i2, wrapAndUnwrapSol };
+}
+
+/** Simulate one Reclaim batch (built or signed) and run I1 on the simulated post-state. */
+export async function simulateReclaim(conn: Connection, tx: VersionedTransaction, owner: string, planned: string[], o: { replaceBlockhash: boolean }) {
+  const sim = await simulateWithSnapshot(conn, tx, [], o);
+  return { sim, i1: checkCloses(sim.snapshot, owner, planned, sim.feeLamports) };
 }
 
 export interface ReclaimBatch {
@@ -83,24 +110,41 @@ export interface PreparedReclaim {
   lastValidBlockHeight: number;
 }
 
-/** Fresh read → plan → batches, each simulated and I1-checked; failing batches bisected to name the refusing account. */
-export async function prepareReclaim(conn: Connection, owner: string, o: { max?: number; replaceBlockhash: boolean }): Promise<PreparedReclaim> {
+/** Fresh read → plan → batches, each simulated and I1-checked; failing batches bisected to name the refusing account.
+ * `max` caps the accounts taken (largest deposits first, the plan's order); `concurrency` simulations run at once. */
+export async function prepareReclaim(conn: Connection, owner: string, o: { max?: number; replaceBlockhash: boolean; concurrency?: number }): Promise<PreparedReclaim> {
   const accounts = await readTokenAccounts(conn, owner);
   const plan = planReclaim(owner, accounts);
   const chosen = plan.closable.slice(0, o.max !== undefined && Number.isFinite(o.max) ? o.max : undefined);
   const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
   const program = new Map(chosen.map((c) => [c.account, c.program]));
+  const order = new Map(chosen.map((c, i) => [c.account, i]));
   const batches: ReclaimBatch[] = [];
   const refused: PreparedReclaim["refused"] = [];
   const queue = chosen.length ? buildCloseTxs(owner, chosen, blockhash).map((b) => b.accounts) : [];
-  while (queue.length) {
-    const accs = queue.shift()!;
-    const [b] = buildCloseTxs(owner, accs.map((x) => ({ account: x, program: program.get(x)! })), blockhash);
-    const sim = await simulateWithSnapshot(conn, b.tx, [], { replaceBlockhash: o.replaceBlockhash });
-    const i1 = checkCloses(sim.snapshot, owner, accs, sim.feeLamports);
-    if (sim.ok && i1.ok) batches.push({ ...b, sim, i1 });
-    else if (accs.length === 1) refused.push({ account: accs[0], error: sim.ok ? i1.violations : sim.err });
-    else queue.unshift(accs.slice(0, Math.ceil(accs.length / 2)), accs.slice(Math.ceil(accs.length / 2)));
-  }
+  let inflight = 0;
+  const worker = async () => {
+    for (;;) {
+      const accs = queue.shift();
+      if (!accs) {
+        if (inflight === 0) return;
+        await new Promise((r) => setTimeout(r, 15));
+        continue;
+      }
+      inflight++;
+      try {
+        const [b] = buildCloseTxs(owner, accs.map((x) => ({ account: x, program: program.get(x)! })), blockhash);
+        const sim = await simulateWithSnapshot(conn, b.tx, [], { replaceBlockhash: o.replaceBlockhash });
+        const i1 = checkCloses(sim.snapshot, owner, accs, sim.feeLamports);
+        if (sim.ok && i1.ok) batches.push({ ...b, sim, i1 });
+        else if (accs.length === 1) refused.push({ account: accs[0], error: sim.ok ? i1.violations : sim.err });
+        else queue.push(accs.slice(0, Math.ceil(accs.length / 2)), accs.slice(Math.ceil(accs.length / 2)));
+      } finally {
+        inflight--;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, o.concurrency ?? 4) }, worker));
+  batches.sort((x, y) => order.get(x.accounts[0])! - order.get(y.accounts[0])!);
   return { plan, accountsRead: accounts.length, chosen, batches, refused, blockhash, lastValidBlockHeight };
 }
