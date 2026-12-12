@@ -68,6 +68,7 @@ export function buildView(
   simulations?: ReadonlyMap<string, SimulationOutcome>,
 ): SlipView {
   const solPriceUsd = scan.solPriceUsd ?? solPriceOf(scan.positions);
+  // no SOL price → the fee cannot be priced; it is left out AND the slip says so (view.solPriceUsd === null), never a silent 0
   const fee = solPriceUsd ? networkFeeUsd(solPriceUsd) : 0;
   const rows: Row[] = scan.positions.map((pos) => ({
     pos,

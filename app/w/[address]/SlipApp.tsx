@@ -442,7 +442,10 @@ function SlipCard(props: {
                   <span className="num">{usd(s.gapSplit.basisUsd)}</span>
                 </li>
                 <li>
-                  <span>your own sale moving the price, plus the network fee</span>
+                  <span>
+                    your own sale moving the price, plus the network fee
+                    {view && view.solPriceUsd === null ? " (not priced: CoinGecko returned no SOL price, so it is left out)" : ""}
+                  </span>
                   <span className="num">{usd(s.gapSplit.sizeUsd)}</span>
                 </li>
                 {s.gapSplit.staleStratumUsd > 0 ? (
