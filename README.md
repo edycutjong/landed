@@ -119,10 +119,10 @@ is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold paste-to-stamp
 
 **278 tests in 28 files**, run on every push by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
 grep and gitleaks over the whole history, and the Playwright test on recorded fixtures (real mainnet responses replayed from
-a HAR: watch-only gate, connect, simulate, the wallet is handed exactly the simulated message, receipt). A fifth job
+a HAR: watch-only gate, connect, simulate, the wallet is handed exactly the simulated message, receipt). A fourth job
 clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs the same test. (While the repository is
-private GitHub Actions is off, so the same commands were run by hand, including in a clean clone; the output is in the
-commit history.)
+private GitHub Actions is off, so the same commands were run by hand, including in a clean clone; the dated log is
+`bench/ci-by-hand-20261212.txt`.)
 
 Architecture, with every box named after a real file: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 

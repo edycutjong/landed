@@ -120,7 +120,7 @@ export default function CoinGeckoPage() {
               with no trade in over 7 days; without it, 3 of 29.
             </li>
             <li>
-              <strong>Everything the wallet holds was found.</strong> All 811 non-zero token mints the RPC listed on four wallets came back from the
+              <strong>Holdings were complete on the four wallets checked.</strong> All 811 non-zero token mints the RPC listed on four wallets came back from the
               balances endpoint (0 missing).
             </li>
             <li>

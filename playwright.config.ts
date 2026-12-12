@@ -1,5 +1,7 @@
 // One E2E over the real app with every /api/* response replayed from a HAR recorded live on mainnet
-// (fixtures/e2e/slip-sell.har; re-record with `npm run e2e:record` against a running dev:live server).
+// (fixtures/e2e/slip-sell.har; re-record with `npm run e2e:record` against a PRODUCTION build served with the operator's keys:
+// `npm run build && scripts/with-env.sh npx next start -p 3101`. Not `next dev`: dev mode runs effects twice, records two
+// builds with different tickets, and the replay then answers the simulate request with the wrong one).
 // Start the app first (`npm run build && npm run start`, port 3101) or point BASE_URL at a running one.
 import { defineConfig } from "@playwright/test";
 

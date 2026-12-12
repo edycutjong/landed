@@ -62,7 +62,7 @@ test("watch-only: Sell is off with the reason; the slip still paints from record
 test("connected as the scanned wallet: simulate, then sign the simulated bytes, then the receipt", async ({ page }) => {
   await replay(page);
   await mockWallet(page);
-  let built: { message: string } | null = null;
+  let built: { message: string; expect: unknown } | null = null;
   let sentMessage: string | null = null;
   page.on("response", async (r) => {
     if (r.url().endsWith("/api/sell/build")) built = await r.json();
@@ -100,7 +100,12 @@ test("connected as the scanned wallet: simulate, then sign the simulated bytes, 
   await expect(sheet.locator(".step.ok")).toHaveCount(5, { timeout: 30_000 });
   await expect(sign).toBeEnabled();
   await sign.click();
-  await expect(sheet.locator(".rcpt-stamp")).toHaveText(/Matched our prediction · within 2%/i, { timeout: 20_000 });
+  // The stubbed receipt reports the recorded route quote as landed, so the verdict must follow the recorded numbers:
+  // within 2% of the prediction -> "Matched", otherwise "Off our prediction by <delta>" (a re-recording on a thin pool can land either side).
+  const ex = built!.expect as { predictedOut: string; routeQuoteOut: string };
+  const delta = ((Number(ex.routeQuoteOut) - Number(ex.predictedOut)) / Number(ex.predictedOut)) * 100;
+  const want = Math.abs(delta) <= 2 ? /Matched our prediction · within 2%/i : new RegExp(`Off our prediction by [−+]${Math.abs(delta).toFixed(2).replace(".", "\\.")}%`, "i");
+  await expect(sheet.locator(".rcpt-stamp")).toHaveText(want, { timeout: 20_000 });
   if (process.env.SHOT) {
     await page.waitForTimeout(3500); // let the stamp land and the stub tear
     await sheet.screenshot({ path: process.env.SHOT });
@@ -108,5 +113,6 @@ test("connected as the scanned wallet: simulate, then sign the simulated bytes, 
   expect(sentMessage).not.toBeNull();
   expect(sentMessage).toBe(built!.message); // the wallet was handed exactly the simulated message
   await page.keyboard.press("Escape");
-  await expect(page.locator(".stub .tick")).toBeVisible();
+  // the stub ticks only a fill within 2% of the prediction; a recording that landed outside it shows the amount without a tick
+  await expect(page.locator(".stub .tick")).toHaveCount(Math.abs(delta) <= 2 ? 1 : 0);
 });
