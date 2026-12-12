@@ -1,0 +1,14 @@
+{
+ "what": "bench/summary.json procedure on a limited sample; NOT the K2 result",
+ "ranAt": "2026-12-12T03:15:08.676Z",
+ "configHash": "7d576c603aecc1518a2d651883d2f9e4afaffab110c8401364c9f96150b5cd21",
+ "limit": 20,
+ "routed": 20,
+ "noRoute": 21,
+ "sampled": 41,
+ "agreeWithin10": 18,
+ "share": 0.9,
+ "medianAbs": 0.0114,
+ "coingeckoCalls": 59,
+ "rowsFile": "bench/reproduce-20261212T031426Z.jsonl"
+}

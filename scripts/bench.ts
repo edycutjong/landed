@@ -1,6 +1,7 @@
 // B2 bench (build-plan "K2 and K3", complexity §2). Three modes, run in this order:
 //   npx tsx scripts/bench.ts --probe    K1b on seed/probe-wallets.json → bench/k1b-<date>.json + bench/k1b-rows-<date>.jsonl
 //   npx tsx scripts/bench.ts --freeze   K1b verdicts + band → lib/frozen-config.json, hash → bench/PREDICTION.md
+//   npx tsx scripts/bench.ts --reproduce --limit 20   the K2 procedure on N positions → bench/reproduce-<UTC>.json (never summary.json)
 //   npx tsx scripts/bench.ts --k2       K2 on seed/holdout-wallets.json with the frozen config (refuses on a hash
 //                                       mismatch) → bench/positions-<date>.jsonl + bench/summary.json
 // Every row: the model (CoinGecko pool depth, spot-anchored, one pool) vs a same-size Jupiter route quote into the
@@ -578,9 +579,68 @@ function exportResult() {
   console.log("wrote lib/k2-result.json");
 }
 
+// ---------- reproduce (what a judge can run) ----------
+// `npx tsx scripts/bench.ts --reproduce --limit 20`: the K2 procedure on the holdout wallets in the same fixed order,
+// stopping after N routed positions at 100%. Refuses on a config-hash mismatch like --k2. It writes ONLY
+// bench/reproduce-<UTC>.json (+ rows) and never touches bench/summary.json or the committed K2 rows. A sample of N is
+// a smoke check of the same code on live data: it is NOT the K2 result (that is the 200 in bench/summary.json).
+async function reproduce(limit: number) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) throw new Error("--limit must be an integer from 1 to 200");
+  const frozen = JSON.parse(readFileSync(FROZEN_CONFIG, "utf8"));
+  const hash = configHash();
+  const want = predictedHash();
+  if (!want || want !== hash) throw new Error(`config hash ${hash} does not match bench/PREDICTION.md (${want}); refusing to run`);
+  const verdicts: ClassVerdicts = frozen.verdicts;
+  const wallets = (JSON.parse(readFileSync("seed/holdout-wallets.json", "utf8")).wallets as { address: string }[]).map((w) => w.address).sort();
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const rowsFile = `bench/reproduce-${stamp}.jsonl`;
+  writeFileSync(rowsFile, "");
+  const mark = meterSnapshot().calls;
+  const routed: Row[] = [];
+  let sampled = 0;
+  let noRoute = 0;
+  for (const w of wallets) {
+    if (routed.length >= limit) break;
+    const s = await scan(w);
+    const fee = networkFeeUsd(solPrice(s.positions));
+    const quals = s.positions
+      .map((p) => pick(p, verdicts, fee))
+      .filter((x): x is Pick => !!x && x.a.eligible && !x.a.exitAsset && x.a.classVerdict === "valid" && x.a.claimUsd >= K2.claimFloorUsd);
+    const top = quals.sort((x, y) => y.a.claimUsd - x.a.claimUsd).slice(0, K2.perWalletCap).sort((x, y) => (x.pos.mint < y.pos.mint ? -1 : 1));
+    for (const p of top) {
+      if (routed.length >= limit) break;
+      const r = await quotePick("k2", w, p, 1, s.fetchedAt);
+      if (!r) continue;
+      sampled++;
+      appendFileSync(rowsFile, JSON.stringify(r) + "\n");
+      if (r.routeStatus === "ok" && r.e !== null) routed.push(r);
+      else noRoute++;
+    }
+    console.log(`reproduce ${w.slice(0, 6)}… routed so far ${routed.length}/${limit}`);
+  }
+  const es = routed.map((r) => Math.abs(r.e as number)).sort((a, b) => a - b);
+  const agree = es.filter((e) => e <= K2.agreeWithin).length;
+  const out = {
+    what: "bench/summary.json procedure on a limited sample; NOT the K2 result",
+    ranAt: new Date().toISOString(),
+    configHash: hash,
+    limit,
+    routed: routed.length,
+    noRoute,
+    sampled,
+    agreeWithin10: agree,
+    share: routed.length ? r4(agree / routed.length) : null,
+    medianAbs: es.length ? r4(es[Math.floor(es.length / 2)]) : null,
+    coingeckoCalls: meterSnapshot().calls - mark,
+    rowsFile,
+  };
+  writeFileSync(rowsFile.replace(".jsonl", ".json"), JSON.stringify(out, null, 1) + "\n");
+  console.log(`\nreproduce: ${agree} of ${routed.length} routed positions within 10% of the route (${out.share === null ? "n/a" : (out.share * 100).toFixed(1) + "%"}); ${noRoute} had no route; ${out.coingeckoCalls} CoinGecko calls; config-hash ${hash.slice(0, 8)}…\nwrote ${rowsFile.replace(".jsonl", ".json")}`);
+}
+
 const mode = process.argv[2];
 if (/bench\.ts$/.test(process.argv[1] ?? ""))
-(mode === "--probe" ? probe() : mode === "--freeze" ? Promise.resolve(freeze(process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : `bench/k1b-${date}${TAG}.json`)) : mode === "--k2" ? k2().then(exportResult) : mode === "--export" ? Promise.resolve(exportResult()) : Promise.reject(new Error("usage: bench.ts --probe | --freeze [k1b.json] | --k2"))).catch((e) => {
+(mode === "--probe" ? probe() : mode === "--freeze" ? Promise.resolve(freeze(process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : `bench/k1b-${date}${TAG}.json`)) : mode === "--k2" ? k2().then(exportResult) : mode === "--reproduce" ? reproduce(Number(process.argv[process.argv.indexOf("--limit") + 1] ?? 20)) : mode === "--export" ? Promise.resolve(exportResult()) : Promise.reject(new Error("usage: bench.ts --probe | --freeze [k1b.json] | --k2"))).catch((e) => {
   console.error(e);
   process.exit(1);
 });
