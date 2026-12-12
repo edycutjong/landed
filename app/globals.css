@@ -1132,6 +1132,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .stub-note {
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .stub-struck {
   color: var(--muted) !important;
@@ -1169,6 +1170,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .loss {
   font-family: var(--font-display);
+  text-wrap: balance;
   font-size: 22px;
   margin: 2px 0 4px;
 }
@@ -1247,4 +1249,9 @@ input[type="range"]:active::-webkit-slider-thumb {
   .stamp .stamp-fig {
     letter-spacing: -0.03em;
   }
+}
+
+.bite-h {
+  color: var(--ink);
+  font-weight: 700;
 }

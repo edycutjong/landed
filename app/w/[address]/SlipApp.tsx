@@ -353,7 +353,7 @@ function SlipCard(props: {
             {s ? shownClaim : ""}
             {!s || stageEff === 1 ? <span className="caret" aria-hidden="true" /> : null}
           </p>
-          {s ? <p className="claim-note">price × balance: right for a small trade; your size is the difference.</p> : null}
+          {s ? <p className="claim-note">price × balance holds for a tiny sale; selling all of it moves the price.</p> : null}
 
           <span className="slip-label">About this would land</span>
           <div className="stamp-zone" aria-live="polite">
@@ -382,10 +382,12 @@ function SlipCard(props: {
             <p className="band muted">all of it is SOL, USDC or USDT: counted at CoinGecko&rsquo;s price, nothing to sell</p>
           ) : s && band ? (
             band.label === "likely between" ? (
-              <p className="band">
-                likely between {usd(band.lo)} and {usd(band.hi)}{" "}
-                <span className="muted">(error band measured against live quotes on 200 holdout positions, {band.benchDate})</span>
-              </p>
+              <>
+                <p className="band">
+                  likely between {usd(band.lo)} and {usd(band.hi)}
+                </p>
+                <p className="band-sub">error band from the accuracy test against live quotes on 200 holdout positions, {band.benchDate}</p>
+              </>
             ) : band.label === "bench error range" ? (
               <p className="band">
                 accuracy-test error range {usd(band.lo)} – {usd(band.hi)} <span className="muted">({band.benchDate})</span>
@@ -409,7 +411,8 @@ function SlipCard(props: {
                         {" "}+ <span className="num">{usd(landed)}</span> SOL/USDC/USDT already landed
                       </>
                     ) : null}{" "}
-                    + <a href="#not-in">{usd(Math.max(0, notIn))} not in the number</a> = <span className="num">{usd(s.totalScannedClaimUsd)}</span>
+                    + <a href="#not-in">{usd(Math.max(0, notIn))} left out (why)</a> = <span className="num">{usd(s.totalScannedClaimUsd)}</span>.
+                    {landed > 0 ? " SOL, USDC and USDT count at CoinGecko’s price." : ""}
                   </>
                 );
               })()}
@@ -475,7 +478,7 @@ function SlipCard(props: {
           <span className="stub-title">Receipt</span>
           {s ? (
             <>
-              <span className="stub-note">{scope === "longtail" && lt && lt.n > 0 ? `${plural(lt.n, "token")}, SOL/USDC/USDT apart` : "whole wallet"}</span>
+              <span className="stub-note">{scope === "longtail" && lt && lt.n > 0 ? `${plural(lt.n, "token")} · SOL, USDC, USDT not included` : "whole wallet"}</span>
               <StubItem k="CoinGecko" v={claimStr} struck />
               <StubItem k="lands" v={landsStr} />
               <StubItem k="priced" v={scan ? utc(scan.fetchedAt).slice(11, 16) + " UTC" : "—"} />
@@ -513,7 +516,7 @@ function Bites({ rows }: { rows: Row[] }) {
               </span>
             </span>
             <span className="num bite-figs">
-              <s>{usd(a.claimUsd)}</s> → <b>{usd(a.netUsd)}</b> <span className="muted">−{pct(a.haircut, 0)}</span>
+              <s>{usd(a.claimUsd)}</s> → <b>{usd(a.netUsd)}</b> <span className="bite-h">−{pct(a.haircut, 0)}</span>
             </span>
           </li>
         ))}
@@ -889,8 +892,15 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
         <p>
           {acct ? (
             <>
-              Close <span className="num">{acct.closableCount}</span> empty accounts. You get back about <span className="num">{sol(acct.closableLamports)} SOL</span>. This cannot touch any
-              token you still hold.
+              <span className="num">{acct.closableCount}</span> empty token accounts each still hold a small SOL deposit. Closing them gives back about{" "}
+              <span className="num">{sol(acct.closableLamports)} SOL</span>
+              {view?.solPriceUsd ? (
+                <>
+                  {" "}
+                  (<span className="num">{usd((acct.closableLamports / 1e9) * view.solPriceUsd)}</span> at CoinGecko&rsquo;s SOL price)
+                </>
+              ) : null}
+              . This cannot touch any token you still hold.
             </>
           ) : acctErr ? (
             "Rent check unavailable: the RPC read failed."
