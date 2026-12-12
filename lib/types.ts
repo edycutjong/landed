@@ -207,6 +207,8 @@ export interface Scan {
   /** step-2 candidates past the per-scan target cap (never looked at; their lines are unchanged) */
   deepenSkipped: number;
   meter: { calls: number; entries: MeterEntry[] };
+  /** On a cache hit: the CoinGecko calls the ORIGINAL scan made (this request made none). */
+  originalCalls?: number;
   fetchedAt: string;
   cached: boolean;
   cacheBackend: "upstash" | "memory";

@@ -164,7 +164,7 @@ a:hover {
   color: var(--ink);
 }
 .btn.ghost:hover {
-  background: #fffaf0;
+  background: var(--bg);
 }
 .btn.sell {
   background: var(--after);
@@ -190,7 +190,7 @@ a:hover {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
-  border: 1.5px solid var(--rule);
+  border: 1.5px solid var(--muted);
   border-radius: 3px;
   background: var(--paper);
   color: var(--ink);
@@ -273,7 +273,8 @@ a:hover {
   }
 }
 .paste-error {
-  color: var(--after);
+  color: var(--ink);
+  font-weight: 600;
   font-size: 15px;
   min-height: 1.4em;
   margin: 0;
@@ -385,17 +386,11 @@ a:hover {
     padding: 18px 28px 22px;
   }
 }
-@media (min-width: 900px) {
-  .slip-meta {
-    grid-template-columns: auto auto auto 1fr;
-    margin: 8px 0 10px;
-  }
-}
 .slip-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 16px;
   padding-bottom: 10px;
   border-bottom: 1.5px solid var(--ink);
@@ -412,25 +407,15 @@ a:hover {
   }
 }
 .slip-meta {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: baseline;
-  gap: 2px 12px;
-  margin: 10px 0 14px;
+  margin: 8px 0 4px;
   font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
 }
-.slip-meta dt {
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.slip-meta dd {
-  margin: 0;
-  font-family: var(--font-data);
+.slip-meta .data {
   font-size: 15px;
-  overflow-wrap: anywhere;
 }
 .slip-total {
   margin: 0 0 6px;
@@ -494,12 +479,12 @@ a:hover {
 .stamp-zone {
   position: relative;
   container-type: inline-size;
-  margin: 16px 0 6px;
+  margin: 14px 0 14px;
   min-height: 84px;
 }
 @media (min-width: 900px) {
   .stamp-zone {
-    min-height: 128px;
+    min-height: 150px;
   }
 }
 .stamp {
@@ -528,12 +513,12 @@ a:hover {
 }
 @media (min-width: 900px) {
   .stamp .stamp-fig {
-    font-size: clamp(56px, 12.5cqi, 96px);
+    font-size: clamp(56px, 15cqi, 96px);
   }
 }
 .stamp .stamp-cap {
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   margin-bottom: -2px;
@@ -635,7 +620,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 @media (min-width: 640px) {
@@ -688,13 +673,13 @@ a:hover {
 }
 .stub .num {
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
 }
 .stub-item {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (max-width: 639px) {
   .stub {
@@ -809,7 +794,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   margin: 6px 0 0;
   padding: 0;
   font-family: var(--font-data);
-  font-size: 13px;
+  font-size: 14px;
   max-height: 180px;
   overflow: auto;
 }
@@ -919,7 +904,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .badge {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   padding: 1px 6px;
   border: 1px solid var(--rule);
   border-radius: 2px;
@@ -963,7 +948,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   background: var(--paper);
   border-radius: 2px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   min-height: 32px;
   padding: 0 8px;
   cursor: pointer;
@@ -1097,5 +1082,82 @@ input[type="range"]:active::-webkit-slider-thumb {
   .specimen {
     display: grid;
     margin-top: 18px;
+  }
+}
+
+/* scope switch on the slip: the tokens to sell (default) or the whole wallet */
+.scope {
+  display: inline-flex;
+  margin: 12px 0 2px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.scope button {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--muted);
+  min-height: 40px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+.scope button + button {
+  border-left: 1px solid var(--rule);
+}
+.scope button:hover {
+  color: var(--ink);
+  background: var(--bg);
+}
+.scope button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ledger a.see {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ledger a.see::after {
+  content: " →";
+}
+.ledger a.see:hover {
+  color: var(--ink);
+}
+.stub-note {
+  font-size: 14px;
+}
+.stub-struck {
+  color: var(--muted) !important;
+  text-decoration: line-through;
+  text-decoration-color: var(--before);
+  text-decoration-thickness: 1.5px;
+}
+.stub .copy {
+  align-self: flex-start;
+}
+.scan-facts {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+@media (pointer: coarse) {
+  .copy,
+  .attribution a,
+  .scope button,
+  .more > summary,
+  .drawer details > summary {
+    min-height: 44px;
+  }
+  .more > summary,
+  .drawer details > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 }

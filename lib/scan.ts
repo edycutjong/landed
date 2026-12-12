@@ -18,7 +18,7 @@ type Cached = Omit<Scan, "address" | "cached" | "cacheBackend">; // the address 
 
 function fromCache(address: string, value: Cached, fetchedAt: string, backend: "upstash" | "memory"): Scan {
   // a cache hit made no CoinGecko call: its meter is empty; the original scan's calls are not this request's
-  return { ...value, address, fetchedAt, cached: true, cacheBackend: backend, meter: { calls: 0, entries: [] } };
+  return { ...value, address, fetchedAt, cached: true, cacheBackend: backend, originalCalls: value.originalCalls ?? value.meter.calls, meter: { calls: 0, entries: [] } };
 }
 
 /** Cache a scan for what is left of its 10 minutes (a deepened scan keeps its original fetch time and expiry). */
@@ -172,6 +172,7 @@ export async function deepenScan(scan: Scan, now = Date.now()): Promise<Scan> {
       feesOnchain: scan.feesOnchain && (!ok || allFeesOnchain(positions)),
       deepenSkipped: ok ? skipped : 0,
       cached: scan.cached && entries.length === 0,
+      originalCalls: scan.cached ? (scan.originalCalls ?? 0) + entries.length : undefined,
       meter: { calls: scan.meter.calls + entries.length, entries: [...scan.meter.entries, ...entries] },
     },
     now,

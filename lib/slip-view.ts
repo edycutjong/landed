@@ -26,10 +26,22 @@ export interface Row {
   a: Appraisal;
 }
 
+/** The stamp set without the exit assets (SOL, wSOL, USDC, USDT count at haircut 0 and are "already landed"): the
+ * long-tail tokens a sale would actually be about. Same I5 rule, one subset; the exit assets are stated beside it. */
+export interface LongTail {
+  n: number;
+  claimUsd: number;
+  landsUsd: number;
+  gapUsd: number;
+  haircut: number | null;
+  band: Band | null;
+}
+
 export interface SlipView {
   rows: Row[];
   summary: SlipSummary;
   band: Band | null;
+  longTail: LongTail;
   solPriceUsd: number | null;
   networkFeeUsd: number;
 }
@@ -71,7 +83,18 @@ export function buildView(
     summary.rentBack.accounts += accounts.closable.count;
   }
   if (accounts) summary.cgUnpriced += accounts.notInList;
-  return { rows, summary, band: headlineBand(apps, BAND, summary.claimTotalUsd), solPriceUsd, networkFeeUsd: fee };
+  const lt = apps.filter((a) => a.eligible && !a.exitAsset);
+  const ltClaim = lt.reduce((x, a) => x + a.claimUsd, 0);
+  const ltLands = lt.reduce((x, a) => x + a.netUsd, 0);
+  const longTail: LongTail = {
+    n: lt.length,
+    claimUsd: ltClaim,
+    landsUsd: ltLands,
+    gapUsd: ltClaim - ltLands,
+    haircut: ltClaim > 0 ? (ltClaim - ltLands) / ltClaim : null,
+    band: lt.length ? headlineBand(lt, BAND, ltClaim) : null,
+  };
+  return { rows, summary, band: headlineBand(apps, BAND, summary.claimTotalUsd), longTail, solPriceUsd, networkFeeUsd: fee };
 }
 
 export interface QuoteTarget {
