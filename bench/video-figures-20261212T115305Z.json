@@ -1,0 +1,362 @@
+{
+  "what": "the deployed app's visible text at every pose of the demo-video take (assets/demo, kitchen edit): each figure the video shows or speaks; scripts/video-capture.ts",
+  "base": "https://landed-slip.vercel.app",
+  "wallet": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "other": "FukudCCa2hKbQxFAU3ZuwY3fAiNaLpkTWTBepGdY9hhz",
+  "takeStart": "2026-12-12T11:53:08.502Z",
+  "sliderTo": "25%",
+  "capture": "slow motion ×2 (app timers + CSS animation clock), played back ×2 faster in the edit; network waits are the only parts shown faster than real time, labelled on screen",
+  "scenes": [
+    {
+      "name": "hook",
+      "ok": true,
+      "err": null,
+      "ms": [
+        0,
+        19407
+      ],
+      "frames": 212
+    },
+    {
+      "name": "bite",
+      "ok": true,
+      "err": null,
+      "ms": [
+        19495,
+        36456
+      ],
+      "frames": 182
+    },
+    {
+      "name": "meter",
+      "ok": true,
+      "err": null,
+      "ms": [
+        36532,
+        51328
+      ],
+      "frames": 161
+    },
+    {
+      "name": "stuck",
+      "ok": true,
+      "err": null,
+      "ms": [
+        51419,
+        59201
+      ],
+      "frames": 93
+    },
+    {
+      "name": "excluded",
+      "ok": true,
+      "err": null,
+      "ms": [
+        59287,
+        64502
+      ],
+      "frames": 35
+    },
+    {
+      "name": "slider",
+      "ok": true,
+      "err": null,
+      "ms": [
+        65565,
+        83584
+      ],
+      "frames": 222
+    },
+    {
+      "name": "preview",
+      "ok": true,
+      "err": null,
+      "ms": [
+        83718,
+        104794
+      ],
+      "frames": 305
+    },
+    {
+      "name": "other",
+      "ok": true,
+      "err": null,
+      "ms": [
+        105038,
+        131484
+      ],
+      "frames": 210
+    },
+    {
+      "name": "proof",
+      "ok": true,
+      "err": null,
+      "ms": [
+        131579,
+        156924
+      ],
+      "frames": 194
+    },
+    {
+      "name": "tx-click",
+      "ok": true,
+      "err": null,
+      "ms": [
+        157030,
+        160068
+      ],
+      "frames": 42
+    },
+    {
+      "name": "explorer",
+      "ok": true,
+      "err": null,
+      "ms": [
+        178864,
+        202812
+      ],
+      "frames": 203
+    },
+    {
+      "name": "integrations",
+      "ok": true,
+      "err": null,
+      "ms": [
+        202926,
+        217433
+      ],
+      "frames": 150
+    }
+  ],
+  "poses": [
+    {
+      "scene": "hook",
+      "label": "home",
+      "ms": 3554,
+      "url": "https://landed-slip.vercel.app/",
+      "text": {
+        "h1": "Not the price.\nWhat would land.",
+        "lede": "A price times your balance is not what a sale pays. This shows what you would get.",
+        "saved": "Appraisal slip\nEvi9u…rbcM2 · 2026-12-12 04:22:01 UTC\nCOINGECKO PRICES ITS TOKENS AT\n$3,005.84\nABOUT THIS WOULD LAND · our model\nLANDS · −7.7%\n$2,773.41\n−$232.43 never reaches you\nRECEIPT\nCoinGecko\n$3,005.84\nlands\n$2,773.41\npriced\n04:22 UTC\nsaved\n2026-12-12\nA real slip, saved: our first-test wallet’s long-tail tokens (SOL, USDC and USDT not included), priced 2026-12-12 04:22:01 UTC. Run it live (the numbers will have moved) or paste yours.",
+        "tries": "TRY A WALLET\nA wallet from our first tests Evi9u…rbcM2\npicked by us while building, not at random: it holds long-tail tokens\n→\nA wallet nobody picked Fukud…Y9hhz\nthe first trader a fixed CoinGecko query returned; shown whatever it says\n→"
+      }
+    },
+    {
+      "scene": "hook",
+      "label": "slip",
+      "ms": 19406,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "claim": "$3,459.68",
+        "stamp": "$3,219.65",
+        "stampCap": "LANDS · −6.9%",
+        "loss": "−$240.03 never reaches you\n6.9% of CoinGecko’s figure",
+        "band": "likely between $3,011.14 and $3,281.40",
+        "head": "Appraisal slip\nwallet\nEvi9u…rbcM2\ncopy\n· priced\n2026-12-12 11:53:15 UTC",
+        "scope": "19 tokens appraised\n+ SOL, USDC, USDT",
+        "bites": "BIGGEST BITES\nNEIL live quote agrees within 0.2%\n$940.19 → $850.74 −10%\nMOMO live quote agrees within 6.5%\n$1,148.06 → $1,067.05 −7%\nWEIRDCORE live quote agrees within 0.5%\n$1,021.01 → $953.46 −7%",
+        "stub": "RECEIPT\n19 tokens · SOL, USDC, USDT not included\nCoinGecko\n$3,459.68\nlands\n$3,219.65\npriced\n11:53 UTC\nsale: none yet\ncopy link",
+        "total": "It adds up to CoinGecko’s wallet figure: $3,459.68 appraised + $5,115.05 SOL/USDC/USDT already landed + $765.83 left out (why) = $9,340.56. SOL, USDC and USDT count at CoinGecko’s price."
+      }
+    },
+    {
+      "scene": "bite",
+      "label": "bites",
+      "ms": 24113,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "bites": "BIGGEST BITES\nNEIL live quote agrees within 0.2%\n$940.19 → $850.74 −10%\nMOMO live quote agrees within 6.5%\n$1,148.06 → $1,067.05 −7%\nWEIRDCORE live quote agrees within 0.5%\n$1,021.01 → $953.46 −7%"
+      }
+    },
+    {
+      "scene": "bite",
+      "label": "drawer",
+      "ms": 31586,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "row": "NEIL 27.21M\ncvkar…3pump\n$940.19\n$850.74\nloses 9.5% live quote within 0.2%\nToken\nNeil the Seal cvkarf…93pump copy\nPool used\nNEIL / SOL on pumpswap\nPool kind\nconstant product · passed the accuracy test for this kind\nFee\n0.3% (read on-chain)\nIn the pool\n263.17M NEIL / 159.0576 SOL · $18,356.19\nPool maths, selling all\n14.7012 SOL\nJupiter live quote, all\n14.7247 SOL · pool maths −0.2% vs the quote\nLast trade\n2026-12-12 09:41:52 UTC\nSources\nSell all\nWatch-only: connect Evi9…bcM2 to act\nPreview this sale (simulate, nothing signed)"
+      }
+    },
+    {
+      "scene": "bite",
+      "label": "sources",
+      "ms": 36456,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "row": "NEIL 27.21M\ncvkar…3pump\n$940.19\n$850.74\nloses 9.5% live quote within 0.2%\nToken\nNeil the Seal cvkarf…93pump copy\nPool used\nNEIL / SOL on pumpswap\nPool kind\nconstant product · passed the accuracy test for this kind\nFee\n0.3% (read on-chain)\nIn the pool\n263.17M NEIL / 159.0576 SOL · $18,356.19\nPool maths, selling all\n14.7012 SOL\nJupiter live quote, all\n14.7247 SOL · pool maths −0.2% vs the quote\nLast trade\n2026-12-12 09:41:52 UTC\nSources\nCoinGecko /onchain/wallets/{address}/balances (price, balance)\n2026-12-12 11:53:15 UTC\nCoinGecko /onchain/networks/solana/tokens/multi + pools/multi (pool, reserves, spot)\n2026-12-12 11:53:15 UTC\nJupiter /quote (route check, full balance)\n2026-12-12 11:53:19 UTC\nSell all\nWatch-only: connect Evi9…bcM2 to act\nPreview this sale (simulate, nothing signed)"
+      }
+    },
+    {
+      "scene": "meter",
+      "label": "meter",
+      "ms": 51327,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "card": "This scan\nslip on screen after\n4.9 s\nchecked against live sale quotes (Jupiter)\n19 of 19\nCoinGecko calls\n25\nMore about this scan\nall quotes back after\n7.6 s\ndeeper pool search (top tokens)\ndone\nCoinGecko endpoints: /onchain/wallets/{address}/balances · tokens/multi · pools/multi · fetched 2026-12-12 11:53:15 UTC\nEvery CoinGecko call this visit:\n/onchain/wallets/{addr}/balances\n200\n374 ms\n/onchain/wallets/{addr}/balances\n200\n272 ms\n/onchain/networks/solana/tokens/multi/{addr}\n200\n247 ms\n/onchain/networks/solana/tokens/multi/{addr}\n200\n382 ms\n/onchain/networks/solana/tokens/multi/{addr}\n200\n555 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n304 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n322 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n408 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n129 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n279 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n310 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n270 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n162 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n201 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n180 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n221 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n207 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n171 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n263 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n218 ms\n/onchain/networks/solana/tokens/{addr}/pools\n200\n405 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n143 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n241 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n282 ms\n/onchain/networks/solana/pools/multi/{addr}\n200\n168 ms"
+      }
+    },
+    {
+      "scene": "stuck",
+      "label": "stuck",
+      "ms": 59201,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "bucket": "Can't be sold\n1 · $5.01\nBy mechanism: no route at this size right now, no pool data and no route found, or cannot be transferred or sold.\nFRANKㅤ 1,456\n73VF2…d86R7\n$5.01\n$0.00\nno route at this size right now"
+      }
+    },
+    {
+      "scene": "excluded",
+      "label": "excluded",
+      "ms": 64501,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "excluded": "Left out, token by token\n115 positions\nEach group has its own line on the slip above. None of these is inside the crossed-out price or the stamp.\nToo small (under $1 would land) (29)\nOnly a live swap quote can price these (18)\nSell only into another token (2)\nPool price far above CoinGecko's (3)\nPool data incomplete (2)\nCoinGecko does not price (61)",
+        "rent": "SOL deposits you can take back\n2.2840 SOL · 1212 accounts\nEvery token account holds a small SOL deposit (Solana calls it rent); closing an empty one returns it to you.\n1558 token accounts read from the chain at 2026-12-12 11:53:20 UTC; 1422 empty, 210 of them not closable (reason listed) · list shows 500, +922 more."
+      }
+    },
+    {
+      "scene": "slider",
+      "label": "before",
+      "ms": 71990,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "claim": "$3,459.68",
+        "stamp": "$3,219.65",
+        "stampCap": "LANDS · −6.9%",
+        "loss": "−$240.03 never reaches you\n6.9% of CoinGecko’s figure",
+        "band": "likely between $3,011.14 and $3,281.40",
+        "head": "Appraisal slip\nwallet\nEvi9u…rbcM2\ncopy\n· priced\n2026-12-12 11:53:15 UTC",
+        "scope": "19 tokens appraised\n+ SOL, USDC, USDT",
+        "bites": "BIGGEST BITES\nNEIL live quote agrees within 0.2%\n$940.19 → $850.74 −10%\nMOMO live quote agrees within 6.5%\n$1,148.06 → $1,067.05 −7%\nWEIRDCORE live quote agrees within 0.5%\n$1,021.01 → $953.46 −7%",
+        "stub": "RECEIPT\n19 tokens · SOL, USDC, USDT not included\nCoinGecko\n$3,459.68\nlands\n$3,219.65\npriced\n11:53 UTC\nsale: none yet\ncopy link",
+        "total": "It adds up to CoinGecko’s wallet figure: $3,459.68 appraised + $5,115.05 SOL/USDC/USDT already landed + $765.83 left out (why) = $9,340.56. SOL, USDC and USDT count at CoinGecko’s price.",
+        "out": "100%"
+      }
+    },
+    {
+      "scene": "slider",
+      "label": "after",
+      "ms": 83584,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "claim": "$861.97",
+        "stamp": "$854.81",
+        "stampCap": "LANDS · −0.8%",
+        "loss": "−$7.16 never reaches you\n0.8% of CoinGecko’s figure",
+        "band": "the accuracy-test error range here ($791.71 – $865.47) reaches CoinGecko’s price, so this gap is within the model’s error",
+        "head": "Appraisal slip\nwallet\nEvi9u…rbcM2\ncopy\n· priced\n2026-12-12 11:53:15 UTC",
+        "scope": "11 tokens appraised\n+ SOL, USDC, USDT",
+        "stub": "RECEIPT\n11 tokens · SOL, USDC, USDT not included\nCoinGecko\n$861.97\nlands\n$854.81\npriced\n11:53 UTC\nsale: none yet\ncopy link",
+        "total": "It adds up to CoinGecko’s 25% wallet figure: $861.97 appraised + $5,115.05 SOL/USDC/USDT already landed + $194.41 left out (why) = $6,171.43. SOL, USDC and USDT count at CoinGecko’s price.",
+        "out": "25%",
+        "ladder": "THE MORE YOU SELL, THE MORE IT COSTS\nsame tokens, same pools, selling part of each one (pool maths; no extra quotes)\nsell 10%\n−0.0%\nsell 50%\n−3.0%\nsell 100%\n−6.9%"
+      }
+    },
+    {
+      "scene": "preview",
+      "label": "row",
+      "ms": 91576,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "row": "NEIL 6.80M\ncvkar…3pump\n$235.05\n$228.53\nloses 2.8% live quote within 0.2% (checked at 100%)\nToken\nNeil the Seal cvkarf…93pump copy\nPool used\nNEIL / SOL on pumpswap\nPool kind\nconstant product · passed the accuracy test for this kind\nFee\n0.3% (read on-chain)\nIn the pool\n263.17M NEIL / 159.0576 SOL · $18,356.19\nPool maths, selling all\n14.7012 SOL\nJupiter live quote, all\n14.7247 SOL · pool maths −0.2% vs the quote\nLast trade\n2026-12-12 09:41:52 UTC\nSources\nSell 25%\nWatch-only: connect Evi9…bcM2 to act\nPreview this sale (simulate, nothing signed)"
+      }
+    },
+    {
+      "scene": "preview",
+      "label": "sheet",
+      "ms": 101567,
+      "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "text": {
+        "sheet": "Preview: sell 25% of NEIL\n×\nYou send 6.80M NEIL. Expected to receive about 3.949 SOL. Worst case 3.8802 SOL.\nThe simulation, run on Solana just now, says you would receive 3.9594 SOL. Only NEIL leaves your wallet, plus a network fee of at most 0.000016 SOL.\nPools re-read from CoinGecko\n11:54:43 UTC · pumpswap\ndone\nLive Jupiter quote for this amount\n3.9594 SOL · our pool maths −0.26% from it\ndone\nTransaction built\none swap through Jupiter, no fee to this app\ntechnical: a v0 transaction, 621 bytes\ndone\nSimulated on Solana mainnet\nwould succeed if signed now\nslot 480595878 · 109415 compute units\ndone\nSafety check on the simulated balances\nyou receive 3.9594 SOL, at least the worst case; no other token leaves and nothing is handed over\ndone\nWorst price you’ll accept (slippage)\n0.5%\n1%\n2%\n3%\n5%\nIf the price moves more than this before the sale lands, it cancels and you keep your tokens (only the network fee is spent). Changing it asks for a new quote.\nWatch-only: connect Evi9…bcM2 to act. This preview builds and simulates the sale; nothing is signed."
+      }
+    },
+    {
+      "scene": "other",
+      "label": "try-list",
+      "ms": 112276,
+      "url": "https://landed-slip.vercel.app/#try",
+      "text": {
+        "tries": "TRY A WALLET\nA wallet from our first tests Evi9u…rbcM2\npicked by us while building, not at random: it holds long-tail tokens\n→\nA wallet nobody picked Fukud…Y9hhz\nthe first trader a fixed CoinGecko query returned; shown whatever it says\n→"
+      }
+    },
+    {
+      "scene": "other",
+      "label": "slip",
+      "ms": 131484,
+      "url": "https://landed-slip.vercel.app/w/FukudCCa2hKbQxFAU3ZuwY3fAiNaLpkTWTBepGdY9hhz",
+      "text": {
+        "claim": "$197.62",
+        "stamp": "$197.62",
+        "stampCap": "LANDS",
+        "band": "all of it is SOL, USDC or USDT: counted at CoinGecko’s price, nothing to sell",
+        "head": "Appraisal slip\nwallet\nFukud…Y9hhz\ncopy\n· priced\n2026-12-12 11:55:03 UTC",
+        "stub": "RECEIPT\nwhole wallet\nCoinGecko\n$197.62\nlands\n$197.62\npriced\n11:55 UTC\nsale: none yet\ncopy link",
+        "total": "It adds up to CoinGecko’s wallet figure: $197.62 appraised + $37.11 left out (why) = $234.73."
+      }
+    },
+    {
+      "scene": "proof",
+      "label": "top",
+      "ms": 138808,
+      "url": "https://landed-slip.vercel.app/proof",
+      "text": {
+        "h1": "The number behind the number.",
+        "k2": "174 of 200\nOf 200 positions, 174 came within 10% of a live Jupiter route quote (87.0%). All 200 came from held-out wallets the model was never tuned on (8 of the 15 held-out wallets supplied them). The model’s settings were frozen and hashed before this run, so they could not be bent to fit it (7d576c60…, run 2026-12-11 23:07:58 UTC)."
+      }
+    },
+    {
+      "scene": "proof",
+      "label": "k2",
+      "ms": 144849,
+      "url": "https://landed-slip.vercel.app/proof",
+      "text": {
+        "section": "The accuracy test\n174 of 200\nOf 200 positions, 174 came within 10% of a live Jupiter route quote (87.0%). All 200 came from held-out wallets the model was never tuned on (8 of the 15 held-out wallets supplied them). The model’s settings were frozen and hashed before this run, so they could not be bent to fit it (7d576c60…, run 2026-12-11 23:07:58 UTC).\nCOUNTING NO-ROUTE AS A MISS\n174 of 260 (66.9%)\n60 sampled positions had no Jupiter route at all. Those are never in the stamp; the headline counts only positions a route quote exists for.\nTHE SAME POSITIONS AT 25% OF THE BALANCE\n190 of 199 (95.5%)\nReported, not part of the pass bar.\nHOW FAR IT OVER-PROMISED\nP95 +3.4%\nThe bar was a P95 of at most +25% on Sellable and Thin rows: it held. But the tail is real: 3 of 200 positions were more than 10% above their route, and the worst, BETS (sellable), was +1,886%: we said $31.54, the route paid $1.59."
+      }
+    },
+    {
+      "scene": "proof",
+      "label": "naive",
+      "ms": 150885,
+      "url": "https://landed-slip.vercel.app/proof",
+      "text": {
+        "section": "Does depth add anything? Against a model with no depth at all\nThe naive estimate is CoinGecko’s price × balance minus the fee of the pool the model picked: nothing about how deep the pool is. If our model is worth its calls it should beat that. On the same 200 positions, scored the same way:\nSLICE N OUR MODEL WITHIN 10% NAIVE WITHIN 10%\nAll positions 200 174 (87.0%) 177 (88.5%)\nWhere we predict a haircut above 5% 62 39 (62.9%) 42 (67.7%)\nPools with no trade in 7 days 17 13 (76.5%) 15 (88.2%)\nHonest reading. 177 of 200 for the naive estimate is not lower than our 174. In the slices above the depth model does not beat it at full size. What Landed adds is not a better single number for a tiny sale. It is the number for the size you actually pick, from one scan, plus the route check that takes a position off the stamp when the two disagree by more than 10%, and the named lines for what cannot be sold at all."
+      }
+    },
+    {
+      "scene": "proof",
+      "label": "tx",
+      "ms": 156924,
+      "url": "https://landed-slip.vercel.app/proof",
+      "text": {
+        "section": "Real transactions\nNo Reclaim has been signed yet. The K3 sell below was signed through the command-line tool (scripts/sell-cli.ts), not the app’s own Sell button; a Sell signed in the app is not listed until it exists.\nSELL\n2.984928 USDC landed · +0.00% vs predicted\nwallet 8cjy5…hANoP · 2026-12-12 04:02:01 UTC · within the 2% bar\n3VoWec…696npf ↗"
+      }
+    },
+    {
+      "scene": "explorer",
+      "label": "solana-explorer",
+      "ms": 183872,
+      "url": "https://explorer.solana.com/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf",
+      "text": {
+        "body": "Search\n/\nMainnet\nCONNECTED\nFeature Gates\nMCP\nInspector\nDETAILS\nTransaction\nSummary\nInspect\nRefresh\nDownload\nStatus\nSuccess\nConfirmation\nFinalized (MAX Confirmations)\nSignature\n3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf\nFee payer\n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nSlot\n480,463,428\nRecent Blockhash\nDVXefb9n8nd1HQFKQJY4F9xAK8kT3pMYQjZzWafJhks1\nFee\n◎0.000005\nTransaction cost\n24,983\nCUs Consumed / Limit\n21,373 / 26,245\nTransaction Version\nV0\nTransaction size\n439 bytes\nMax is 1,232 bytes\nTimestamp\nDec 12, 2026 at 04:02:01 UTC\nSummary\nAccounts\nTokens\nPrograms\nLogs\nAccounts & SOL balance\nCollapse\n1\n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nFee Payer\nSigner\nWritable\n+◎0.000749475\n◎0.072530902\n2\n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\nWritable\n-◎0.000754475\n◎0\n3\n9exxJAzRVgnShwpw6JUeiL2phC5PCqPWxDV9p9adEPwd\nWritable\n+0\n◎0.000754475\n4\nCompute Budget Program\nProgram\n+0\n◎0.000000001\n5\nJUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4\nProgram\n+0\n◎7.039267256\n6\nToken Program\nProgram\n+0\n◎0.271230698\n7\nD8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf\n+0\n◎0.006711053\n8\n4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s\nWritable\nAddress Table Lookup\n+0\n◎0.0561248\n9\nCHVuFRSm1nTD85prwdvaBd3KmX4Es8xXd4PYSc3WRA9H\nWritable\nAddress Table Lookup\n+0\n◎0.00203928\n10\n6FkTNDDrWa3P4ZFw9JPfHiACiJ8SMsZHk3bLq6JBsiHq\nWritable\nAddress Table Lookup\n+0\n◎0.00203928\n11\nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nAddress Table Lookup\n+0\n◎564.001705209\n12\nRaydium AMM Program\nAddress Table Lookup\n+0\n◎6.417493637\n13\n5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\nAddress Table Lookup\n+0\n◎34.599444844\nTotal Account Size:\n1,459 bytes\nCurrent data. This data may have been different at the time of the transaction.\nTokens\nCollapse\n1\nAddr\n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\nToken\nF9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK\n-19,661.495233\n0 PEPE\n2\nOwner\n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nAddr\n9exxJAzRVgnShwpw6JUeiL2phC5PCqPWxDV9p9adEPwd\nToken\nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\n+2.984928\n2.984928 USDC\n3\nOwner\n5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\nAddr\nCHVuFRSm1nTD85prwdvaBd3KmX4Es8xXd4PYSc3WRA9H\nToken\nF9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK\n+19,661.495233\n178,121,437.49793 PEPE\n4\nOwner\n5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\nAddr\n6FkTNDDrWa3P4ZFw9JPfHiACiJ8SMsZHk3bLq6JBsiHq\nToken\nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\n-2.984928\n27,106.456937 USDC\nPrograms\nCollapse\n#1\nCompute Budget Program: Set Compute Unit Limit\nIntent\nRaw\nProgram \nCompute Budget Program\nCompute Unit Limit 26,245 compute units\n#2\nJupiter: Route\nIntent\nRaw\nProgram \nJupiter\nACCOUNT NAME ADDRESS\nToken Program \nToken Program\nUser Transfer AuthorityWritableSigner \n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nUser Source Token AccountWritable \n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\nUser Destination Token AccountWritable \n9exxJAzRVgnShwpw6JUeiL2phC5PCqPWxDV9p9adEPwd\nDestination Token Account \nJUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4\nDestination Mint \nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nPlatform Fee Account \nJUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4\nEvent Authority \nD8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf\nProgram \nJUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4\nRemaining Account #1 \nRaydium AMM Program\nRemaining Account #2 \nToken Program\nRemaining Account #3Writable \n4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s\nRemaining Account #4 \n5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\nRemaining Account #5Writable \nCHVuFRSm1nTD85prwdvaBd3KmX4Es8xXd4PYSc3WRA9H\nRemaining Account #6Writable \n6FkTNDDrWa3P4ZFw9JPfHiACiJ8SMsZHk3bLq6JBsiHq\nRemaining Account #7Writable \n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\nRemaining Account #8Writable \n9exxJAzRVgnShwpw6JUeiL2phC5PCqPWxDV9p9adEPwd\nRemaining Account #9WritableSigner \n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nARGUMENT NAME TYPE VALUE\nRoute Plan\n routePlanStep[] \nExpand\nIn Amount\n u64 19,661,495,233\nQuoted Out Amount\n u64 2,984,928\nSlippage Bps\n u16 200\nPlatform Fee Bps\n u8 0\nINNER INSTRUCTIONS\n#2.1\nRaydium AMM Program: Unknown Instruction\nIntent\nRaw\nProgram \nRaydium AMM Program\nAccount #1 \nToken Program\nAccount #2Writable \n4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s\nAccount #3 \n5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\nAccount #4Writable \nCHVuFRSm1nTD85prwdvaBd3KmX4Es8xXd4PYSc3WRA9H\nAccount #5Writable \n6FkTNDDrWa3P4ZFw9JPfHiACiJ8SMsZHk3bLq6JBsiHq\nAccount #6Writable \n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\nAccount #7Writable \n9exxJAzRVgnShwpw6JUeiL2phC5PCqPWxDV9p9adEPwd\nAccount #8WritableSigner \n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nInstruction Data (Hex) \n10 c1 9b ea 93 04 00 00 00 00 00 00 00 00 00 00 \n00 \n#2.2\nToken Program: Transfer\nIntent\nRaw\nProgram \nToken Program\nAmount (raw) 19,661,495,233\nAuthority \n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nDestination \nCHVuFRSm1nTD85prwdvaBd3KmX4Es8xXd4PYSc3WRA9H\nSource \n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\n#2.3\nToken Program: Transfer\nIntent\nRaw\nProgram \nToken Program\nToken \nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nAmount 2.984928 USDC\nAuthority \n5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1\nDestination \n9exxJAzRVgnShwpw6JUeiL2phC5PCqPWxDV9p9adEPwd\nSource \n6FkTNDDrWa3P4ZFw9JPfHiACiJ8SMsZHk3bLq6JBsiHq\n#2.4\nJupiter: Anchor Self Invocation\nIntent\nRaw\nProgram \nJupiter\nACCOUNT NAME ADDRESS\nEvent Authority \nD8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf\nARGUMENT NAME TYPE VALUE\nAmm\n PublicKey \nRaydium AMM Program\nInput Mint\n PublicKey \nF9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK\nInput Amount\n u64 19,661,495,233\nOutput Mint\n PublicKey \nEPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\nOutput Amount\n u64 2,984,928\n#3\nToken Program: Close Account\nIntent\nRaw\nProgram \nToken Program\nAccount \n3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5\nDestination \n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nOwner \n8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP\nLogs\nParsed\nRAW\nCollapse\n#1\nCompute Budget Set Compute Unit Limit\n> Program returned success\n#2\nJupiter Route\n> Program logge"
+      }
+    },
+    {
+      "scene": "integrations",
+      "label": "top",
+      "ms": 210813,
+      "url": "https://landed-slip.vercel.app/integrations/coingecko",
+      "text": {
+        "main": "Landed\nTry a wallet\nProof\nCoinGecko\nSource\nINTEGRATION\nWhat CoinGecko does in this app.\nOne wallet address becomes one number in a median of 29 CoinGecko calls, and that one scan answers every sell size on the slider. Below: each endpoint, what the day-0 probe found on Solana, and what a route quote alone could not do.\nThe four endpoints the product calls\nCoinGecko endpoints in the product\nENDPOINT WHAT LANDED TAKES FROM IT WITHOUT IT CODE\nGET /onchain/wallets/{address}/balances?networks=solana Every holding of the wallet with its USD price, value and the token's total reserve across pools (total_reserve_in_usd), 100 rows a page, up to 10 pages (1,000 holdings); 150 positions are modelled. A token-account scan plus a price source plus a liquidity source for every mint. lib/cg.ts getBalances\nGET /onchain/networks/solana/tokens/multi/{mints}?include=top_pools&include_composition=true&include_inactive_source=true For each token its top pools with both reserves, the pool's own spot price and the time of the last trade. 30 mints a call. A decoder for every DEX program's pool account layout to read reserves. lib/cg.ts getTokensMulti\nGET /onchain/networks/solana/pools/multi/{pools}?include=dex,base_token,quote_token&include_composition=true DEX, reserves and launchpad state (bonding-curve or migrated) per pool: how a pool is classed and which pools are eligible. A DEX table and a launchpad state reader maintained by hand. lib/cg.ts getPoolsMulti\nGET /onchain/networks/solana/tokens/{mint}/pools The deeper pool list for the biggest positions, after the slip has painted, so the model can pick the deepest eligible pool. A pool indexer. lib/cg.ts getTokenPools\nThrough the official @coingecko/coingecko-typescript SDK, behind one metered fetch: at most 100 requests a minute for this app (the key is shared with other apps), a monthly budget of 100,000, a 10-minute cache per address and a limit per network that says so and stops rather than spending past the budget.\nWhat the day-0 probe found on Solana\nBefore any product code, each of these was called live on Solana mainnet (2026-12-11). Raw output is in bench/k1-2026-12-11.json and bench/k5-2026-12-11.json, the write-up in docs/KILL-TEST.md.\nPool fee is null. pool_fee_percentage came back null on all 94 Solana pools whose response the day-0 probe recorded (96 were probed; see docs/KILL-TEST.md), and on all 149 recorded pools later. Landed reads the fee from on-chain pool state instead, by the program that owns the pool.\nReserves are vault totals. On the three pools checked against the chain, CoinGecko’s reserves matched the vault balances to within 0.3%. For concentrated-liquidity and bin pools that is not the depth at the current price, so the model anchors on the pool’s own spot price and each pool class was tested separately (see /proof).\nInactive tokens need a flag. With include_inactive_source=true top pools came back for 29 of 29 tokens with no trade in over 7 days; without it, 3 of 29 (bench/k5-2026-12-11.json).\nHoldings were complete on the four wallets checked. All 811 non-zero token mints the RPC listed on four wallets came back from the balances endpoint (0 missing).\nTime fields are strings. last_trade_timestamp is Unix seconds as a string, not ISO-8601.\nWhy not just ask for a route quote?\nA route quote answers one question well: what would I get for this size of this token right now. It needs a size, it needs a route per token, and it cannot be re-asked for each position of the slider without another call. Landed uses the quote as the check on the estimate, not as the source of it. From the benchmark scans (15 held-out wallets, 2026-12-11); the first figure is measured, the second is computed from a measured median:\nCOINGECKO CALLS PER SCAN\nmedian 29 · max 44\nFrom the call meter, 441 calls across 15 scans. Answers every size on the slider (5% to 100% in 5% steps), in the browser, with no further call.\nQUOTES A QUOTE-ONLY DESIGN WOULD NEED (COMPUTED)\n46 positions × 2 sizes = 92 per scan\nComputed: the measured median of positions per scan that qualify for the stamp, times the two sizes the bench checked (the bench itself sent about 75 quotes per scan). One more quote for every further size the slider settles on.\nIn the benchmark 60 of 260 sampled positions had no route at all (a quote-only design has nothing to say about them). CoinGecko still describes their pool, reserves and last trade, and the app lists them on a named line, never as dollars in the stamp. These numbers are the benchmark’s; Landed’s own live scans also send each stamped position for a live quote, so the comparison is about what answers the slider, not about avoiding quotes.\nAlso used, outside the product\nENDPOINT USED FOR\nGET /onchain/pools/megafilter scripts/seed.ts: thin Solana pools from fixed queries, to find held-out wallets nobody chose by hand.\nGET /onchain/networks/solana/tokens/{mint}/top_traders scripts/seed.ts: the wallets that hold those thin tokens (the sample frame, bench/sample-frame.json).\nGET /key scripts/seed.ts and scripts/bench.ts: the key's usage before and after a run, written into the bench files.\nProbed and cut: three endpoints that did not clear the bar\nWe planned a “why is it stuck” line for Stuck tokens from three more endpoints. Each line needed 70% coverage on a proxy for stuck rows (30 tokens from 2 wallets: pool reserve under $1,000, or no trade in 30 days) before it could ship. None did, so the lines are not in the product, and nothing here pretends they are.\nENDPOINT WHAT THE PROBE FOUND\nGET /onchain/networks/{network}/pools/{pool}/liquidity_events Tracked only for PumpSwap and Meteora DAMM v2; Raydium, Orca, Raydium CLMM, Meteora DLMM, Byreal and pump.fun answer 400. Coverage 0% against a 70% bar.\nGET /onchain/networks/{network}/wallets/{address}/transfers Returns Solana data, but only 7 days by default and at most 30 days per window. Coverage 16.7% against the same bar.\nGET /onchain/networks/{network}/wallets/{address}/trades Same window limit as transfers. Cut with the other two: the 'why is it stuck' lines are not in the product.\nRaw rows: bench/k5-2026-12-11.json. Friction we met along the way, dated: docs/CG-FRICTION.md.\nOn-chain data provided by GeckoTerminal\n·\nPowered by\nAPI"
+      }
+    },
+    {
+      "scene": "integrations",
+      "label": "scrolled",
+      "ms": 217432,
+      "url": "https://landed-slip.vercel.app/integrations/coingecko",
+      "text": {
+        "main": "Landed\nTry a wallet\nProof\nCoinGecko\nSource\nINTEGRATION\nWhat CoinGecko does in this app.\nOne wallet address becomes one number in a median of 29 CoinGecko calls, and that one scan answers every sell size on the slider. Below: each endpoint, what the day-0 probe found on Solana, and what a route quote alone could not do.\nThe four endpoints the product calls\nCoinGecko endpoints in the product\nENDPOINT WHAT LANDED TAKES FROM IT WITHOUT IT CODE\nGET /onchain/wallets/{address}/balances?networks=solana Every holding of the wallet with its USD price, value and the token's total reserve across pools (total_reserve_in_usd), 100 rows a page, up to 10 pages (1,000 holdings); 150 positions are modelled. A token-account scan plus a price source plus a liquidity source for every mint. lib/cg.ts getBalances\nGET /onchain/networks/solana/tokens/multi/{mints}?include=top_pools&include_composition=true&include_inactive_source=true For each token its top pools with both reserves, the pool's own spot price and the time of the last trade. 30 mints a call. A decoder for every DEX program's pool account layout to read reserves. lib/cg.ts getTokensMulti\nGET /onchain/networks/solana/pools/multi/{pools}?include=dex,base_token,quote_token&include_composition=true DEX, reserves and launchpad state (bonding-curve or migrated) per pool: how a pool is classed and which pools are eligible. A DEX table and a launchpad state reader maintained by hand. lib/cg.ts getPoolsMulti\nGET /onchain/networks/solana/tokens/{mint}/pools The deeper pool list for the biggest positions, after the slip has painted, so the model can pick the deepest eligible pool. A pool indexer. lib/cg.ts getTokenPools\nThrough the official @coingecko/coingecko-typescript SDK, behind one metered fetch: at most 100 requests a minute for this app (the key is shared with other apps), a monthly budget of 100,000, a 10-minute cache per address and a limit per network that says so and stops rather than spending past the budget.\nWhat the day-0 probe found on Solana\nBefore any product code, each of these was called live on Solana mainnet (2026-12-11). Raw output is in bench/k1-2026-12-11.json and bench/k5-2026-12-11.json, the write-up in docs/KILL-TEST.md.\nPool fee is null. pool_fee_percentage came back null on all 94 Solana pools whose response the day-0 probe recorded (96 were probed; see docs/KILL-TEST.md), and on all 149 recorded pools later. Landed reads the fee from on-chain pool state instead, by the program that owns the pool.\nReserves are vault totals. On the three pools checked against the chain, CoinGecko’s reserves matched the vault balances to within 0.3%. For concentrated-liquidity and bin pools that is not the depth at the current price, so the model anchors on the pool’s own spot price and each pool class was tested separately (see /proof).\nInactive tokens need a flag. With include_inactive_source=true top pools came back for 29 of 29 tokens with no trade in over 7 days; without it, 3 of 29 (bench/k5-2026-12-11.json).\nHoldings were complete on the four wallets checked. All 811 non-zero token mints the RPC listed on four wallets came back from the balances endpoint (0 missing).\nTime fields are strings. last_trade_timestamp is Unix seconds as a string, not ISO-8601.\nWhy not just ask for a route quote?\nA route quote answers one question well: what would I get for this size of this token right now. It needs a size, it needs a route per token, and it cannot be re-asked for each position of the slider without another call. Landed uses the quote as the check on the estimate, not as the source of it. From the benchmark scans (15 held-out wallets, 2026-12-11); the first figure is measured, the second is computed from a measured median:\nCOINGECKO CALLS PER SCAN\nmedian 29 · max 44\nFrom the call meter, 441 calls across 15 scans. Answers every size on the slider (5% to 100% in 5% steps), in the browser, with no further call.\nQUOTES A QUOTE-ONLY DESIGN WOULD NEED (COMPUTED)\n46 positions × 2 sizes = 92 per scan\nComputed: the measured median of positions per scan that qualify for the stamp, times the two sizes the bench checked (the bench itself sent about 75 quotes per scan). One more quote for every further size the slider settles on.\nIn the benchmark 60 of 260 sampled positions had no route at all (a quote-only design has nothing to say about them). CoinGecko still describes their pool, reserves and last trade, and the app lists them on a named line, never as dollars in the stamp. These numbers are the benchmark’s; Landed’s own live scans also send each stamped position for a live quote, so the comparison is about what answers the slider, not about avoiding quotes.\nAlso used, outside the product\nENDPOINT USED FOR\nGET /onchain/pools/megafilter scripts/seed.ts: thin Solana pools from fixed queries, to find held-out wallets nobody chose by hand.\nGET /onchain/networks/solana/tokens/{mint}/top_traders scripts/seed.ts: the wallets that hold those thin tokens (the sample frame, bench/sample-frame.json).\nGET /key scripts/seed.ts and scripts/bench.ts: the key's usage before and after a run, written into the bench files.\nProbed and cut: three endpoints that did not clear the bar\nWe planned a “why is it stuck” line for Stuck tokens from three more endpoints. Each line needed 70% coverage on a proxy for stuck rows (30 tokens from 2 wallets: pool reserve under $1,000, or no trade in 30 days) before it could ship. None did, so the lines are not in the product, and nothing here pretends they are.\nENDPOINT WHAT THE PROBE FOUND\nGET /onchain/networks/{network}/pools/{pool}/liquidity_events Tracked only for PumpSwap and Meteora DAMM v2; Raydium, Orca, Raydium CLMM, Meteora DLMM, Byreal and pump.fun answer 400. Coverage 0% against a 70% bar.\nGET /onchain/networks/{network}/wallets/{address}/transfers Returns Solana data, but only 7 days by default and at most 30 days per window. Coverage 16.7% against the same bar.\nGET /onchain/networks/{network}/wallets/{address}/trades Same window limit as transfers. Cut with the other two: the 'why is it stuck' lines are not in the product.\nRaw rows: bench/k5-2026-12-11.json. Friction we met along the way, dated: docs/CG-FRICTION.md.\nOn-chain data provided by GeckoTerminal\n·\nPowered by\nAPI"
+      }
+    }
+  ]
+}
