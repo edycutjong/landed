@@ -72,7 +72,7 @@ const OVERLAY = String.raw`(() => {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     ui = document.createElement('div'); ui.id = 'broll-ui'; ui.setAttribute('aria-hidden', 'true');
     ui.innerHTML = '<div id="broll-ptr"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 3 L4 22.5 L9.2 17.6 L12.6 25.2 L15.9 23.8 L12.6 16.3 L19.6 16.3 Z" fill="#1d1b16" stroke="#faf5e8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>'
-      + '<div id="broll-watch"><svg width="35" height="22" viewBox="0 0 22 14"><path d="M1 1 L10 7 L1 13 Z M11 1 L20 7 L11 13 Z" fill="#faf5e8"/></svg><span>live scan</span><b>0.0 s</b><i>sped up here</i></div>';
+      + '<div id="broll-watch"><svg width="35" height="22" viewBox="0 0 22 14"><path d="M1 1 L10 7 L1 13 Z M11 1 L20 7 L11 13 Z" fill="#faf5e8"/></svg><span>live scan, real time</span><b>0.0 s</b><i>video sped up here</i></div>';
     document.body.appendChild(ui);
     ptr = ui.querySelector('#broll-ptr'); watch = ui.querySelector('#broll-watch');
   }

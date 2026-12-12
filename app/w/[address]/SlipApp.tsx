@@ -668,6 +668,7 @@ function whyText(r: Row): string {
   if (a.exitAsset) return "";
   if (a.bucket === "stuck") return a.stuckReason ?? "can't be sold";
   if (a.eligible) {
+    if (a.haircut !== null && Math.abs(a.haircut) < 0.0005) return "matches CoinGecko's price"; // would print "0.0%"
     if (a.haircut !== null && a.haircut < 0) return `${pct(-a.haircut)} above CoinGecko`;
     if (a.thinLabel === "almost nothing lands") return `almost nothing lands — loses ${pct(a.haircut, 0)}`;
     return `loses ${pct(a.haircut, a.haircut !== null && a.haircut < 0.1 ? 1 : 0)}`;

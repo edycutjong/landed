@@ -2543,3 +2543,23 @@ input[type="range"]:active::-webkit-slider-thumb {
 .stub .num {
   white-space: nowrap;
 }
+
+/* P4 round 3: when the capped rail has more below, its bottom edge fades (a cue that it scrolls); the fade lifts at the
+   end. Scroll-driven, so a rail that fits the screen (no scroll timeline) never fades. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 900px) {
+    .rail {
+      animation: rail-more linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+}
+@keyframes rail-more {
+  0%,
+  90% {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  }
+  100% {
+    mask-image: none;
+  }
+}
