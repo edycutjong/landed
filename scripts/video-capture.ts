@@ -564,7 +564,10 @@ async function main() {
       await press();
       await page.evaluate(() => (window as unknown as VC).__vc.watchStart());
       await page.waitForURL(`**/w/${other}`);
-      await page.waitForFunction(() => [...document.querySelectorAll(".claim, .stamp-fig, .empty, .failure")].some((e) => e.getClientRects().length && !e.closest(".saved-slip")), null, { timeout: 120_000 });
+      // the home page's own stamp is still on screen during the client-side navigation: wait for this scan's response,
+      // then for the new slip's figure (else the pill stops at 0.0 s and the sped-up wait goes unlabelled)
+      await waitEv("api-response", t0, 120_000, (e) => e.api === "scan");
+      await page.waitForFunction((w) => location.pathname === `/w/${w}` && [...document.querySelectorAll(".claim, .stamp-fig, .empty, .failure")].some((e) => e.getClientRects().length && !e.closest(".saved-slip") && !e.closest(".hero, .home, header")), other, { timeout: 120_000 });
       stopwatch.push({ scene: "other", shown: await page.evaluate(() => (window as unknown as VC).__vc.watchStop("slip on screen")) });
       mark("other-claim");
       await waitEv("anim-end", t0, 60_000, (e) => e.name === "slam" && !e.saved).catch(() => mark("no-slam", { scene: "other" }));
@@ -639,23 +642,34 @@ async function main() {
             await sleep(2500 * SLOW);
             const bt = (await exPage.evaluate(() => document.body.innerText.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").slice(0, 6000)).catch(() => "")) || "";
             poses.push({ scene: "explorer", label: explorer, t: Date.now(), url: exPage.url(), scrollY: 0, boxes: {}, text: { body: bt } });
-            const tb = await exPage.evaluate(() => {
-              const h = [...document.querySelectorAll("h3, h4, .card-header-title, .card-header")].find((e) => /token balances/i.test(e.textContent || ""));
-              const card = (h?.closest(".card") as HTMLElement | null) ?? (h as HTMLElement | null);
-              if (!card) return null;
-              const r = card.getBoundingClientRect();
-              return { y: r.top + window.scrollY, h: r.height };
-            }).catch(() => null);
+            // the receipt's +USDC change: the leaf that shows it, its row, and the section around it ("Tokens" on the
+            // redesigned Solana Explorer, "Token Balances" on the old one)
+            const find = () => {
+              const leaf = [...document.querySelectorAll("body *")].find((e) => e.children.length === 0 && /^\+2\.98/.test((e.textContent || "").trim()));
+              if (!leaf) return null;
+              let row: HTMLElement | null = leaf as HTMLElement, sec: HTMLElement | null = null;
+              for (let el = leaf.parentElement; el && el !== document.body; el = el.parentElement) {
+                const txt = (el.innerText || "").trim();
+                if (!sec && /^(tokens|token balances)\b/i.test(txt)) sec = el;
+                if (el.getBoundingClientRect().width < 700) row = el;
+              }
+              while (row && row.parentElement && row.parentElement.getBoundingClientRect().width >= 700 && row.parentElement !== sec && row.getBoundingClientRect().width < 700) row = row.parentElement;
+              return { leaf: leaf as HTMLElement, row: row ? (row.parentElement as HTMLElement) : null, sec };
+            };
+            const tb = await exPage.evaluate((fs) => {
+              const f = new Function(`return (${fs})`)()();
+              if (!f) return null;
+              const r = (f.sec || f.leaf).getBoundingClientRect(), l = f.leaf.getBoundingClientRect();
+              return { y: (f.sec ? r.top : l.top - 200) + window.scrollY, leafY: l.top + window.scrollY };
+            }, find.toString()).catch(() => null);
             if (tb) {
-              await scrollTo(exPage, Math.max(0, tb.y - 72), 1800 * SLOW);
+              await scrollTo(exPage, Math.max(0, Math.max(tb.y - 72, tb.leafY - H + 220)), 1800 * SLOW);
               await sleep(700 * SLOW);
-              const bx = await exPage.evaluate(() => {
-                const h = [...document.querySelectorAll("h3, h4, .card-header-title, .card-header")].find((e) => /token balances/i.test(e.textContent || ""));
-                const card = (h?.closest(".card") as HTMLElement | null) ?? (h as HTMLElement | null);
-                const row = card ? ([...card.querySelectorAll("tr")].find((r) => /2\.98/.test(r.textContent || "")) as HTMLElement | undefined) : undefined;
-                const b = (el?: Element | null) => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10); };
-                return { boxes: { card: b(card), row: b(row) }, text: { balances: (card?.innerText || "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim() }, scrollY: window.scrollY };
-              }).catch(() => null);
+              const bx = await exPage.evaluate((fs) => {
+                const f = new Function(`return (${fs})`)()();
+                const [card, row, leaf] = [f?.sec, f?.row, f?.leaf].map((el: Element | null | undefined) => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10); });
+                return { boxes: { card, row, leaf }, text: { balances: ((f?.sec || f?.row)?.innerText || "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, 3000) }, scrollY: window.scrollY };
+              }, find.toString()).catch(() => null);
               if (bx) poses.push({ scene: "explorer", label: "balances", t: Date.now(), url: exPage.url(), scrollY: bx.scrollY, boxes: bx.boxes, text: bx.text });
               mark("explorer-balances");
             } else {
