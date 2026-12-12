@@ -1,8 +1,8 @@
 # Landed
 
 **Paste a Solana wallet. CoinGecko's price × your balance is struck through; stamped beneath it is our estimate of what
-selling into each token's own pool would land, each holding checked against a live Jupiter quote, and taken off the
-stamp when the two disagree by more than 10%.**
+selling into each token's own pool would land. Each one is sent for a live Jupiter quote and taken off the stamp when
+the two disagree by more than 10%.**
 
 **Live:** https://landed-slip.vercel.app — read-only, no wallet connection needed to scan.
 
@@ -21,7 +21,8 @@ One scan, all live on Solana mainnet:
    CoinGecko returns `pool_fee_percentage` as null on Solana.
 2. Then, streamed in while you read: the deeper pool list for the top positions (`tokens/{mint}/pools`), every token
    account from the RPC (empty ones = rent you can take back), and a **Jupiter route check for every position in the
-   stamp**, largest first. A position whose model and route disagree by more than 10% leaves the stamp for a named line.
+   stamp** (SOL, USDC and USDT excepted), largest first. A position whose model and route disagree by more than 10%
+   leaves the stamp for a named line; one whose check could not run stays on it, marked "live quote unavailable".
 3. The model (`lib/exit-model.ts`, constant product, spot-anchored, fee included) runs in the browser with the class
    verdicts and error band frozen before the accuracy check, so the sell slider is instant and sends no quote.
 
