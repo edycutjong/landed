@@ -7,7 +7,8 @@
 //
 // What the script adds on top of the page (pointer-events: none, drawn over the app, never inside it): a pointer, click
 // rings and key caps (headless Chromium shows no cursor or keyboard), and a stopwatch pill during the scan that shows
-// the REAL request time and says the video is sped up there.
+// the REAL time from the request until the slip is on screen (the span the edit speeds up) and says the video is sped
+// up there; when it stops it says so ("slip on screen") and holds before it hides.
 // Capture runs in slow motion (app timers ×SLOW, CSS animation clock ÷SLOW); the edit plays it back SLOW× faster, so the
 // app's animations show at real speed and only the network wait is shown faster (labelled on screen).
 // Every text state at every pose (the visible slip, rail, sheet, /proof, explorer) goes to bench/video-figures-<UTC>.json,
@@ -46,7 +47,6 @@ const OVERLAY = String.raw`(() => {
       p.then((r) => {
         B.mark('api-response', { api, status: r.status });
         if (api === 'scan') {
-          stopWatch();
           r.clone().json().then((j) => { const c = !!(j && j.scan && j.scan.cached); B.mark('scan-cached', { cached: c }); if (c && watch) watch.querySelector('span').textContent = 'cached scan'; }).catch(() => {});
         }
       }, () => B.mark('api-error', { api }));
@@ -100,6 +100,7 @@ const OVERLAY = String.raw`(() => {
     B.mark('key', { keys: keys.join('+') });
   };
   B.watchStart = () => { mount(); watch.classList.remove('off'); watch.classList.add('on'); B.mark('watch-start'); };
+  B.watchStop = (done) => { stopWatch(); if (watch && done) watch.querySelector('i').textContent = done; return watch ? watch.querySelector('b').textContent : ''; };
   B.watchHide = () => { if (!watch) return; watch.classList.add('off'); watch.classList.remove('on'); B.mark('watch-hide'); };
   B.clockStart = () => { if (watching || !watch) return; watchT0 = now(); watching = true; B.mark('clock-start'); tick(); };
   function stopWatch() {
@@ -123,7 +124,7 @@ const OVERLAY = String.raw`(() => {
 
 type Pt = { x: number; y: number };
 type Ev = { type: string; t: number; [k: string]: unknown };
-type VC = { __vc: { ev: Ev[]; mark: (t: string, d?: Record<string, unknown>) => void; key: (k: string[], l: string, x: number, y: number) => void; watchStart: () => void; watchHide: () => void } };
+type VC = { __vc: { ev: Ev[]; mark: (t: string, d?: Record<string, unknown>) => void; key: (k: string[], l: string, x: number, y: number) => void; watchStart: () => void; watchStop: (done?: string) => string; watchHide: () => void } };
 
 async function glide(page: Page, from: Pt, to: Pt, ms: number): Promise<Pt> {
   const n = Math.max(6, Math.round(ms / 33));
@@ -210,6 +211,7 @@ async function main() {
     console.error(`[${new Date().toISOString().slice(11, 23)}] ${type}${data.scene ? " " + data.scene : ""}${data.note ? " — " + data.note : ""}`);
   };
   const scenes: { name: string; dir: string; frames: { i: number; ts: number }[]; size: unknown; t0: number; t1: number; ok: boolean; err?: string }[] = [];
+  const stopwatch: { scene: string; shown: string }[] = [];
   const poses: { scene: string; label: string; t: number; url: string; scrollY: number; boxes: Record<string, number[] | null>; text: Record<string, string> }[] = [];
   let ctx: BrowserContext | null = null;
   try {
@@ -328,11 +330,14 @@ async function main() {
       await page.waitForURL(`**/w/${wallet}`);
       // the claim is on screen → hide the pill; then wait for the stamp to settle
       await page.waitForFunction(() => [...document.querySelectorAll(".claim")].some((e) => e.getClientRects().length && !e.closest(".saved-slip") && (e.textContent || "").includes("$")), null, { timeout: 120_000 });
-      await page.evaluate(() => (window as unknown as VC).__vc.watchHide());
+      stopwatch.push({ scene: "hook", shown: await page.evaluate(() => (window as unknown as VC).__vc.watchStop("slip on screen")) });
       mark("claim-visible");
       await waitEv("anim-end", tPaste, 120_000, (e) => e.name === "slam" && !e.saved);
       mark("stamp-settled");
-      await nap(2600);
+      await nap(1400);
+      await page.evaluate(() => (window as unknown as VC).__vc.watchHide());
+      mark("watch-hidden");
+      await nap(1200);
       await pose("hook", "slip", SLIP, { claim: ".claim", stamp: ".stamp", loss: ".loss", band: ".band", rule: ".slip-head", bites: ".bites", rail: "aside" });
     });
 
@@ -372,7 +377,7 @@ async function main() {
       await press();
       mark("row-open", { note: bite.sym });
       await nap(1200);
-      await pose("bite", "drawer", { row: rowSel(bite.sym) }, { row: rowSel(bite.sym), drawer: `${rowSel(bite.sym)} .drawer`, dl: `${rowSel(bite.sym)} .drawer > dl` });
+      await pose("bite", "drawer", { row: rowSel(bite.sym) }, { row: rowSel(bite.sym), drawer: `${rowSel(bite.sym)} .drawer`, dl: `${rowSel(bite.sym)} .drawer > dl`, maths: `${rowSel(bite.sym)} .drawer > dl dt:has-text("Pool maths")`, quote: `${rowSel(bite.sym)} .drawer > dl dd:has-text("vs the quote")` });
       const src = await center(`${rowSel(bite.sym)} .drawer details > summary`);
       const db = (await box(`${rowSel(bite.sym)} .drawer`))!;
       if (db[1] + db[3] > H - 40) await scrollTo(page, (await page.evaluate(() => window.scrollY)) + (db[1] + db[3]) - H + 150, 800 * SLOW);
@@ -418,6 +423,11 @@ async function main() {
       await press();
       mark("meter-open");
       await nap(1200);
+      const over = await page.evaluate(() => { const r = document.querySelector("aside") as HTMLElement | null; return r ? { ov: r.scrollWidth - r.clientWidth, sl: r.scrollLeft } : null; });
+      if (over && (over.ov > 2 || over.sl)) {
+        mark("rail-overflow", { note: JSON.stringify(over) });
+        await page.evaluate(() => { const r = document.querySelector("aside") as HTMLElement | null; if (r) r.scrollLeft = 0; });
+      }
       const sm2 = await box(".scan-more");
       if (railSel && sm2) {
         const cur = await page.evaluate((s) => (document.querySelector(s) as HTMLElement).scrollTop, railSel);
@@ -555,9 +565,13 @@ async function main() {
       await page.evaluate(() => (window as unknown as VC).__vc.watchStart());
       await page.waitForURL(`**/w/${other}`);
       await page.waitForFunction(() => [...document.querySelectorAll(".claim, .stamp-fig, .empty, .failure")].some((e) => e.getClientRects().length && !e.closest(".saved-slip")), null, { timeout: 120_000 });
-      await page.evaluate(() => (window as unknown as VC).__vc.watchHide());
+      stopwatch.push({ scene: "other", shown: await page.evaluate(() => (window as unknown as VC).__vc.watchStop("slip on screen")) });
+      mark("other-claim");
       await waitEv("anim-end", t0, 60_000, (e) => e.name === "slam" && !e.saved).catch(() => mark("no-slam", { scene: "other" }));
-      await nap(2400);
+      await nap(1400);
+      await page.evaluate(() => (window as unknown as VC).__vc.watchHide());
+      mark("watch-hidden");
+      await nap(1000);
       await pose("other", "slip", SLIP, { claim: ".claim", stamp: ".stamp", loss: ".loss", head: ".slip-head", bites: ".bites" });
     });
 
@@ -625,8 +639,30 @@ async function main() {
             await sleep(2500 * SLOW);
             const bt = (await exPage.evaluate(() => document.body.innerText.replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").slice(0, 6000)).catch(() => "")) || "";
             poses.push({ scene: "explorer", label: explorer, t: Date.now(), url: exPage.url(), scrollY: 0, boxes: {}, text: { body: bt } });
-            await scrollTo(exPage, 420, 1600 * SLOW);
-            await sleep(2200 * SLOW);
+            const tb = await exPage.evaluate(() => {
+              const h = [...document.querySelectorAll("h3, h4, .card-header-title, .card-header")].find((e) => /token balances/i.test(e.textContent || ""));
+              const card = (h?.closest(".card") as HTMLElement | null) ?? (h as HTMLElement | null);
+              if (!card) return null;
+              const r = card.getBoundingClientRect();
+              return { y: r.top + window.scrollY, h: r.height };
+            }).catch(() => null);
+            if (tb) {
+              await scrollTo(exPage, Math.max(0, tb.y - 72), 1800 * SLOW);
+              await sleep(700 * SLOW);
+              const bx = await exPage.evaluate(() => {
+                const h = [...document.querySelectorAll("h3, h4, .card-header-title, .card-header")].find((e) => /token balances/i.test(e.textContent || ""));
+                const card = (h?.closest(".card") as HTMLElement | null) ?? (h as HTMLElement | null);
+                const row = card ? ([...card.querySelectorAll("tr")].find((r) => /2\.98/.test(r.textContent || "")) as HTMLElement | undefined) : undefined;
+                const b = (el?: Element | null) => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10); };
+                return { boxes: { card: b(card), row: b(row) }, text: { balances: (card?.innerText || "").replace(/[ \t]+/g, " ").replace(/\n{2,}/g, "\n").trim() }, scrollY: window.scrollY };
+              }).catch(() => null);
+              if (bx) poses.push({ scene: "explorer", label: "balances", t: Date.now(), url: exPage.url(), scrollY: bx.scrollY, boxes: bx.boxes, text: bx.text });
+              mark("explorer-balances");
+            } else {
+              mark("explorer-no-balances");
+              await scrollTo(exPage, 420, 1600 * SLOW);
+            }
+            await sleep(2400 * SLOW);
           },
           () => exPage,
         );
@@ -668,6 +704,7 @@ async function main() {
       sliderTo: `${toPct}%`,
       capture: `slow motion ×${SLOW} (app timers + CSS animation clock), played back ×${SLOW} faster in the edit; network waits are the only parts shown faster than real time, labelled on screen`,
       scenes: scenes.map((s) => ({ name: s.name, ok: s.ok, err: s.err ?? null, ms: [s.t0 - t0, s.t1 - t0], frames: s.frames.length })),
+      stopwatch: stopwatch.map((w) => ({ ...w, what: "the pill's final reading: real time from the scan request until the slip is on screen" })),
       poses: poses.map((p) => ({ scene: p.scene, label: p.label, ms: p.t - t0, url: p.url, text: p.text })),
     });
     console.log(`scenes: ${scenes.map((s) => `${s.name}${s.ok ? "" : "(ERR)"}:${s.frames.length}`).join(" ")}`);
