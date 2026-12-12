@@ -1,0 +1,17 @@
+{
+ "what": "figures on the README screenshots (docs/screenshots/*.png), read off the deployed slip right after the captures (same 10-min cached scan); kitchen script scripts/docs-shots.cjs",
+ "url": "https://landed-slip.vercel.app/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+ "at": "2026-12-12T09:38:36.746Z",
+ "errors": [],
+ "facts": {
+  "priced": "Appraisal slipwallet Evi9u…rbcM2 copy · priced 2026-12-12 09:35:00 UTC",
+  "claim": "$3,399.90",
+  "stamp": "About $3,140.43 would land",
+  "loss": "−$259.47 never reaches you 7.6% of CoinGecko’s figure",
+  "bites": [
+   "WEIRDCORE live quote agrees within 2.3%$984.27 → $891.68 −9%",
+   "NEIL live quote agrees within 0.7%$941.30 → $859.29 −9%",
+   "MOMO live quote agrees within 6.5%$1,148.06 → $1,067.05 −7%"
+  ]
+ }
+}
