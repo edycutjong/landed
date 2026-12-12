@@ -2,7 +2,7 @@
 // One limiter for the whole process; the B3 route check and the B4 Sell sheet reuse it.
 // Never sets `platformFeeBps` or `feeAccount`: this app takes no fee (I2), and `assertNoPlatformFee` refuses a quote
 // that carries one anyway.
-import { SlidingWindowLimiter } from "./limiter";
+import { LimiterBusyError, SlidingWindowLimiter } from "./limiter";
 
 export const JUP_BASE = process.env.JUPITER_BASE_URL ?? "https://lite-api.jup.ag/swap/v1";
 export const JUP_RPM = 50; // half of the measured window, leaving room for other apps on the same IP
@@ -49,8 +49,16 @@ export class JupiterError extends Error {
   }
 }
 
+/** Longest wait for a Jupiter slot inside a request (the routes have a 60 s limit): past it the check is "unavailable". */
+export const JUP_MAX_WAIT_MS = 8_000;
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  await limiter.acquire();
+  try {
+    await limiter.acquire(JUP_MAX_WAIT_MS);
+  } catch (e) {
+    if (e instanceof LimiterBusyError) throw new JupiterError("this app's Jupiter rate share is spent for this minute", 429, "LOCAL_RATE_LIMIT");
+    throw e;
+  }
   const res = await fetch(JUP_BASE + path, init);
   const text = await res.text();
   let body: unknown;

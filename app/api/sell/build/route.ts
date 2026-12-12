@@ -85,7 +85,9 @@ export async function POST(req: Request) {
         stage: "route",
         plain: !a.outputMint
           ? "No pool into SOL, USDC or USDT was found for this token, so there is nothing to sell it into here."
-          : `Jupiter found no route for this amount right now${pred.routeError ? ` (${pred.routeError})` : ""}.`,
+          : pred.routeStatus === "unavailable"
+            ? `Jupiter could not be reached just now (${pred.routeError ?? "no answer"}). That says nothing about this token: try again in a minute.`
+            : `Jupiter found no route for this amount right now${pred.routeError ? ` (${pred.routeError})` : ""}.`,
         sell: summary,
       },
       { headers: noStore },

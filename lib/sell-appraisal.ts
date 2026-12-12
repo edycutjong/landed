@@ -79,6 +79,8 @@ export interface SellPrediction {
   outDecimals: number | null;
   route: null | { outRaw: string; minOutRaw: string; slippageBps: number; pools: string[]; labels: string[]; usesModelPool: boolean; modelVsRoutePct: number | null; contextSlot: number | null; fetchedAt: string };
   routeError?: string;
+  /** "no-route" (Jupiter answered: no route) vs "unavailable" (429 / 5xx / unreachable — says nothing about the token). */
+  routeStatus?: "ok" | "no-route" | "unavailable" | null;
   /** cpmm only, reported beside the gate: the same closed form on the pool's own vault balances read now */
   vault: (VaultDiag & { predictedOutRaw?: string; vsGatedPct?: number; note?: string }) | { status: "skipped"; reason: string };
   quote: JupQuote | null;
@@ -245,6 +247,7 @@ export async function predictSell(
     outDecimals,
     route,
     routeError: routeErr?.message,
+    routeStatus: routeQ ? (routeQ.status as "ok" | "no-route" | "unavailable") : null,
     vault,
     quote: q,
   };
