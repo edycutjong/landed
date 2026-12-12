@@ -32,9 +32,9 @@
 </p>
 
 The loop above is one real take of the deployed app ([`landed-slip.vercel.app`](https://landed-slip.vercel.app)) scanning a
-public wallet cold: 19 long-tail tokens, CoinGecko $3,399.90 struck (priced 12 Dec 09:35 UTC), **$3,140.43 lands, −$259.47 (7.6%)**. The hero above shows the same wallet priced earlier that day (12 Dec 04:22 UTC; $3,005.84 → $2,773.41), so the totals differ: each is a separate live read. Every figure on screen was
-read from the page and is logged in [`bench/broll-figures-20261212T093534Z.json`](bench/broll-figures-20261212T093534Z.json). The scan wait is the only part
-sped up, and it is labelled on screen.
+public wallet cold: 19 long-tail tokens, CoinGecko $3,387.80 struck (priced 12 Dec 10:03 UTC), **$3,182.54 lands, −$205.26 (6.1%)**. The hero above shows the same wallet priced earlier that day (12 Dec 04:22 UTC; $3,005.84 → $2,773.41), so the totals differ: each is a separate live read. Every figure on screen was
+read from the page and is logged in [`bench/broll-figures-20261212T100425Z.json`](bench/broll-figures-20261212T100425Z.json). The scan wait is the only part
+sped up, and it is labelled on screen; the pill there counts the real request time (3.4 s for this scan: `scan-request` 6323 ms → `scan-response` 9725 ms in the figures file).
 
 ![The appraisal slip for a real wallet: CoinGecko's figure struck, what would land stamped](docs/screenshots/slip-desktop.png)
 
