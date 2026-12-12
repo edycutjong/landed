@@ -5,7 +5,11 @@ each token's own pool would actually land.**
 
 **Live:** https://landed-slip.vercel.app — read-only, no wallet connection needed to scan.
 
-![The appraisal slip for a real wallet](docs/screenshots/slip-desktop.png)
+![The appraisal slip for a real wallet: CoinGecko's figure struck, what would land stamped](docs/screenshots/slip-desktop.png)
+
+| On a phone | Positions that sell for less, each route-checked |
+|---|---|
+| <img src="docs/screenshots/slip-phone.png" alt="The slip on a 390 px phone" width="260"> | <img src="docs/screenshots/buckets.png" alt="Sells-for-less rows with route-check badges" width="520"> |
 
 How one scan works (all live, Solana mainnet):
 
