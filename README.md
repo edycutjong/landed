@@ -203,7 +203,7 @@ Node.js, a CoinGecko Pro API key and a Solana RPC URL.
 npm ci
 cp .env.example .env.local   # a CoinGecko Pro API key (this build ran on a hackathon key: 500 requests a minute, 500,000 credits a month) + a Solana RPC URL
 npm run dev                  # http://localhost:3101
-npm test                     # 289 tests across 30 files (Vitest: unit, property-based, component, recorded fixtures)
+npm test                     # 291 tests across 30 files (Vitest: unit, property-based, component, recorded fixtures)
 npm run e2e                  # Playwright on recorded fixtures: needs `npm run build` first and a Chromium (npx playwright install chromium)
 ```
 
@@ -231,7 +231,7 @@ is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp 
 ## 🧪 Testing & CI
 
 
-**289 tests in 30 files**, run on every push to `main` and every pull request, once the repository is public, by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
+**291 tests in 30 files**, run on every push to `main` and every pull request, once the repository is public, by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
 grep over the tracked files and gitleaks over a full clone, and the Playwright test on recorded fixtures (`/api/*` responses recorded from live mainnet and replayed from
 a HAR: watch-only gate, connect, build, simulate, the wallet is handed exactly the simulated message; `/api/send` and `/api/receipt` are
 stubbed, so nothing is broadcast and the receipt in that test is not from the chain). A fourth job
