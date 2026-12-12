@@ -318,6 +318,38 @@ function useSigner() {
   );
 }
 
+/** One wallet prompt for several transactions (a2a r03: five Reclaim batches share one blockhash, ~55 s, and one
+ * prompt per batch could outlive it). Each signed transaction still goes through /api/send's ticket + simulation checks
+ * on its own; a refusal for one does not stop the others. Null when the wallet cannot sign several at once. */
+type BatchItem = { tx: string; message: string; expect: Expect; ticket: Ticket; simTicket: Ticket };
+function useSignAll() {
+  const { signAllTransactions, wallet } = useWallet();
+  const run = useCallback(
+    async (items: BatchItem[]): Promise<Array<Sent | { error: string }>> => {
+      if (!signAllTransactions) throw new Error("This wallet cannot sign several transactions at once.");
+      const versions = wallet?.adapter.supportedTransactionVersions;
+      if (versions && !versions.has(0)) throw new Error("This wallet does not sign version-0 transactions.");
+      const signed = await signAllTransactions(items.map((it) => VersionedTransaction.deserialize(b64ToBytes(it.tx))));
+      if (signed.length !== items.length) throw new Error(`The wallet returned ${signed.length} signed transactions for ${items.length} batches; nothing was sent.`);
+      const out: Array<Sent | { error: string }> = [];
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        const r = await postJson<{ ok: boolean; signature?: string; resimulated?: boolean; plain?: string }>("/api/send", {
+          tx: bytesToB64(signed[k].serialize()),
+          message: it.message,
+          expect: it.expect,
+          ticket: it.ticket,
+          simTicket: it.simTicket,
+        });
+        out.push(r.ok && r.signature ? { signature: r.signature, resimulated: !!r.resimulated } : { error: r.plain ?? "The transaction was not sent." });
+      }
+      return out;
+    },
+    [signAllTransactions, wallet],
+  );
+  return signAllTransactions ? run : null;
+}
+
 async function pollReceipt(body: { signature: string; message: string; expect: Expect; ticket: Ticket; lastValidBlockHeight: number }, onTick: (s: string) => void) {
   const t0 = Date.now();
   for (;;) {
@@ -580,6 +612,7 @@ function ReclaimFlow(p: ReclaimProps) {
 
 function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refresh: () => void }) {
   const sign = useSigner();
+  const signAll = useSignAll();
   const [b, setB] = useState<ReclaimBuild | null>(null);
   const [sims, setSims] = useState<Record<number, SimResp>>({});
   const [done, setDone] = useState<Record<number, ReceiptJson | string>>({});
@@ -620,6 +653,18 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
     setMsg(null);
     try {
       const st = await sign(x.tx, x.message, x.expect, x.ticket, s.simTicket);
+      await settle(i, st);
+    } catch (e) {
+      setMsg((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const settle = async (i: number, st: Sent) => {
+    if (!b?.ok) return;
+    const x = b.batches[i];
+    const s = sims[i];
+    {
       const r = await pollReceipt({ signature: st.signature, message: x.message, expect: x.expect, ticket: x.ticket, lastValidBlockHeight: b.lastValidBlockHeight }, setMsg);
       if (r.receipt) {
         setDone((d) => ({ ...d, [i]: r.receipt! }));
@@ -627,10 +672,27 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
           label: `${x.accounts.length} empty accounts closed`,
           outLabel: "SOL",
           receipt: r.receipt,
-          record: { kind: "reclaim", label: "app", mode: "built, simulated and signed in the app", owner: ctx.address, planned: x.accounts, predictedLamports: x.lamports, build: { blockhash: b.blockhash, lastValidBlockHeight: b.lastValidBlockHeight, bytes: x.bytes }, simulation: { slot: s.slot, check: s.check }, sent: st, receipt: r.receipt },
+          record: { kind: "reclaim", label: "app", mode: "built, simulated and signed in the app", owner: ctx.address, planned: x.accounts, predictedLamports: x.lamports, build: { blockhash: b.blockhash, lastValidBlockHeight: b.lastValidBlockHeight, bytes: x.bytes }, simulation: { slot: s?.slot, check: s?.check }, sent: st, receipt: r.receipt },
         });
       } else setDone((d) => ({ ...d, [i]: r.plain ?? r.status }));
       setMsg(r.status === "landed" ? null : (r.plain ?? null));
+    }
+  };
+  /** Every batch whose own simulation passed and that is not done yet, signed with ONE wallet prompt. */
+  const ready = b?.ok
+    ? b.batches
+        .map((x, i) => ({ x, i, s: sims[i] }))
+        .filter(({ x, i, s }) => !done[i] && !!s?.simTicket && canSign({ gate: ctx.gate, messageB64: x.message, sim: { messageB64: s.message ?? "", ok: !!s.simulation?.ok, checkOk: !!s.check?.ok }, expiresAt, busy: busy !== null }).ok)
+    : [];
+  const onSignAll = async () => {
+    if (!b?.ok || !signAll || ready.length < 2) return;
+    setBusy(-1);
+    setMsg(null);
+    try {
+      const sent = await signAll(ready.map(({ x, s }) => ({ tx: x.tx, message: x.message, expect: x.expect, ticket: x.ticket, simTicket: s!.simTicket! })));
+      await Promise.all(
+        sent.map((r, k) => ("error" in r ? (setDone((d) => ({ ...d, [ready[k].i]: r.error })), Promise.resolve()) : settle(ready[k].i, r))),
+      );
     } catch (e) {
       setMsg((e as Error).message);
     } finally {
@@ -740,7 +802,14 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
         {preview || !ctx.gate.canAct ? (
           <p className="gate">{ctx.gate.canAct ? "Preview only: nothing is signed." : `${ctx.gate.text}. This preview builds and simulates; nothing is signed.`}</p>
         ) : (
-          <span className="gate">{left !== null && left > 0 ? `Valid for ${left} s` : left === 0 ? "expired: refresh" : ""}</span>
+          <>
+            {signAll && ready.length >= 2 ? (
+              <button type="button" className="btn" disabled={busy !== null} onClick={onSignAll}>
+                {busy === -1 ? "Signing…" : `Sign all ${ready.length} batches (one wallet prompt)`}
+              </button>
+            ) : null}
+            <span className="gate">{left !== null && left > 0 ? `Valid for ${left} s` : left === 0 ? "expired: refresh" : ""}</span>
+          </>
         )}
         {left === 0 ? (
           <button type="button" className="btn ghost small" onClick={refresh}>
