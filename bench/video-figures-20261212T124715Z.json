@@ -137,7 +137,8 @@
     {
       "scene": "other",
       "shown": "2.5 s",
-      "what": "the pill's final reading: real time from the scan request until the slip is on screen"
+      "what": "the pill's final reading: real time from the scan request until the slip's first element (its skeleton) was on screen; its figures painted ~3.5 s of recording later (description corrected 2026-12-12 after QA)",
+      "inCut": false
     }
   ],
   "poses": [
