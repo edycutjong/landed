@@ -272,8 +272,8 @@ export default function ProofPage() {
             </dd>
             <dt>Rerun it</dt>
             <dd>
-              <code>npx tsx scripts/bench.ts --reproduce --limit 20</code>: the same procedure on the first 20 routed positions (our run on 12 Dec: 18 of 20 within 10%,
-              59 CoinGecko calls; <code>bench/reproduce-20261212T031426Z.json</code>). It refuses to run if the code&rsquo;s config hash differs from the frozen one, and it never overwrites the
+              <code>npx tsx scripts/bench.ts --reproduce --limit 20</code>: the same procedure on the first 20 routed positions (our first run on 12 Dec: 18 of 20 within 10%,
+              59 CoinGecko calls; <code>bench/reproduce-20261212T031426Z.json</code>; re-run on the final build: 20 of 20, 41 calls; <code>bench/reproduce-20261212T152612Z.json</code>). It refuses to run if the code&rsquo;s config hash differs from the frozen one, and it never overwrites the
               committed results.
             </dd>
           </dl>

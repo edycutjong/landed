@@ -1,0 +1,89 @@
+{
+  "tool": "scripts/time-to-slip.ts",
+  "base": "https://landed-slip.vercel.app",
+  "at": "2026-12-12T15:32:09.016Z",
+  "viewport": "1280x720",
+  "paceSeconds": 22,
+  "what": "ms from page load start to .stamp-fig visible, headless Chromium on this machine's network",
+  "cold": {
+    "n": 9,
+    "p50": 7386,
+    "p90": 32906,
+    "min": 5828,
+    "max": 32906
+  },
+  "cachedRuns": 1,
+  "failed": 0,
+  "rows": [
+    {
+      "wallet": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+      "cold": false,
+      "stampMs": 4938,
+      "scanServerMs": 8,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "FukudCCa2hKbQxFAU3ZuwY3fAiNaLpkTWTBepGdY9hhz",
+      "cold": true,
+      "stampMs": 7215,
+      "scanServerMs": 2898,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "37VSxo5MzWymxUZExMQqqs2hKYzajEWgESDGL65BzRWv",
+      "cold": true,
+      "stampMs": 5828,
+      "scanServerMs": 2355,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "4fKvuTKTAee6GRv8mabH7j81m67R6V9cjv1qx6Ay15su",
+      "cold": true,
+      "stampMs": 7386,
+      "scanServerMs": 3130,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "61zL6bXggckHyyPxP13Xi9hUEBFD3SfL1enx1dE5hhfT",
+      "cold": true,
+      "stampMs": 5892,
+      "scanServerMs": 2291,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "29MCf9fM9XGqdDAgS7ESXVtkkJjbyYFRQRA2L79tSG7V",
+      "cold": true,
+      "stampMs": 6458,
+      "scanServerMs": 2583,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "A75fXuLeVeUCtLRCcYye4djS32gmhktbEa64AFaV4JWX",
+      "cold": true,
+      "stampMs": 32906,
+      "scanServerMs": 3017,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "6JKsihiTDLf5aHUY9YgX359J2y7hdFHpoyj2JVXTkjfD",
+      "cold": true,
+      "stampMs": 20317,
+      "scanServerMs": 4016,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "EPJKvidniLWzd32gAj4Dmo8cndNhEpWzA18d7QACbcfp",
+      "cold": true,
+      "stampMs": 20382,
+      "scanServerMs": 6488,
+      "scanStatus": 200
+    },
+    {
+      "wallet": "7UAtsYVMnj4HCcG8v5QzQ31kCnjXfhc17Sp6MbYyz5c4",
+      "cold": true,
+      "stampMs": 8549,
+      "scanServerMs": 4391,
+      "scanStatus": 200
+    }
+  ]
+}

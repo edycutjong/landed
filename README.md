@@ -223,9 +223,9 @@ npx tsx scripts/bench.ts --reproduce --limit 20   # the K2 procedure on the firs
 ```
 
 It refuses to run if the code's config hash differs from the frozen one and never overwrites the committed results. Our run
-on 12 Dec: 18 of 20 within 10% (`bench/reproduce-20261212T031426Z.json`); 20 positions are a smoke check, not the K2 result.
+on 12 Dec: 18 of 20 within 10% on the first run (`bench/reproduce-20261212T031426Z.json`); re-run on the final HEAD that evening: 20 of 20 routed positions within 10% (`bench/reproduce-20261212T152612Z.json`, 41 CoinGecko calls); 20 positions are a smoke check, not the K2 result.
 The full 200 is `--k2` (about 440 calls). Other scripts: `npm run smoke:live` (a six-check smoke test of the deployed app: pages, one scan, a refused junk send; its dated output
-is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp time, opening `/w/<wallet>` directly on the deployed app: p50 5.0 s (nearest-rank; arithmetic median 5.1 s), max 5.9 s over 8 cold scans; 10 were attempted and the first 2 were refused by the app's own CoinGecko budget; headless Chromium at 1280×720, scans spaced 22 s apart; `bench/time-to-slip-20261212T040138Z.json`),
+is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp time, opening `/w/<wallet>` directly on the deployed app: p50 7.4 s (nearest-rank), p90 32.9 s, min 5.8 s over 9 cold scans (1 of 10 was served from cache and is excluded; none refused) on the final HEAD, re-run at 15:32 UTC on 12 Dec: `bench/time-to-slip-20261212T153209Z.json`; two scans took about 20 s and one 32.9 s while the same CoinGecko key was shared with other apps, so treat the tail as real. The first run that morning, before the reveal waited for step 2, gave p50 5.0 s, max 5.9 s over 8 cold scans: `bench/time-to-slip-20261212T040138Z.json`; headless Chromium at 1280×720, scans spaced 22 s apart),
 `scripts/check_submission_readiness.ts` (the repo-side gate before submitting).
 
 ## 🧪 Testing & CI
