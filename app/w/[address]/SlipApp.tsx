@@ -104,7 +104,7 @@ export function SlipApp({ address }: { address: string }) {
   const scan = scanResp?.scan ?? null;
   const accounts: AccountsInfo | null = useMemo(() => {
     if (!acct || !scan) return null;
-    const listed = new Set(scan.positions.map((p) => p.mint));
+    const listed = new Set([...scan.positions.map((p) => p.mint), ...(scan.beyondCapMints ?? [])]);
     return {
       empties: acct.empties,
       closable: { lamports: acct.closableLamports, count: acct.closableCount },
@@ -387,7 +387,9 @@ function SlipCard(props: {
               <span className="visually-hidden">{`About ${landsStr} would land`}</span>
             )}
           </div>
-          {s && band ? (
+          {s && s.routeChecked.of === 0 && s.landedAlready.n > 0 ? (
+            <p className="band muted">all of it is SOL, USDC or USDT: counted at CoinGecko&rsquo;s price, nothing to sell</p>
+          ) : s && band ? (
             band.label === "likely between" ? (
               <p className="band">
                 likely between {usd(band.lo)} and {usd(band.hi)} <span className="muted">(error band from the bench of {band.benchDate})</span>

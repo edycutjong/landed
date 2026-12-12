@@ -1,8 +1,26 @@
 # Landed
 
-**For a Solana wallet full of long-tail tokens, Landed will show what would actually land if you sold.** The figure
-comes from CoinGecko pool depth and will be checked against a live route quote (route checks are not wired into the app
-yet). Real test sells will be published as receipts, whatever they show. Landed will also close the empty token accounts that hold your rent.
+**Paste a Solana wallet. CoinGecko's price × your balance is struck through; stamped beneath it is what selling into
+each token's own pool would actually land.**
+
+**Live:** https://landed-slip.vercel.app — read-only, no wallet connection needed to scan.
+
+![The appraisal slip for a real wallet](docs/screenshots/slip-desktop.png)
+
+How one scan works (all live, Solana mainnet):
+
+1. CoinGecko `/onchain/wallets/{address}/balances` (paged), `tokens/multi` (top pools, reserves, spot price) and
+   `pools/multi` (DEX, launchpad migration) → the slip paints. Pool fees are read from on-chain pool state, because
+   CoinGecko returns `pool_fee_percentage` as null on Solana.
+2. Then, streamed in while you read: the deeper pool list for the top positions (`tokens/{mint}/pools`), every token
+   account from the RPC (empty ones = rent you can take back), and a **Jupiter route check for every position in the
+   stamp**, largest first. A position whose model and route disagree by more than 10% leaves the stamp for a named line.
+3. The model (`lib/exit-model.ts`, constant product, spot-anchored, fee included) runs in the browser with the class
+   verdicts and error band frozen before the accuracy check, so the sell slider is instant and sends no quote.
+
+Every figure on the slip carries its source and fetch time; positions the model cannot appraise are counted on named
+lines under the slip, never inside the struck figure or the stamp. Sell and Reclaim are shown watch-only until the
+wallet connection lands.
 
 > Status: being built for the Superteam Long Tail hackathon (Consumer Apps). The day-0 probes are done: every data
 > source the app depends on was called live on Solana mainnet before any product code was written (K0 pass, K1 partial,
@@ -11,18 +29,29 @@ yet). Real test sells will be published as receipts, whatever they show. Landed 
 > sampled positions that had no route as misses, the rate is 174 of 260 (66.9%). The first real sell (K3) is still to run.
 > Results: [`docs/KILL-TEST.md`](docs/KILL-TEST.md) · how it was measured: [`docs/MODEL.md`](docs/MODEL.md) · raw rows: [`bench/`](bench/).
 
+## Run it locally
+
+```bash
+npm ci
+cp .env.example .env.local   # a CoinGecko Pro API key (this build runs on the Analyst plan) + a Solana RPC URL
+npm run dev                  # http://localhost:3101
+npm test                     # unit + property tests (Vitest)
+```
+
+Upstash Redis (`UPSTASH_REDIS_REST_URL` / `_TOKEN`) is optional: without it the 10-minute scan cache is in-process.
+
 ## Limits (known so far)
 
 - **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on all 94 pools
   of the day-0 probe and all 149 recorded pools). The fee is read from on-chain state (pool account, config account,
   or PumpSwap's global config). Where it is not, Raydium AMM v4 pools (owner confirmed) and PumpSwap pools use a
   labelled DEX default and any other pool is left unresolved (curve and unknown pools are model-invalid first).
-  Each pool records which (`feeSource`); the result card that shows it is not built yet. Details: `docs/MODEL.md`.
+  Each position's drawer on the slip shows which ("read on-chain" or "DEX default"). Details: `docs/MODEL.md`.
 - **No "why is it stuck" lines:** remove-liquidity events are not tracked for most Solana DEXes, and wallet history
   comes in 30-day windows. Coverage was 0% and 16.7% against a 70% bar, so these lines were cut.
 - **Routes:** for thin tokens, Jupiter's route often uses a different pool from the one CoinGecko lists first. 22 of
-  50 sampled long-tail mints had no route at all; those holdings will show "no route" and get no price (the exit model
-  has the branch; route checks are not wired in yet).
+  50 sampled long-tail mints had no route at all; on the slip those holdings are listed under "Can't be sold" with
+  "no route at this size right now", and get no price.
 - **Pool depth vs the naive estimate:** on the same 200 positions, CoinGecko's price minus the pool fee (no depth at
   all) was within 10% of the route 177 times (88.5%) vs the model's 174. On Sellable positions they tie (135 of 138);
   on positions where the model predicts a haircut above 5% the naive estimate did better (42 vs 39 of 62). At full size

@@ -198,6 +198,8 @@ export interface Scan {
   balancesComplete: boolean; // paged to the end of CoinGecko's list
   totalHoldings: number;
   notScanned: number; // totalHoldings − rows fetched (paging cap reached)
+  /** Mints CoinGecko listed past the 150-position scan cap (listed, not modelled): never counted as "not priced". */
+  beyondCapMints?: string[];
   /** false when the on-chain fee read failed: fees fell back to DEX defaults or unresolved; such a scan is not cached. */
   feesOnchain: boolean;
   /** step 2 (deeper pool list) has run for the top positions and the other-quote ones */

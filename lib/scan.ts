@@ -81,6 +81,7 @@ export async function scanWallet(address: string, opts: { fresh?: boolean } = {}
     address,
     positions: built.positions,
     beyondCap: built.beyondCap,
+    beyondCapMints: [...new Set(balances.rows.map((r) => (r.token_type === "native" ? "" : r.address)))].filter((m) => m && !built.positions.some((p) => p.mint === m)),
     balancesComplete: balances.complete,
     totalHoldings: balances.totalHoldings,
     notScanned: Math.max(0, balances.totalHoldings - balances.rows.length),

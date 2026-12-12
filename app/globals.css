@@ -382,7 +382,13 @@ a:hover {
 }
 @media (min-width: 640px) {
   .slip-main {
-    padding: 22px 28px 24px;
+    padding: 18px 28px 22px;
+  }
+}
+@media (min-width: 900px) {
+  .slip-meta {
+    grid-template-columns: auto auto auto 1fr;
+    margin: 8px 0 10px;
   }
 }
 .slip-head {
@@ -408,6 +414,7 @@ a:hover {
 .slip-meta {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-items: baseline;
   gap: 2px 12px;
   margin: 10px 0 14px;
   font-size: 14px;
