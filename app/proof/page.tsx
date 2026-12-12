@@ -273,7 +273,7 @@ export default function ProofPage() {
         <section className="pf-sec" aria-labelledby="tx">
           <h2 id="tx">Real transactions</h2>
           {receipts.length > 0 && !receipts.some((r) => r.kind === "reclaim") ? (
-            <p className="pf-note">No Reclaim has been signed yet, and none of the transactions below was signed through the app&rsquo;s own Sell button unless its receipt says so.</p>
+            <p className="pf-note">No Reclaim has been signed yet. The K3 sell below was signed through the command-line tool (<code>scripts/sell-cli.ts</code>), not the app&rsquo;s own Sell button; a Sell signed in the app is not listed until it exists.</p>
           ) : null}
           {receipts.length === 0 ? (
             <div className="pf-empty">
