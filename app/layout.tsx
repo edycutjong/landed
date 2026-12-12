@@ -11,7 +11,7 @@ const DESCRIPTION =
   "Paste a Solana wallet. CoinGecko's price times your balance is struck through; stamped beneath it is what selling into the token's own pool would actually land.";
 // The share card shows a real slip read off this app (bench/slip-figures-20261212T043138Z.json); ?v= busts unfurl caches when it changes.
 const OG_IMAGE = {
-  url: "/og-image.png?v=20261212",
+  url: "/og-image.png?v=20261212b",
   width: 1200,
   height: 630,
   alt: "Landed appraisal slip for a real wallet: CoinGecko prices it at $3,005.84, struck; stamped beneath, about $2,773.41 would land; −$232.43 never reaches you.",

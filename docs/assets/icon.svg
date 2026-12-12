@@ -24,7 +24,7 @@
     <rect x="216" y="134" width="30" height="44" rx="5"/>
     <rect x="254" y="134" width="30" height="44" rx="5"/>
   </g>
-  <line x1="86" y1="162" x2="300" y2="150" style="stroke:var(--before,#8A7D63)" stroke-width="13" stroke-linecap="round"/>
+  <line x1="86" y1="162" x2="300" y2="150" style="stroke:var(--before,#8A7D63)" stroke-width="20" stroke-linecap="round"/>
   <!-- 3 · the stamp: what lands, vermilion, rotated, uneven ink -->
   <g transform="rotate(-7 207 306)" filter="url(#ink)">
     <rect x="94" y="236" width="226" height="140" rx="12" fill="none" style="stroke:var(--after,#A5301F)" stroke-width="16"/>
