@@ -59,7 +59,7 @@ const OVERLAY = String.raw`(() => {
 .broll-key kbd{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border-radius:9px;background:#faf5e8;border:1.5px solid #1d1b16;box-shadow:0 3px 0 #1d1b16;font:inherit}
 .broll-key span{font:700 18px/1 var(--font-body),system-ui,sans-serif;color:#3f3a30;letter-spacing:.02em}
 @keyframes broll-key{0%{opacity:0;transform:translateY(6px)}14%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
-#broll-watch{position:absolute;left:50%;bottom:30px;transform:translate(-50%,8px);display:flex;align-items:center;gap:14px;padding:15px 28px 15px 21px;border-radius:999px;background:#1d1b16;color:#faf5e8;font:700 29px/1 var(--font-data),"Courier New",monospace;opacity:0;transition:opacity 160ms ease,transform 160ms ease;box-shadow:0 12px 28px -12px rgba(29,27,22,.65)}
+#broll-watch{position:absolute;left:50%;bottom:30px;white-space:nowrap;transform:translate(-50%,8px);display:flex;align-items:center;gap:14px;padding:15px 28px 15px 21px;border-radius:999px;background:#1d1b16;color:#faf5e8;font:700 29px/1 var(--font-data),"Courier New",monospace;opacity:0;transition:opacity 160ms ease,transform 160ms ease;box-shadow:0 12px 28px -12px rgba(29,27,22,.65)}
 #broll-watch.off{transition:none}
 #broll-watch.on{opacity:1;transform:translate(-50%,0)}
 #broll-watch svg{flex:none}
