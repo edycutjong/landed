@@ -1,0 +1,201 @@
+{
+  "kind": "sell",
+  "label": "k3",
+  "mode": "send",
+  "startedAt": "2026-12-12T04:01:51.874Z",
+  "plan": {
+    "file": "receipts/K3-PLAN.md",
+    "sha256": "fb8e12ef9210d386b3b9d057ffbc518149beca150ebb6e4ebb8d18774150b354",
+    "rule": null
+  },
+  "selection": [
+    {
+      "order": 1,
+      "symbol": "PEPE",
+      "mint": "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK",
+      "bucket": "sellable",
+      "classVerdict": "valid",
+      "haircut": 0.004993276996366647,
+      "chosen": true
+    }
+  ],
+  "gate": {
+    "rule": "|landed − predicted| / predicted ≤ 2%, output token units",
+    "predicted": "model (CoinGecko reserves + spot, frozen config), recomputed just before sending"
+  },
+  "prediction": {
+    "owner": "8cjy5b2yfVtKGnBZMUGQ38aEwcAzBRTP3NA9rbPhANoP",
+    "mint": "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK",
+    "symbol": "PEPE",
+    "holding": {
+      "account": "3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5",
+      "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "amountRaw": "19661495233",
+      "decimals": 6,
+      "accounts": 1
+    },
+    "fraction": 1,
+    "amountInRaw": "19661495233",
+    "coingecko": {
+      "fetchStartedAt": "2026-12-12T04:01:52.450Z",
+      "fetchedAt": "2026-12-12T04:01:54.507Z",
+      "priceUsd": 0.0001525368097,
+      "solPriceUsd": 57.6845373223,
+      "outPriceUsd": 0.998369536,
+      "poolsSeen": 23
+    },
+    "appraisal": {
+      "bucket": "sellable",
+      "classVerdict": "valid",
+      "dexClass": "cpmm",
+      "haircut": 0.004993276996366647,
+      "claimUsd": 2.999101756773578,
+      "usd": 2.984126410961718,
+      "netUsd": 2.9838379882751065,
+      "eligible": true,
+      "outputLabel": "USDC",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "basisHaircut": 0.004883708119103103,
+      "errorVsQuote": 2.1057950636059239e-7,
+      "routeBadge": "route-checked",
+      "stale": false
+    },
+    "pool": {
+      "address": "4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s",
+      "dex": "raydium",
+      "dexClass": "cpmm",
+      "feePct": 0.25,
+      "feeSource": "onchain",
+      "baseReserve": 178101776.002697,
+      "quoteReserve": 27109.441865,
+      "reserveUsd": 54201.8439,
+      "spotQuotePerBase": 0.0001522132034,
+      "lastTradeAt": 1797047996
+    },
+    "predictedOutRaw": "2984928",
+    "predictedOutUi": 2.984928628564665,
+    "outDecimals": 6,
+    "route": {
+      "outRaw": "2984928",
+      "minOutRaw": "2925230",
+      "slippageBps": 200,
+      "pools": [
+        "4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s"
+      ],
+      "labels": [
+        "Raydium"
+      ],
+      "usesModelPool": true,
+      "modelVsRoutePct": 0,
+      "contextSlot": 480463397,
+      "fetchedAt": "2026-12-12T04:01:55.647Z"
+    },
+    "routeStatus": "ok",
+    "vault": {
+      "status": "ok",
+      "layout": "raydium amm v4",
+      "slot": 480463398,
+      "reserves": {
+        "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK": "178101776002697",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "27109441865"
+      },
+      "vaults": {
+        "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK": "CHVuFRSm1nTD85prwdvaBd3KmX4Es8xXd4PYSc3WRA9H",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "6FkTNDDrWa3P4ZFw9JPfHiACiJ8SMsZHk3bLq6JBsiHq"
+      },
+      "predictedOutRaw": "2984928",
+      "vsGatedPct": 0
+    }
+  },
+  "quoteRaw": {
+    "inputMint": "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK",
+    "inAmount": "19661495233",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "2984928",
+    "otherAmountThreshold": "2925230",
+    "swapMode": "ExactIn",
+    "slippageBps": 200,
+    "platformFee": null,
+    "priceImpactPct": "0.0049900837938652725468327071",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s",
+          "label": "Raydium",
+          "inputMint": "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "19661495233",
+          "outAmount": "2984928",
+          "updateContextSlot": "480462842"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 480463397,
+    "timeTaken": 0.000039147,
+    "swapUsdValue": "2.984413437964084011168",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK": "No MRP",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "No MRP"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0
+  },
+  "build": {
+    "wrapAndUnwrapSol": false,
+    "closesInput": true,
+    "closeSkipped": null,
+    "txBytes": 439,
+    "blockhash": "DVXefb9n8nd1HQFKQJY4F9xAK8kT3pMYQjZzWafJhks1",
+    "lastValidBlockHeight": 458470969,
+    "writableAccounts": 6,
+    "lookupTables": [
+      "8kx7HE3LJUiuSGw4bFKRkcU35n9UfKJjTGrX8cJziMUm"
+    ],
+    "noFeeAccount": true
+  },
+  "simulation": {
+    "ok": true,
+    "err": null,
+    "unitsConsumed": 21373,
+    "slot": 480463403,
+    "feeLamports": "5000",
+    "logsTail": [
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 91 of 5711 compute units",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 21103 of 26095 compute units",
+      "Program return: JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 4IstAAAAAAA=",
+      "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 120 of 4992 compute units",
+      "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success"
+    ],
+    "at": "2026-12-12T04:01:56.594Z"
+  },
+  "i2": {
+    "ok": true,
+    "violations": [],
+    "debited": "19661495233",
+    "received": "2984928",
+    "minOut": "2925230",
+    "feeLamports": "5000",
+    "lamportDelta": "-5000",
+    "rent": {
+      "locked": "0",
+      "returned": "754475",
+      "created": [],
+      "closed": [
+        "3q4wn8ab2eGJ6WLn2eYwQ4RP7j7GSd37R9z6fVrgEsT5"
+      ]
+    },
+    "simulatedReceivedUi": 2.984928,
+    "simulatedVsPredictedPct": 0
+  }
+}
