@@ -79,7 +79,7 @@ export function decodeFees(accounts: RawAccount[], configs: ReadonlyMap<string, 
 
 /** RPC Fast rejects getMultipleAccounts with more than 5 keys ("Too many inputs provided; max 5", measured 2026-12-12). */
 export const RPC_MULTI_MAX = 5;
-const RPC_CONCURRENCY = 8;
+const RPC_CONCURRENCY = 16; // RPC Fast: 500 req/s; 16 × 5-key batches in flight
 
 async function getAccounts(conn: Connection, addresses: string[]): Promise<RawAccount[]> {
   const batches: string[][] = [];

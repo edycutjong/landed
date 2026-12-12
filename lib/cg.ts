@@ -147,26 +147,22 @@ export interface BalancesResult {
 
 /** Step 1: GET /onchain/wallets/{address}/balances?networks=solana, sorted by value desc, paged to the end (≤ 10 pages). */
 export async function getBalances(address: string, maxPages = BALANCES_MAX_PAGES): Promise<BalancesResult> {
+  // page 1 tells the total; the remaining pages (≤ maxPages) are fetched in parallel, rows kept in page order
+  const fetchPage = (page: number) =>
+    cg().onchain.wallets.balances.get(address, { networks: "solana", sort: "value_usd_desc", per_page: BALANCES_PER_PAGE, page });
+  const first = await fetchPage(1);
+  const a1 = first.data.attributes;
+  const total = a1.total_holdings;
+  const pageCount = (a1.balances ?? []).length < BALANCES_PER_PAGE ? 1 : Math.min(maxPages, Math.max(1, Math.ceil(total / BALANCES_PER_PAGE)));
+  const rest = await Promise.all(Array.from({ length: pageCount - 1 }, (_, i) => fetchPage(i + 2)));
   const rows: BalanceRow[] = [];
-  let total = 0;
-  let totalValue: string | null = null;
-  let pages = 0;
-  for (let page = 1; page <= maxPages; page++) {
-    const r = await cg().onchain.wallets.balances.get(address, {
-      networks: "solana",
-      sort: "value_usd_desc",
-      per_page: BALANCES_PER_PAGE,
-      page,
-    });
-    pages++;
+  let totalValue: string | null = a1.total_value_usd ?? null;
+  for (const r of [first, ...rest]) {
     const a = r.data.attributes;
-    total = a.total_holdings;
-    totalValue = a.total_value_usd ?? null;
-    const batch = (a.balances ?? []).filter((b) => b.network === "solana") as BalanceRow[];
-    rows.push(...batch);
-    if (rows.length >= total || (a.balances ?? []).length < BALANCES_PER_PAGE) break;
+    totalValue = a.total_value_usd ?? totalValue;
+    rows.push(...((a.balances ?? []).filter((b) => b.network === "solana") as BalanceRow[]));
   }
-  return { rows, totalHoldings: total, totalValueUsd: totalValue, pages, complete: rows.length >= total };
+  return { rows, totalHoldings: total, totalValueUsd: totalValue, pages: pageCount, complete: rows.length >= total };
 }
 
 function chunk<T>(xs: T[], n: number): T[][] {
@@ -180,35 +176,33 @@ export type Resource = { id: string; type: string; attributes: Record<string, un
 
 /** Step 3: tokens/multi with top pools, per-side reserves and inactive sources (K1: required for idle tokens). */
 export async function getTokensMulti(mints: string[]): Promise<{ data: Resource[]; included: Resource[] }> {
-  const data: Resource[] = [];
-  const included: Resource[] = [];
-  for (const c of chunk([...new Set(mints)], MULTI_BATCH)) {
-    const r = (await cg().onchain.networks.tokens.multi.getAddresses(c.join(","), {
-      network: "solana",
-      include: "top_pools",
-      include_composition: true,
-      include_inactive_source: true,
-    })) as unknown as { data?: Resource[]; included?: Resource[] };
-    data.push(...(r.data ?? []));
-    included.push(...(r.included ?? []));
-  }
-  return { data, included };
+  const rs = await Promise.all(
+    chunk([...new Set(mints)], MULTI_BATCH).map(
+      (c) =>
+        cg().onchain.networks.tokens.multi.getAddresses(c.join(","), {
+          network: "solana",
+          include: "top_pools",
+          include_composition: true,
+          include_inactive_source: true,
+        }) as unknown as Promise<{ data?: Resource[]; included?: Resource[] }>,
+    ),
+  );
+  return { data: rs.flatMap((r) => r.data ?? []), included: rs.flatMap((r) => r.included ?? []) };
 }
 
 /** Step 4: pools/multi with DEX, composition (reserves) and launchpad details. */
 export async function getPoolsMulti(pools: string[]): Promise<{ data: Resource[]; included: Resource[] }> {
-  const data: Resource[] = [];
-  const included: Resource[] = [];
-  for (const c of chunk([...new Set(pools)], MULTI_BATCH)) {
-    const r = (await cg().onchain.networks.pools.multi.getAddresses(c.join(","), {
-      network: "solana",
-      include: "dex,base_token,quote_token",
-      include_composition: true,
-    })) as unknown as { data?: Resource[]; included?: Resource[] };
-    data.push(...(r.data ?? []));
-    included.push(...(r.included ?? []));
-  }
-  return { data, included };
+  const rs = await Promise.all(
+    chunk([...new Set(pools)], MULTI_BATCH).map(
+      (c) =>
+        cg().onchain.networks.pools.multi.getAddresses(c.join(","), {
+          network: "solana",
+          include: "dex,base_token,quote_token",
+          include_composition: true,
+        }) as unknown as Promise<{ data?: Resource[]; included?: Resource[] }>,
+    ),
+  );
+  return { data: rs.flatMap((r) => r.data ?? []), included: rs.flatMap((r) => r.included ?? []) };
 }
 
 /** Step 2: the deeper pool list of one token (reserve_in_usd only; new pools go through getPoolsMulti for reserves). */

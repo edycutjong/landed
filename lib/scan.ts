@@ -67,8 +67,12 @@ export async function scanWallet(address: string, opts: { fresh?: boolean } = {}
     const mints = merged.positions.filter((p) => !isExitAsset(p.mint) && p.priceUsd !== null).map((p) => p.mint);
     const tokens = mints.length ? await getTokensMulti(mints) : { data: [], included: [] };
     const poolIds = [...new Set(tokens.included.filter((r) => r.type === "pool").map((r) => strip(r.id)))];
-    const pools = await poolsWithMigrations(poolIds);
-    const f = await fees(pools.map((p) => p.attributes.address as string));
+    // the fee read needs only pool addresses (known from step 3): run it beside pools/multi, then read any pool a
+    // migration added
+    const [pools, f0] = await Promise.all([poolsWithMigrations(poolIds), fees(poolIds)]);
+    const extra = pools.map((p) => p.attributes.address as string).filter((a) => !f0.fees.has(a) && !f0.owners.has(a));
+    const f1 = extra.length ? await fees(extra) : { fees: new Map(), owners: new Map(), ok: true };
+    const f = { fees: new Map([...f0.fees, ...f1.fees]), owners: new Map([...f0.owners, ...f1.owners]), ok: f0.ok && f1.ok };
     const built = buildPositions({ balances: balances.rows, tokens, pools: { data: pools }, fees: f.fees, owners: f.owners, scanCap: SCAN_CAP });
     return { balances, built, feesOk: f.ok };
   });
