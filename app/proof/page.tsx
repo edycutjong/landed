@@ -175,8 +175,14 @@ export default function ProofPage() {
           </div>
           <p className="pf-note">
             The misses lean one way: {hist[0].n + hist[1].n + hist[2].n} positions came in more than 10% under the route (it paid more than we
-            said) and {hist[6].n} more than 10% over. We have not isolated the cause position by position. One candidate is a route that splits
-            across several pools, which a one-pool model cannot see (the bound is below).
+            said) and {hist[6].n} more than 10% over. A split across pools is not the main cause: {K2.underPrediction.samePoolOneHop} of the{" "}
+            {K2.underPrediction.below10} under-predictions went through the very pool the model used, in one hop. They are concentrated:{" "}
+            {K2.underPrediction.topWalletN} of the {K2.underPrediction.below10} come from one held-out wallet, and the{" "}
+            {K2.underPrediction.samePoolOneHop} same-pool misses are {K2.underPrediction.samePoolAllThin ? "all" : "mostly"} positions we
+            flagged &ldquo;sells for less&rdquo; ({K2.underPrediction.samePoolPumpSwap} on PumpSwap), where anchoring to the pool&rsquo;s own
+            price left the modelled depth at a median {Math.round((K2.underPrediction.samePoolAnchorMedian ?? 0) * 100)}% of the reserve
+            CoinGecko reports. That is a candidate cause, not an isolated one, and changing the model would need a new frozen config and a
+            new run. Splitting is bounded separately below.
           </p>
         </section>
 

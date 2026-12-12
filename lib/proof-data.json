@@ -209,6 +209,16 @@
    "p95": 0.0344,
    "holds": true
   },
+  "underPrediction": {
+   "below10": 23,
+   "samePoolOneHop": 20,
+   "samePoolPumpSwap": 18,
+   "samePoolAllThin": true,
+   "wallets": 3,
+   "topWalletN": 19,
+   "samePoolAnchorBelowHalf": 17,
+   "samePoolAnchorMedian": 0.27
+  },
   "overPrediction": {
    "above10": 3,
    "worst": {

@@ -122,8 +122,14 @@ every quote within 60 s of the scan (maximum 59 s). All numbers below: `bench/su
   177 of the same 200 (88.5%), and on the stratum where the model predicts a haircut above 5% it agrees on 42 of 62
   (67.7%) vs the model's 39 of 62 (62.9%); on stale positions 15 of 17 vs 13 of 17. So on this sample the pool-depth
   model does **not** beat the naive baseline where the haircut is material, and the README must say so.
-- **The misses are mostly under-prediction.** The signed tail is on the low side (P05 −19.9%, P95 +3.4%): on Thin
-  positions the route usually found more than the model's single pool gives.
+- **The misses are mostly under-prediction, through the same pool.** The signed tail is on the low side (P05 −19.9%,
+  P95 +3.4%), and the route paid more than the model said without leaving the model's pool: 20 of the 23
+  under-predictions (> 10% under) went through that pool in one hop. They cluster: 19 of the 23 came from one held-out
+  wallet, all 20 same-pool misses are Thin, 18 of them on PumpSwap, and for 17 of the 20 spot anchoring left the modelled
+  depth under half of the reserve CoinGecko reports (median 27%). Anchoring, not a split, is the candidate cause; it is
+  not isolated, and changing it would need a new frozen config and a new K2 (`lib/proof-data.json` → `k2.underPrediction`,
+  built by `scripts/proof-data.ts` from `bench/positions-2026-12-11.jsonl`). (Found while answering an outside review,
+  12 Dec; before that this line said the route usually found more than the single pool gives.)
 - **The single pool under-counts, by less than the loose bound suggests.** Summing each position's second eligible
   pool output gives an upper bound on what a split could add: median $3,276.86 across the 15 holdout wallets, against a
   median band half-width of $255.38 (different wallets; the bound exceeds the wallet's whole modelled value in 4 of 15).
