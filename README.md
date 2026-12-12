@@ -23,8 +23,19 @@ How one scan works (all live, Solana mainnet):
    verdicts and error band frozen before the accuracy check, so the sell slider is instant and sends no quote.
 
 Every figure on the slip carries its source and fetch time; positions the model cannot appraise are counted on named
-lines under the slip, never inside the struck figure or the stamp. Sell and Reclaim are shown watch-only until the
-wallet connection lands.
+lines under the slip, never inside the struck figure or the stamp.
+
+**Acting on the slip.** Connect the wallet you scanned (Phantom, Solflare, Backpack; on Android the Mobile Wallet
+Adapter) and each row gets a **Sell**, the rail a **Reclaim** for the empty accounts. Any other wallet, or none, is
+watch-only: the buttons stay off with the reason beside them, but anyone can *preview* a sale or a Reclaim (built and
+simulated on mainnet, never signed). Before the Sign button turns on, the app re-fetches that token's pools from
+CoinGecko, asks Jupiter for one route at the chosen size, builds the v0 transaction with the same code as the CLIs
+(`lib/sell-tx.ts` → `lib/build-tx.ts`; no platform fee), and simulates exactly those bytes, checking the simulated
+balances: you receive at least the worst case and nothing else leaves the wallet (Sell), or only the planned empty
+accounts close and all their rent returns (Reclaim). The server broadcasts only bytes that passed that simulation. The
+receipt is read back from the confirmed transaction and compared with the prediction.
+A simulated mainnet run of both through the deployed app, for public wallets, is in
+[`bench/app-sim/`](bench/app-sim/); the first signed ones are still to come.
 
 > Status: being built for the Superteam Long Tail hackathon (Consumer Apps). The day-0 probes are done: every data
 > source the app depends on was called live on Solana mainnet before any product code was written (K0 pass, K1 partial,
