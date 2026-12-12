@@ -1,0 +1,144 @@
+{
+  "tool": "scripts/app-sim.ts",
+  "base": "https://landed-slip.vercel.app",
+  "owner": "8KuvVbtMXVE29PdWgmQAA1A8VYQXabXvQFUazgF7sdrT",
+  "at": "2026-12-12T02:43:51.729Z",
+  "mode": "build + simulate through the app's routes; nothing signed or sent",
+  "build": {
+    "status": 200,
+    "ms": 1850,
+    "ok": true,
+    "tx": "<588 b64 chars>",
+    "blockhash": "ZBs7FhuS17fA9sXLjFqiPzyg4SEZYaYKCKiEPuEy5bk",
+    "lastValidBlockHeight": 458449085,
+    "builtAt": "2026-12-12T02:43:53.450Z",
+    "buildMs": 1190,
+    "bytes": 439,
+    "closesInput": true,
+    "closeSkipped": null,
+    "wrapAndUnwrapSol": false,
+    "expect": {
+      "kind": "sell",
+      "owner": "8KuvVbtMXVE29PdWgmQAA1A8VYQXabXvQFUazgF7sdrT",
+      "inputMint": "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK",
+      "maxDebit": "11064547654565",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "minOut": "1549957185",
+      "feeLamports": "5000",
+      "closesInput": "7dUEYqaJCxBNtfGHa5yA4FeRwaKycZm4BSG6saVvNAqA",
+      "outDecimals": 6,
+      "predictedOut": "1581588964",
+      "routeQuoteOut": "1581588964",
+      "outPriceUsd": 1.0009902129,
+      "priceFetchedAt": "2026-12-12T02:43:52.623Z"
+    },
+    "ticket": {
+      "exp": 1797043733451,
+      "mac": "jhTgDL11bgyyasATT5IHtdi3KYdhDU0ID8KkMMFsglI"
+    },
+    "sell": {
+      "symbol": "PEPE",
+      "mint": "F9CpWoyeBJfoRB8f2pBe2ZNPbPsEE76mWZWme3StsvHK",
+      "owner": "8KuvVbtMXVE29PdWgmQAA1A8VYQXabXvQFUazgF7sdrT",
+      "fraction": 1,
+      "amountInRaw": "11064547654565",
+      "decimals": 6,
+      "amountInUi": 11064547.654565,
+      "outputLabel": "USDC",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "outDecimals": 6,
+      "modelOutRaw": "1581588964",
+      "modelOutUi": 1581.5889643080386,
+      "routeOutRaw": "1581588964",
+      "minOutRaw": "1549957185",
+      "routeLabels": [
+        "Raydium"
+      ],
+      "usesModelPool": true,
+      "modelVsRoutePct": 0,
+      "routeFetchedAt": "2026-12-12T02:43:53.130Z",
+      "slippageBps": 200,
+      "claimUsd": 1686.1707084634215,
+      "netUsd": 1579.8321484448275,
+      "haircut": 0.06306495010390234,
+      "bucket": "thin",
+      "stuckReason": null,
+      "excludedReason": null,
+      "pool": {
+        "address": "4YcwqxR7eoH29rF2G7U9YmtzCt1n7tyHcywg3Emif85s",
+        "dex": "raydium",
+        "dexClass": "cpmm",
+        "reserveUsd": 53960.4458
+      },
+      "priceUsd": 0.000152394003,
+      "outPriceUsd": 1.0009902129,
+      "coingeckoFetchedAt": "2026-12-12T02:43:52.623Z"
+    }
+  },
+  "simulate": {
+    "status": 200,
+    "ms": 487,
+    "ok": true,
+    "kind": "sell",
+    "simulatedAt": "2026-12-12T02:43:54.231Z",
+    "slot": 480441508,
+    "preSlot": 480441507,
+    "unitsConsumed": 21370,
+    "feeLamports": "5000",
+    "simulation": {
+      "ok": true,
+      "outcome": {
+        "kind": "ok",
+        "plain": "Simulation passed"
+      },
+      "logsTail": [
+        "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 91 of 5710 compute units",
+        "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+        "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 21100 of 26091 compute units",
+        "Program return: JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 5CFFXgAAAAA=",
+        "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [1]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 120 of 4991 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success"
+      ]
+    },
+    "check": {
+      "name": "I2",
+      "ok": true,
+      "violations": [],
+      "debited": "11064547654565",
+      "received": "1581588964",
+      "minOut": "1549957185",
+      "rent": {
+        "locked": "0",
+        "returned": "2039280",
+        "created": [],
+        "closed": [
+          "7dUEYqaJCxBNtfGHa5yA4FeRwaKycZm4BSG6saVvNAqA"
+        ]
+      }
+    },
+    "simTicket": {
+      "exp": 1797043734231,
+      "mac": "05RNNl7QGq6QrL3miSXmn_YH4MKYq2JiACl06ff2zoU"
+    },
+    "message": "gAEABAds2ho7/hITCmVs25pnETWeEIah+FQbQ0tcCGQlw67GdGJ90uWp21VqEzKuL9hGksHUAc/xZb1OHczKWDbRsAKFtH94DvtwGHLOgrgrYY3Xyrv0f3vNMcbPKTEe5ptlnjsDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAAR51VvyMcBu7nTFbs5oFQf9sbLeo/SOUQKxzaJWvBOPBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKm0P/on9df2SnTAmx8pWHneSwmrNt/J3VFLMhqns4zl6Ag+3qlvRHmQ24pz1hGmNlmLKfMDvNyyD7dtlHpO/R5/AwMABQKBZgAABBIFAAECBAoEBgQLBQcMCAkBAgAj5RfLl3rjrSoBAAAAaWQAAaW7bioQCgAA5CFFXgAAAADIAAAFAwEAAAEJAXNEGCpSHECFQwbdf9rx0f/m/tzygbZhxSWAUIETnb3yA4yNigOHIB4="
+  },
+  "refusals": [
+    {
+      "case": "unsigned bytes",
+      "status": 403,
+      "plain": "The transaction is not signed by the wallet it was built for."
+    },
+    {
+      "case": "edited expectations",
+      "status": 403,
+      "plain": "This transaction was not built by this app, or its ticket expired. Refresh."
+    },
+    {
+      "case": "edited bytes",
+      "status": 403,
+      "plain": "This transaction was not built by this app, or its ticket expired. Refresh."
+    }
+  ]
+}
