@@ -59,7 +59,7 @@ const build = {
   sell: { symbol: "PEPE", mint: MINT, owner: OWNER, fraction: 0.5, amountInUi: 22129.1, decimals: 6, outputLabel: "USDC", outputMint: expectJson.outputMint, outDecimals: 6, modelOutRaw: "3358752", modelOutUi: 3.358752, routeOutRaw: "3358752", minOutRaw: "3291577", routeLabels: ["Raydium"], usesModelPool: true, modelVsRoutePct: 0, routeFetchedAt: "2026-12-12T00:00:00Z", slippageBps: 200, claimUsd: 3.4, netUsd: 3.35, haircut: 0.01, bucket: "sellable", pool: null, priceUsd: 0.00015, outPriceUsd: 1, coingeckoFetchedAt: "2026-12-12T00:00:00Z" },
 };
 const simFail = { ok: false, kind: "sell", slot: 1, unitsConsumed: 0, simulation: { ok: false, outcome: { kind: "generic", plain: "the price moved past your slippage limit since the quote; refresh the quote or raise the limit" }, logsTail: [] }, check: { name: "I2", ok: false, violations: ["received 0 < route minimum 3291577"] }, simTicket: null };
-const simPass = { ok: true, kind: "sell", slot: 480414079, unitsConsumed: 21253, simulation: { ok: true, outcome: { kind: "ok", plain: "Simulation passed" }, logsTail: [] }, check: { name: "I2", ok: true, violations: [], received: "3358752", minOut: "3291577", rent: { returned: "0", locked: "0" } }, simTicket: { exp: 2, mac: "s" } };
+const simPass = { ok: true, kind: "sell", slot: 480414079, unitsConsumed: 21253, simulation: { ok: true, outcome: { kind: "ok", plain: "Simulation passed" }, logsTail: [] }, check: { name: "I2", ok: true, violations: [], received: "3358752", minOut: "3291577", rent: { returned: "0", locked: "0" } }, simTicket: { exp: 2, mac: "s" }, message: T.message };
 const receipt = { signature: SIG, kind: "sell", owner: OWNER, outMint: expectJson.outputMint, outDecimals: 6, predictedOut: "3358752", routeQuoteOut: "3358752", routeMinOut: "3291577", landedOut: "3358752", landedOutUi: 3.358752, networkFeeLamports: 5000, ataRentLamports: 0, rent: { locked: "0", returned: "0", created: [], closed: [] }, fill: true, deltaPct: 0, routeDeltaPct: 0, usd: { outPriceUsd: 1, predicted: 3.358752, landed: 3.358752, priceFetchedAt: null }, slot: 2, time: "2026-12-12T00:01:00Z", err: null };
 
 let simResponse: unknown = simFail;
@@ -129,6 +129,20 @@ describe("Sell sheet — I3", () => {
     expect(send.body.simTicket).toEqual(simPass.simTicket);
     expect(send.body.message).toBe(T.message);
     expect(screen.getByText(/You send/).textContent).toMatch(/Expected to receive about 3\.3588 USDC\. Worst case 3\.2916 USDC/);
+  });
+});
+
+describe("Sell sheet — I3 identity (a2a r03: the guard compares the SERVER's simulated message, not the built one twice)", () => {
+  it("a passing simulation of OTHER bytes leaves Sign disabled and the wallet is never asked", async () => {
+    simResponse = { ...simPass, message: Buffer.from("other bytes").toString("base64") };
+    renderSheet();
+    const btn = await screen.findByRole("button", { name: /Sign and sell/ });
+    await waitFor(() => expect(calls.some((c) => c.url === "/api/simulate")).toBe(true));
+    await act(async () => new Promise((r) => setTimeout(r, 100))); // let the simulation result render
+    expect((btn as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => fireEvent.click(btn));
+    expect(wallet.signTransaction).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.url === "/api/send")).toBe(false);
   });
 });
 

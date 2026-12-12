@@ -34,11 +34,13 @@ export async function POST(req: Request) {
           simulatedAt: new Date().toISOString(),
           ms: Date.now() - t0,
           slot: sim.slot,
+        preSlot: sim.preSlot,
           unitsConsumed: sim.unitsConsumed,
           feeLamports: sim.feeLamports.toString(),
           simulation: { ok: sim.ok, outcome, logsTail: sim.logsTail },
           check: { name: "I2", ok: i2.ok, violations: i2.violations, debited: i2.debited, received: i2.received, minOut: i2.minOut, rent: i2.rent },
           simTicket: pass ? issue("sim", msg, expect) : null,
+        message: msg, // what was simulated, byte for byte (the browser checks it is what it hands the wallet)
         },
         { headers: noStore },
       );
@@ -53,11 +55,13 @@ export async function POST(req: Request) {
         simulatedAt: new Date().toISOString(),
         ms: Date.now() - t0,
         slot: sim.slot,
+        preSlot: sim.preSlot,
         unitsConsumed: sim.unitsConsumed,
         feeLamports: sim.feeLamports.toString(),
         simulation: { ok: sim.ok, outcome, logsTail: sim.logsTail },
         check: { name: "I1", ok: i1.ok, violations: i1.violations, closed: i1.closed.length, lamportsReturned: i1.lamportsReturned },
         simTicket: pass ? issue("sim", msg, expect) : null,
+        message: msg, // what was simulated, byte for byte (the browser checks it is what it hands the wallet)
       },
       { headers: noStore },
     );

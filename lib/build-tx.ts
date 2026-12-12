@@ -17,7 +17,7 @@ import {
   type MessageV0,
 } from "@solana/web3.js";
 import { createCloseAccountInstruction } from "@solana/spl-token";
-import { received, rentFlows, stateFromRaw, total, tokenTotal, isSol, type Snapshot, type RentFlows } from "./received";
+import { authorityViolations, received, rentFlows, stateFromRaw, total, tokenTotal, isSol, type Snapshot, type RentFlows } from "./received";
 import { assertNoPlatformFee, type JupInstruction, type JupQuote, type JupSwapInstructions } from "./jupiter";
 import { WSOL_MINT } from "./mints";
 
@@ -37,13 +37,14 @@ const toIx = (i: JupInstruction) =>
   });
 
 export async function loadLookupTables(conn: Connection, addresses: string[]): Promise<AddressLookupTableAccount[]> {
-  const out: AddressLookupTableAccount[] = [];
-  for (const a of addresses) {
-    const r = await conn.getAddressLookupTable(new PublicKey(a));
-    if (!r.value) throw new Error(`address lookup table ${a} not found`);
-    out.push(r.value);
-  }
-  return out;
+  // in parallel (a2a r03: one round trip per table, sequential, was paid on every build and every simulation)
+  return Promise.all(
+    addresses.map(async (a) => {
+      const r = await conn.getAddressLookupTable(new PublicKey(a));
+      if (!r.value) throw new Error(`address lookup table ${a} not found`);
+      return r.value;
+    }),
+  );
 }
 
 export interface BuiltTx {
@@ -189,19 +190,23 @@ export interface SimResult {
   unitsConsumed: number | null;
   snapshot: Snapshot;
   slot: number;
+  /** Slot of the pre-state read (the simulation's own slot is `slot`). */
+  preSlot: number;
   /** Lamports the fee payer was charged in the simulation: the deterministic max fee for this message. */
   feeLamports: bigint;
 }
 
 async function readAccounts(conn: Connection, addrs: string[]) {
   const out = new Map<string, ReturnType<typeof stateFromRaw>>();
+  const chunks: string[][] = [];
+  for (let i = 0; i < addrs.length; i += MULTI_MAX) chunks.push(addrs.slice(i, i + MULTI_MAX));
+  // chunks in parallel (RPC Fast caps getMultipleAccounts at 5 keys; ~8 chunks for a swap): one round trip, not eight
+  const rs = await Promise.all(chunks.map((chunk) => conn.getMultipleAccountsInfoAndContext(chunk.map((a) => new PublicKey(a)), "confirmed")));
   let slot = 0;
-  for (let i = 0; i < addrs.length; i += MULTI_MAX) {
-    const chunk = addrs.slice(i, i + MULTI_MAX);
-    const r = await conn.getMultipleAccountsInfoAndContext(chunk.map((a) => new PublicKey(a)), "confirmed");
+  rs.forEach((r, c) => {
     slot = Math.max(slot, r.context.slot);
-    r.value.forEach((info, j) => out.set(chunk[j], info ? stateFromRaw({ lamports: info.lamports, owner: info.owner.toBase58(), data: info.data }) : null));
-  }
+    r.value.forEach((info, j) => out.set(chunks[c][j], info ? stateFromRaw({ lamports: info.lamports, owner: info.owner.toBase58(), data: info.data }) : null));
+  });
   return { states: out, slot };
 }
 
@@ -239,6 +244,7 @@ export async function simulateWithSnapshot(
     unitsConsumed: sim.value.unitsConsumed ?? null,
     snapshot,
     slot: Math.max(pre.slot, sim.context.slot),
+    preSlot: pre.slot, // the pre-state read; kept apart so a skew between the read and the simulation stays visible
     feeLamports: maxFeeLamports(tx.message as MessageV0),
   };
 }
@@ -272,8 +278,14 @@ export interface I2Report {
 
 const s = (x: bigint) => x.toString();
 
+/** The most network fee any transaction of this app may charge: 0.005 SOL. Jupiter's instructions carried no priority
+ * fee on every recording (5,000 lamports); a wallet that raises the fee while signing is re-checked against this. */
+export const FEE_CEILING_LAMPORTS = BigInt(5_000_000);
+const feeOverCeiling = (fee: bigint) =>
+  fee > FEE_CEILING_LAMPORTS ? [`network fee ${fee} lamports is above this app's ceiling of ${FEE_CEILING_LAMPORTS} (0.005 SOL)`] : [];
+
 export function checkI2(snap: Snapshot, e: I2Expect): I2Report {
-  const v: string[] = [];
+  const v: string[] = [...feeOverCeiling(e.feeLamports)];
   const debited = tokenTotal(snap, "pre", e.owner, e.inputMint) - tokenTotal(snap, "post", e.owner, e.inputMint);
   if (debited > e.maxDebit) v.push(`input debited ${debited} > Δ ${e.maxDebit}`);
   if (debited <= BigInt(0)) v.push(`input not debited (${debited})`);
@@ -302,6 +314,8 @@ export function checkI2(snap: Snapshot, e: I2Expect): I2Report {
   }
   // the fee payer must survive (rent-exempt system account)
   if (!snap.post[e.owner]) v.push("fee payer account would be emptied");
+  // nothing hands the wallet away while leaving the balances intact (assign / approve / set-authority)
+  v.push(...authorityViolations(snap, e.owner));
   return {
     ok: v.length === 0,
     violations: v,
@@ -326,10 +340,11 @@ export interface I1Report {
 
 /** Exactly the planned accounts closed, all of their lamports back to the signer (Δtotal = −fee), no token moved. */
 export function checkCloses(snap: Snapshot, owner: string, planned: string[], feeLamports: bigint): I1Report {
-  const v: string[] = [];
+  const v: string[] = [...feeOverCeiling(feeLamports)];
   const want = new Set(planned);
   const rf: RentFlows = rentFlows(snap, owner);
   for (const c of rf.closed) if (!want.has(c)) v.push(`account ${c} closed but not planned`);
+  for (const c of rf.created) v.push(`account ${c} created during a reclaim`); // a reclaim only closes (a2a r03)
   for (const p of planned) {
     if (snap.post[p]) v.push(`planned account ${p} still open`);
     const pre = snap.pre[p];
@@ -343,6 +358,7 @@ export function checkCloses(snap: Snapshot, owner: string, planned: string[], fe
     const post = snap.post[a]?.token;
     if (pre && post && pre.amount !== post.amount) v.push(`token amount moved in ${a}`);
   }
+  v.push(...authorityViolations(snap, owner));
   const returned = planned.reduce((t, p) => t + (snap.pre[p]?.lamports ?? BigInt(0)), BigInt(0));
   return { ok: v.length === 0, violations: v, closed: rf.closed, lamportsReturned: s(returned), feeLamports: s(feeLamports) };
 }

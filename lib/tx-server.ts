@@ -1,6 +1,6 @@
 // Server helpers for the app's transaction routes (/api/sell/build, /api/reclaim/build, /api/simulate, /api/send,
 // /api/receipt). Transactions travel as base64; the browser never holds an RPC key.
-import { Connection, PublicKey, VersionedTransaction } from "@solana/web3.js";
+import { AddressLookupTableAccount, ComputeBudgetProgram, Connection, PublicKey, VersionedMessage, VersionedTransaction } from "@solana/web3.js";
 import { loadLookupTables, TX_MAX_BYTES } from "./build-tx";
 import type { I2Expect } from "./build-tx";
 import { parseAddress } from "./address";
@@ -74,4 +74,49 @@ export async function readJson(req: Request, max = 16_384): Promise<Record<strin
   } catch {
     return null;
   }
+}
+
+// ---------- a wallet that changes the message while signing (a2a r03) ----------
+
+/** Programs a wallet may ADD to a transaction this app built: compute budget (priority fee — bounded by the fee
+ * ceiling in I1/I2), Lighthouse assertions (they can only fail a transaction, never move funds) and memos. Any other
+ * added program could CPI with the signer's signature, so the changed transaction is refused. */
+export const LIGHTHOUSE_PROGRAM = "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95";
+export const MEMO_PROGRAMS = ["MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo"];
+const CB = ComputeBudgetProgram.programId.toBase58();
+export const WALLET_ADDABLE = new Set([CB, LIGHTHOUSE_PROGRAM, ...MEMO_PROGRAMS]);
+
+type Ix = { program: string; keys: string[]; data: string };
+function instructionsOf(msg: VersionedMessage, alts: AddressLookupTableAccount[]): Ix[] {
+  const keys = msg.getAccountKeys({ addressLookupTableAccounts: alts });
+  return msg.compiledInstructions.map((ix) => ({
+    program: keys.get(ix.programIdIndex)!.toBase58(),
+    keys: ix.accountKeyIndexes.map((i) => keys.get(i)!.toBase58()),
+    data: Buffer.from(ix.data).toString("base64"),
+  }));
+}
+const same = (a: Ix, b: Ix) => a.program === b.program && a.data === b.data && a.keys.length === b.keys.length && a.keys.every((k, i) => k === b.keys[i]);
+
+/**
+ * Every instruction this app built (compute budget aside) must still be there, unchanged and in order; anything the
+ * wallet added must be a WALLET_ADDABLE program. Returns the reason in plain words, or null when the change is allowed.
+ */
+export function walletChangeRefusal(built: VersionedMessage, builtAlts: AddressLookupTableAccount[], signed: VersionedMessage, signedAlts: AddressLookupTableAccount[]): string | null {
+  const want = instructionsOf(built, builtAlts).filter((x) => x.program !== CB);
+  const got = instructionsOf(signed, signedAlts);
+  let i = 0;
+  for (const g of got) {
+    if (i < want.length && same(g, want[i])) {
+      i++;
+      continue;
+    }
+    if (!WALLET_ADDABLE.has(g.program)) return `your wallet added an instruction for program ${g.program}, which this app does not allow`;
+  }
+  if (i < want.length) return `your wallet removed or changed an instruction this app built (${want[i].program})`;
+  return null;
+}
+
+export const builtMessageOf = (b64Message: string): VersionedMessage => VersionedMessage.deserialize(Buffer.from(b64Message, "base64"));
+export async function altsOfMessage(conn: Connection, msg: VersionedMessage) {
+  return loadLookupTables(conn, msg.addressTableLookups.map((l) => l.accountKey.toBase58()));
 }

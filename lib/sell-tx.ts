@@ -52,7 +52,18 @@ export async function buildSell(conn: Connection, pred: SellPrediction, o: { fra
   const wrapAndUnwrapSol = o.unwrap ?? defaultWrapAndUnwrap(a.outputMint, holdsWsol);
   const closeInput = o.fraction === 1 && !o.noClose ? { account: pred.holding.account, program: pred.holding.program } : undefined;
   const ixs = await swapInstructions(pred.quote, owner, { wrapAndUnwrapSol });
-  const built = await buildSwapTx(conn, { owner, quote: pred.quote, ixs, closeInput });
+  let built = await buildSwapTx(conn, { owner, quote: pred.quote, ixs, closeInput });
+  if (built.closesInput) {
+    // a2a r03: closeAccount fails on anything left in the account (Token-2022 withheld fees, a balance that moved), and
+    // that would revert the whole sale. Probe once; if the CLOSE is what fails, sell without it and leave it to Reclaim.
+    const probe = await conn.simulateTransaction(built.tx, { sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" });
+    const err = probe.value.err as { InstructionError?: [number, unknown] } | null;
+    const closeIndex = built.tx.message.compiledInstructions.length - 1;
+    if (err?.InstructionError && err.InstructionError[0] === closeIndex) {
+      built = await buildSwapTx(conn, { owner, quote: pred.quote, ixs, blockhash: { blockhash: built.blockhash, lastValidBlockHeight: built.lastValidBlockHeight } });
+      built.closeSkipped = `closing the emptied account would fail in this transaction (${JSON.stringify(err.InstructionError[1]).slice(0, 80)}); the sale goes ahead and the empty account is left to Reclaim`;
+    }
+  }
   const expect: I2Expect = {
     owner,
     inputMint: pred.mint,

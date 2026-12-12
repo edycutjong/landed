@@ -24,12 +24,19 @@ export interface TokenState {
   owner: string;
   amount: bigint;
   program: string;
+  /** Authorities that can move or close the account without the owner (decoded from RPC bytes; absent in old fixtures). */
+  delegate?: string | null;
+  delegatedAmount?: bigint;
+  closeAuthority?: string | null;
 }
 
 export interface AccountState {
   lamports: bigint;
   /** Present when the account is an initialized SPL Token / Token-2022 account. */
   token?: TokenState;
+  /** The program that owns the account and its data length (decoded from RPC bytes; absent in old fixtures). */
+  program?: string;
+  dataLen?: number;
 }
 
 /** Writable accounts of one transaction, before and after. `null` = the account does not exist (lamports 0). */
@@ -51,18 +58,57 @@ export function decodeTokenAccount(programOwner: string, data: Uint8Array): Toke
   if (programOwner === TOKEN_2022_PROGRAM && data.length > 165 && data[165] !== 2) return undefined;
   if (data[108] === 0) return undefined;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  // COption<Pubkey> = u32 tag + 32 bytes: delegate at 72, close authority at 129; delegated_amount u64 at 121
+  const opt = (at: number) => (view.getUint32(at, true) === 1 ? new PublicKey(data.subarray(at + 4, at + 36)).toBase58() : null);
   return {
     mint: new PublicKey(data.subarray(0, 32)).toBase58(),
     owner: new PublicKey(data.subarray(32, 64)).toBase58(),
     amount: view.getBigUint64(64, true),
     program: programOwner,
+    delegate: opt(72),
+    delegatedAmount: view.getBigUint64(121, true),
+    closeAuthority: opt(129),
   };
 }
 
 /** From an RPC account (`getMultipleAccountsInfo` or `simulateTransaction` with base64 accounts). */
 export function stateFromRaw(raw: { lamports: number | bigint; owner: string; data: Uint8Array } | null): AccountState | null {
   if (!raw || BigInt(raw.lamports) === BigInt(0)) return null;
-  return { lamports: BigInt(raw.lamports), token: decodeTokenAccount(raw.owner, raw.data) };
+  return { lamports: BigInt(raw.lamports), token: decodeTokenAccount(raw.owner, raw.data), program: raw.owner, dataLen: raw.data.length };
+}
+
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
+/**
+ * Authority changes the balance checks cannot see (a2a r03): a transaction can leave every balance intact and still
+ * hand the wallet away — `SystemProgram.assign` of the signer to another program, a token `Approve` (delegate), or a
+ * `SetAuthority` on a signer token account (owner or close authority). Compared on the simulated post-state of every
+ * writable account; a field missing on either side (old JSON fixtures) is not compared.
+ */
+export function authorityViolations(snap: Snapshot, owner: string): string[] {
+  const v: string[] = [];
+  const pre = snap.pre[owner];
+  const post = snap.post[owner];
+  if (post?.program !== undefined && post.program !== (pre?.program ?? SYSTEM_PROGRAM)) v.push(`signer account reassigned to program ${post.program}`);
+  if (post?.dataLen !== undefined && pre?.dataLen !== undefined && post.dataLen !== pre.dataLen) v.push(`signer account data resized ${pre.dataLen} → ${post.dataLen}`);
+  for (const a of snap.addresses) {
+    if (a === owner) continue;
+    const before = snap.pre[a]?.token;
+    const after = snap.post[a]?.token;
+    if (!after) continue; // closed or not a token account: balances and rent flows cover it
+    if (before?.owner === owner && after.owner !== owner) v.push(`signer token account ${a} handed to ${after.owner}`);
+    if (after.owner !== owner) continue;
+    if (after.delegate !== undefined && after.delegate !== null) {
+      const same = before?.owner === owner && before.delegate === after.delegate;
+      const grew = same && after.delegatedAmount !== undefined && before?.delegatedAmount !== undefined && after.delegatedAmount > before.delegatedAmount;
+      if (!same) v.push(`delegate ${after.delegate} set on signer token account ${a}`);
+      else if (grew) v.push(`delegate allowance raised on signer token account ${a}`);
+    }
+    if (after.closeAuthority !== undefined && after.closeAuthority !== null && after.closeAuthority !== owner) {
+      if (!(before?.owner === owner && before.closeAuthority === after.closeAuthority)) v.push(`close authority ${after.closeAuthority} set on signer token account ${a}`);
+    }
+  }
+  return v;
 }
 
 const lamportsOf = (s: AccountState | null | undefined) => s?.lamports ?? BigInt(0);
@@ -202,16 +248,37 @@ export function snapshotFromConfirmed(tx: ConfirmedTxLike): { snap: Snapshot; fe
 export function snapshotToJson(s: Snapshot) {
   const side = (st: Snapshot["pre"]) =>
     Object.fromEntries(
-      Object.entries(st).map(([k, v]) => [k, v && { lamports: v.lamports.toString(), token: v.token && { ...v.token, amount: v.token.amount.toString() } }]),
+      Object.entries(st).map(([k, v]) => [
+        k,
+        v && {
+          lamports: v.lamports.toString(),
+          token: v.token && { ...v.token, amount: v.token.amount.toString(), delegatedAmount: v.token.delegatedAmount?.toString() },
+          program: v.program,
+          dataLen: v.dataLen,
+        },
+      ]),
     );
   return { addresses: s.addresses, pre: side(s.pre), post: side(s.post) };
 }
 
-type JsonState = { lamports: string; token?: { mint: string; owner: string; amount: string; program: string } } | null;
+type JsonState = {
+  lamports: string;
+  token?: { mint: string; owner: string; amount: string; program: string; delegate?: string | null; delegatedAmount?: string; closeAuthority?: string | null };
+  program?: string;
+  dataLen?: number;
+} | null;
 export function snapshotFromJson(j: { addresses: string[]; pre: Record<string, JsonState>; post: Record<string, JsonState> }): Snapshot {
   const side = (st: Record<string, JsonState>) =>
     Object.fromEntries(
-      Object.entries(st).map(([k, v]) => [k, v && { lamports: BigInt(v.lamports), token: v.token && { ...v.token, amount: BigInt(v.token.amount) } }]),
+      Object.entries(st).map(([k, v]) => [
+        k,
+        v && {
+          lamports: BigInt(v.lamports),
+          token: v.token && { ...v.token, amount: BigInt(v.token.amount), delegatedAmount: v.token.delegatedAmount === undefined ? undefined : BigInt(v.token.delegatedAmount) },
+          program: v.program,
+          dataLen: v.dataLen,
+        },
+      ]),
     ) as Snapshot["pre"];
   return { addresses: j.addresses, pre: side(j.pre), post: side(j.post) };
 }

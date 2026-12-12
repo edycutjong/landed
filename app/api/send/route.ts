@@ -9,7 +9,7 @@ import { rpcConnection } from "@/lib/pool-fee-rpc";
 import { simulateReclaim, simulateSell } from "@/lib/sell-tx";
 import { classifySimulation } from "@/lib/sim-outcome";
 import { verify } from "@/lib/tx-ticket";
-import { altsOf, decodeTx, i2FromJson, messageB64, noStore, ownedBy, parseExpect, parseTicket, readJson } from "@/lib/tx-server";
+import { altsOf, altsOfMessage, builtMessageOf, decodeTx, i2FromJson, messageB64, noStore, ownedBy, parseExpect, parseTicket, readJson, walletChangeRefusal } from "@/lib/tx-server";
 
 export const maxDuration = 30;
 
@@ -31,8 +31,12 @@ export async function POST(req: Request) {
     if (!verify("sim", signed, expect, parseTicket(body?.simTicket)))
       return NextResponse.json({ ok: false, plain: "Refusing to send: these bytes have no passing simulation. Simulate first." }, { status: 409, headers: noStore });
   } else {
-    // the wallet altered the message (e.g. added its own instructions): simulate the signed bytes and re-check
+    // the wallet altered the message (e.g. a priority fee or Lighthouse assertions): only allowed additions, every built
+    // instruction intact, then the signed bytes are simulated and checked again (fee ceiling included)
     resimulated = true;
+    const built = builtMessageOf(original);
+    const refusal = walletChangeRefusal(built, await altsOfMessage(conn, built), tx.message, await altsOf(conn, tx));
+    if (refusal) return NextResponse.json({ ok: false, plain: `Refusing to send: ${refusal}.` }, { status: 409, headers: noStore });
     const r =
       expect.kind === "sell"
         ? await simulateSell(conn, tx, await altsOf(conn, tx), i2FromJson(expect), { replaceBlockhash: false }).then(({ sim, i2 }) => ({ sim, check: i2 }))
@@ -51,6 +55,8 @@ export async function POST(req: Request) {
     await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 5 });
   } catch (e) {
     const m = (e as Error).message;
+    if (/blockhash not found|block height exceeded/i.test(m))
+      return NextResponse.json({ ok: false, signature, plain: "This transaction expired before it reached the network (its blockhash is too old). Nothing was spent: build and sign it again." }, { status: 409, headers: noStore });
     return NextResponse.json({ ok: false, signature, plain: `The network refused the transaction before it was sent: ${m.slice(0, 300)}` }, { status: 502, headers: noStore });
   }
   return NextResponse.json({ ok: true, signature, resimulated, sentAt: new Date().toISOString() }, { headers: noStore });

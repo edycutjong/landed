@@ -38,15 +38,22 @@ export interface ReclaimExpectJson {
 
 export type ExpectJson = SellExpectJson | ReclaimExpectJson;
 
-/** Tickets expire with the blockhash they were built on (~60–90 s); this bound keeps old tickets useless anyway. */
+/** A ticket outlives its blockhash (~60–90 s) so a slow wallet prompt still reaches /api/send, which then reports an
+ * expired blockhash in plain words; past 5 minutes the ticket itself is refused. */
 export const TICKET_TTL_MS = 5 * 60 * 1000;
 
-let devSecret: string | null = null;
-function secret(): string {
+let devSecret: Buffer | null = null;
+let derived: { from: string; key: Buffer } | null = null;
+/** The MAC key: its own purpose-bound key derived from LANDED_TICKET_SECRET (or the cache salt), never the salt itself. */
+function secret(): Buffer {
   const s = process.env.LANDED_TICKET_SECRET ?? process.env.LANDED_KEY_SALT;
-  if (s) return s;
-  if (process.env.VERCEL_ENV === "production") throw new Error("LANDED_KEY_SALT is not set: refusing to issue transaction tickets");
-  devSecret ??= randomBytes(32).toString("hex"); // local dev: per-process secret (tickets die with the process)
+  if (s) {
+    if (derived?.from !== s) derived = { from: s, key: createHmac("sha256", s).update("landed-tx-ticket-key-v1").digest() };
+    return derived.key;
+  }
+  // any Vercel deployment (production or preview) runs on several isolates: a per-process secret would 403 at random
+  if (process.env.VERCEL) throw new Error("LANDED_KEY_SALT is not set: refusing to issue transaction tickets");
+  devSecret ??= randomBytes(32); // local dev: per-process secret (tickets die with the process)
   return devSecret;
 }
 

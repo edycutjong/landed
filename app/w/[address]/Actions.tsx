@@ -75,6 +75,8 @@ type ReclaimBuild =
       closableLamports: number;
       chosen: number;
       chosenLamports: number;
+      batched: number;
+      batchedLamports: string;
       remaining: number;
       leftAlone: Array<{ account: string; mint: string; lamports: number; reason: string }>;
       leftAloneByReason: Record<string, number>;
@@ -95,6 +97,8 @@ type SimResp = {
   simulation?: { ok: boolean; outcome: SimulationOutcome & { plain: string }; logsTail: string[] };
   check?: { name: "I1" | "I2"; ok: boolean; violations: string[]; received?: string; minOut?: string; debited?: string; rent?: { returned: string; locked: string }; lamportsReturned?: string; closed?: number };
   simTicket?: Ticket | null;
+  /** the exact message bytes the server simulated (base64): the I3 identity guard compares it with what will be signed */
+  message?: string;
 };
 export type ReceiptJson = {
   signature: string;
@@ -371,7 +375,7 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
   const verdict = canSign({
     gate: ctx.gate,
     messageB64: b?.ok ? b.message : null,
-    sim: b?.ok && sim?.ok !== undefined ? { messageB64: b.message, ok: !!sim.simulation?.ok, checkOk: !!sim.check?.ok } : null,
+    sim: b?.ok && sim?.ok !== undefined ? { messageB64: sim.message ?? "", ok: !!sim.simulation?.ok, checkOk: !!sim.check?.ok } : null,
     expiresAt,
     busy: phase !== "ready",
   });
@@ -450,7 +454,11 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
           . Only {s.symbol} leaves your wallet, plus a network fee of at most <span className="num">{sol(Number(sim.feeLamports ?? 0), 6)} SOL</span>.
         </p>
       ) : null}
-      {b?.ok && b.closeSkipped ? <p className="hint">The emptied token account stays open (it did not fit in this transaction); Reclaim can close it later.</p> : null}
+      {b?.ok && b.closeSkipped ? (
+        <p className="hint">
+          The emptied token account stays open ({b.closeSkipped.startsWith("closing") ? "closing it in the same transaction would fail" : "it did not fit in this transaction"}); Reclaim can close it later.
+        </p>
+      ) : null}
 
       <StepsWrap done={!!rc}>
       <Steps
@@ -470,7 +478,7 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
           {
             k: "Safety check on the simulated balances",
             s: !sim ? (phase === "sim" ? "run" : "todo") : sim.check?.ok ? "ok" : "fail",
-            v: sim?.check?.ok ? `you receive ${amount(received)} ${outL}, at least the worst case; nothing else leaves` : sim?.check ? sim.check.violations.join("; ") : null,
+            v: sim?.check?.ok ? `you receive ${amount(received)} ${outL}, at least the worst case; no other token leaves and nothing is handed over` : sim?.check ? sim.check.violations.join("; ") : null,
           },
         ]}
       />
@@ -656,7 +664,7 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
       </p>
       {b.remaining > 0 ? (
         <p className="hint">
-          This round takes the {b.chosen} with the largest deposits of {b.closable} closable. After these land, Reclaim again for the next {Math.min(RECLAIM_APP_MAX, b.remaining)}.
+          This round takes the {b.batched} with the largest deposits of {b.closable} closable{b.batched < b.chosen ? ` (${b.chosen - b.batched} refused in simulation, left open)` : ""}. After these land, Reclaim again for the next {Math.min(RECLAIM_APP_MAX, b.remaining)}.
         </p>
       ) : null}
       <p className="hint">
@@ -693,7 +701,7 @@ function ReclaimRun({ preview, ctx, addReceipt, refresh }: ReclaimProps & { refr
         {b.batches.map((x, i) => {
           const s = sims[i];
           const d = done[i];
-          const v = canSign({ gate: ctx.gate, messageB64: x.message, sim: s ? { messageB64: x.message, ok: !!s.simulation?.ok, checkOk: !!s.check?.ok } : null, expiresAt, busy: busy !== null });
+          const v = canSign({ gate: ctx.gate, messageB64: x.message, sim: s ? { messageB64: s.message ?? "", ok: !!s.simulation?.ok, checkOk: !!s.check?.ok } : null, expiresAt, busy: busy !== null });
           return (
             <li key={i} className="batch">
               <span className="batch-k">
