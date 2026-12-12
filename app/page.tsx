@@ -18,6 +18,13 @@ export default function Home() {
           </h1>
           <p className="lede">A price times your balance is not what a sale pays. This shows what you would get.</p>
           <PasteForm />
+          <p className="hint">
+            No Solana wallet? You don&rsquo;t need one to look: paste any public address, or try one below. Selling asks for your own wallet app
+            (Phantom, Solflare or Backpack).
+          </p>
+          <noscript>
+            <p className="noscript">Scanning needs JavaScript: live prices, pools and quotes are fetched by your browser. The method and numbers are on <a href="/proof">Proof</a>.</p>
+          </noscript>
           <div className="tries" id="try">
             <h2>Try a wallet</h2>
             <ul className="try-list">

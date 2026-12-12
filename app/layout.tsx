@@ -1,38 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import { Anonymous_Pro, Coustard, IBM_Plex_Sans_Condensed } from "next/font/google";
 import "./globals.css";
+import { AUTHOR, OG_DESCRIPTION, OG_IMAGE, SITE, openGraph } from "@/lib/site-meta";
 
 const display = Coustard({ variable: "--font-coustard", weight: ["400", "900"], subsets: ["latin"], display: "swap" });
 const body = IBM_Plex_Sans_Condensed({ variable: "--font-plex", weight: ["400", "500", "600", "700"], subsets: ["latin"], display: "swap" });
 const data = Anonymous_Pro({ variable: "--font-anon", weight: ["400", "700"], subsets: ["latin"], display: "swap" });
 
-const SITE = "https://landed-slip.vercel.app";
 const DESCRIPTION =
   "Paste a Solana wallet. CoinGecko's price times your balance is struck through; stamped beneath it is what selling into the token's own pool would actually land.";
-// The share card shows a real slip read off this app (bench/slip-figures-20261212T043138Z.json); ?v= busts unfurl caches when it changes.
-const OG_IMAGE = {
-  url: "/og-image.png?v=20261212c",
-  width: 1200,
-  height: 630,
-  alt: "Landed appraisal slip for a real wallet: CoinGecko prices it at $3,005.84, struck; stamped beneath, about $2,773.41 would land; −$232.43 never reaches you.",
-};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Landed — what a sale would actually land",
   description: DESCRIPTION,
   applicationName: "Landed",
-  openGraph: {
-    type: "website",
-    siteName: "Landed",
-    title: "Landed — what a sale would actually land",
-    description: "Paste a Solana wallet: CoinGecko's price × balance, struck; what each token's own pool would pay, stamped, and checked against a live Jupiter quote.",
-    images: [OG_IMAGE],
-  },
+  authors: [AUTHOR],
+  creator: AUTHOR.name,
+  openGraph: openGraph("/", "Landed — what a sale would actually land"),
   twitter: {
     card: "summary_large_image",
     title: "Landed — what a sale would actually land",
-    description: "Paste a Solana wallet: CoinGecko's price × balance, struck; what each token's own pool would pay, stamped.",
+    description: OG_DESCRIPTION,
     images: [OG_IMAGE],
   },
 };

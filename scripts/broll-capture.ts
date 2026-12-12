@@ -233,7 +233,7 @@ async function main() {
     // still unvisited, so its stamp animates in full.
     if (warm) {
       // warm cache: the take's slip then paints the deepened scan at once (no mid-reveal refinement) and says
-      // "(cached, ≤ 10 min old)" from its first frame; the pill shows the warm request time
+      // "(reused: scanned under 10 min ago)" from its first frame; the pill shows the warm request time
       for (const api of ["scan", "deepen"]) {
         const r = await ctx.request.get(`${base}/api/${api}?address=${wallet}`, { timeout: 120_000 });
         mark(`warm-${api}`, { status: r.status() });

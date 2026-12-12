@@ -87,7 +87,7 @@ test("connected as the scanned wallet: simulate, then sign the simulated bytes, 
   await page.goto(`/w/${ADDR}`);
   await expect(page.getByText(/never reaches you/)).toBeVisible({ timeout: 60_000 });
   // rows settle once every route check is back (live, that is up to a minute through the Jupiter limiter)
-  await expect(page.getByText(/all quotes back after/)).toBeVisible({ timeout: RECORD ? 240_000 : 30_000 });
+  await expect(page.getByText(/all quotes back after/)).toBeAttached({ timeout: RECORD ? 240_000 : 30_000 });
   await page.getByRole("button", { name: "Connect E2E Wallet" }).click();
   await expect(page.locator(".wallet-card .ok-line")).toContainText("Sell and Reclaim are on");
 

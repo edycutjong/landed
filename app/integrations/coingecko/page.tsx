@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/site-meta";
 import { Attribution } from "../../_components/Attribution";
 import { Masthead } from "../../_components/Masthead";
 import data from "@/lib/proof-data.json";
 
 export const metadata: Metadata = {
+  openGraph: openGraph("/integrations/coingecko", "How Landed uses CoinGecko · Landed", "Every CoinGecko endpoint Landed calls, what each one is for, and what the day-0 probe found on Solana."),
   title: "How Landed uses CoinGecko · Landed",
   description: "Every CoinGecko endpoint Landed calls, what each one is for, what the day-0 probe found on Solana, and what a route quote alone could not do.",
 };

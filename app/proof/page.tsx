@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/site-meta";
 import { Attribution } from "../_components/Attribution";
 import { Masthead } from "../_components/Masthead";
 import { ScanCounter } from "../_components/ScanCounter";
@@ -8,6 +9,7 @@ import { explorerUrl, loadReceipts, receiptsDir } from "@/lib/proof-receipts";
 import { pct, short, signedPct, usd, utc } from "@/lib/format";
 
 export const metadata: Metadata = {
+  openGraph: openGraph("/proof", "Proof · Landed", "The accuracy test behind Landed's figure: 174 of 200 within 10%, every miss, every real transaction, from committed files."),
   title: "Proof · Landed",
   description: "The accuracy test, the per-DEX-class verdicts, the error spread and every real transaction behind Landed's figure. All of it is read from committed files.",
 };

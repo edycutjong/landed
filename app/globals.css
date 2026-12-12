@@ -524,7 +524,7 @@ a:hover {
   margin-bottom: -2px;
 }
 .stamp.slam {
-  animation: slam 300ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation: slam 300ms linear both;
 }
 .stamp.repress {
   animation: repress 120ms var(--ease-out) 1;
@@ -588,6 +588,8 @@ a:hover {
 .ledger a {
   text-decoration-color: var(--rule);
 }
+.excl h2,
+.gap h2,
 .excl h3,
 .gap h3 {
   font-family: var(--font-body);
@@ -1003,20 +1005,6 @@ input[type="range"]:active::-webkit-slider-thumb {
     transform: scaleX(1);
   }
 }
-@keyframes slam {
-  0% {
-    opacity: 0;
-    transform: rotate(-7deg) scale(1.9);
-  }
-  62% {
-    opacity: 1;
-    transform: rotate(-1.4deg) scale(0.965);
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(-2deg) scale(1);
-  }
-}
 @keyframes repress {
   from {
     transform: rotate(-2deg) scale(1.04);
@@ -1187,6 +1175,8 @@ input[type="range"]:active::-webkit-slider-thumb {
 .ladder {
   margin-top: 12px;
 }
+.bites h2,
+.ladder h2,
 .bites h3,
 .ladder h3 {
   font-family: var(--font-body);
@@ -1669,7 +1659,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   transform: rotate(-3deg);
   filter: url(#ink);
   mix-blend-mode: multiply;
-  animation: slam-small 320ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation: slam-small 320ms linear both;
 }
 .rcpt-stamp small {
   display: block;
@@ -1765,10 +1755,12 @@ input[type="range"]:active::-webkit-slider-thumb {
   0% {
     opacity: 0;
     transform: rotate(-9deg) scale(2.1);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   62% {
     opacity: 1;
     transform: rotate(-2.4deg) scale(0.96);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
   100% {
     opacity: 1;
@@ -2030,7 +2022,8 @@ input[type="range"]:active::-webkit-slider-thumb {
 .pf-callout {
   margin: 16px 0 0;
   padding: 14px 16px;
-  border-left: 4px solid var(--after);
+  border: 1px solid var(--rule);
+  border-top: 1.5px solid var(--ink);
   background: var(--paper);
   max-width: 46em;
 }
@@ -2181,4 +2174,206 @@ input[type="range"]:active::-webkit-slider-thumb {
   .pf-table th.pf-ep {
     min-width: 17em;
   }
+}
+
+/* ───────────── P4 polish (2026-12-12) ───────────── */
+/* the stamp drops (ease-in), hits the paper at 62% (the squash), settles (expo-out): a press, not a bounce */
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.9);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  62% {
+    opacity: 1;
+    transform: rotate(-1.4deg) scale(0.965);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+/* mobile nav: four links on one line at 375 px */
+@media (max-width: 479px) {
+  .masthead {
+    gap: 10px;
+  }
+  .masthead nav {
+    flex-wrap: nowrap;
+    gap: 2px 12px;
+    font-size: 14px;
+  }
+}
+
+/* token rows below 720 px: symbol left, what lands right, the struck price under it, the reason on its own line */
+@media (max-width: 719px) {
+  .row > details > summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "tok lands" "tok claim" "why why";
+    align-items: baseline;
+    row-gap: 2px;
+  }
+  .row .tok {
+    grid-area: tok;
+  }
+  .row .cell-lands {
+    grid-area: lands;
+    white-space: nowrap;
+  }
+  .row .cell-claim {
+    grid-area: claim;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .row .cell-why {
+    grid-area: why;
+    text-align: left;
+    margin-top: 2px;
+  }
+  .row .cell-why .badge {
+    white-space: normal;
+  }
+}
+/* a row opens: a drawn chevron says so (out of grid flow) */
+.row > details > summary {
+  position: relative;
+  padding-right: 26px;
+}
+.row > details > summary::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 21px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.row > details > summary:hover::after {
+  border-color: var(--ink);
+}
+.row > details[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+/* "How sure is this?" fold under the band */
+.howsure {
+  margin: 6px 0 4px;
+  font-size: 15px;
+}
+.howsure > summary {
+  cursor: pointer;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  width: fit-content;
+  transition: color 140ms var(--ease-out);
+}
+.howsure > summary:hover {
+  color: var(--ink);
+}
+.howsure > p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+/* rail: "This scan" folds the dev-facing facts */
+.scan-facts .num {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.scan-more {
+  font-size: 15px;
+}
+.scan-more > summary {
+  cursor: pointer;
+  color: var(--muted);
+  padding: 6px 0;
+  transition: color 140ms var(--ease-out);
+}
+.scan-more > summary:hover {
+  color: var(--ink);
+}
+.endpoints {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+/* home: the no-wallet line, the no-JS note, and the blank slip on phones too */
+.home .hint {
+  margin: 10px 0 0;
+  max-width: 36em;
+  font-size: 15px;
+}
+.noscript {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-top: 1.5px solid var(--ink);
+  background: var(--paper);
+  max-width: 46em;
+}
+@media (max-width: 979px) {
+  .specimen {
+    display: grid;
+    margin: 30px auto 0;
+    max-width: 420px;
+  }
+}
+
+/* CLS: while the scan is out, the slip holds a screen's height so nothing below it is in view to be pushed */
+.slip[aria-busy="true"] .slip-main {
+  min-height: calc(100svh - 120px);
+}
+.loss .nb {
+  white-space: nowrap;
+}
+
+/* interaction-qa: every control answers the pointer */
+.masthead .brand {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 160ms var(--ease-out);
+}
+.masthead .brand:hover {
+  text-decoration-color: var(--ink);
+}
+.field {
+  transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.field:hover {
+  border-color: var(--ink);
+}
+.linkish {
+  transition: color 140ms var(--ease-out), text-decoration-color 140ms var(--ease-out);
+}
+.linkish:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+.more > summary {
+  transition: background-color 140ms var(--ease-out);
+}
+.more > summary:hover {
+  background: rgba(205, 191, 159, 0.22);
+}
+.pf a,
+.pf-table a {
+  transition: color 140ms var(--ease-out), text-decoration-color 140ms var(--ease-out);
+}
+.pf a:hover,
+.pf-table a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
 }

@@ -38,7 +38,7 @@ export function PasteForm() {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="a base58 wallet address"
+          placeholder="paste any Solana wallet address"
           value={value}
           aria-invalid={!!error}
           aria-describedby="addr-err"

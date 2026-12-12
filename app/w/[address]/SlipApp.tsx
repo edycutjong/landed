@@ -11,6 +11,7 @@ import { amount, pct, short, signedPct, sol, usd, utc } from "@/lib/format";
 import { ROUTE_DISAGREE } from "@/lib/exit-model";
 import { sellable as canSellRow } from "@/lib/action-gate";
 import { SCAN_CAP } from "@/lib/normalize";
+import { mergeDeepened } from "@/lib/merge-deepen";
 import type { EmptyAccount, MeterEntry, Quote, Scan } from "@/lib/types";
 
 type ScanResp = { scan: Scan; solPriceUsd: number | null; serverMs: number };
@@ -36,6 +37,8 @@ const subscribeRM = (f: () => void) => {
 function useReducedMotion() {
   return useSyncExternalStore(subscribeRM, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
 }
+
+const HOLD_MS = 900;
 
 export function SlipApp({ address }: { address: string }) {
   const t0 = useRef<number>(0);
@@ -73,13 +76,23 @@ export function SlipApp({ address }: { address: string }) {
     };
   }, [address]);
 
-  // time-to-slip: the first frame with a figure on it
-  useEffect(() => {
-    if (scanResp && paintMs === null) requestAnimationFrame(() => setPaintMs(Math.round(performance.now() - t0.current)));
-  }, [scanResp, paintMs]);
-
-  // 2. after the paint: step 2 (deeper pools) and step 8 (token accounts), in parallel; never delays the stamp
+  // 2. after the scan answers: step 2 (deeper pools) and step 8 (token accounts), in parallel
   const painted = !!scanResp;
+
+  // The reveal waits for step 2 (at most HOLD_MS): on a fresh scan step 2 lands ~0.6 s after the scan and refines the
+  // figure (e.g. 20 -> 19 tokens), which used to re-type the claim mid-reveal. A later refinement re-presses the stamp.
+  const [holdOver, setHoldOver] = useState(false);
+  useEffect(() => {
+    if (!painted) return;
+    const id = setTimeout(() => setHoldOver(true), HOLD_MS);
+    return () => clearTimeout(id);
+  }, [painted]);
+  const revealed = painted && (deepen !== "pending" || holdOver);
+
+  // time-to-slip: the first frame with a figure on it (the reveal starts)
+  useEffect(() => {
+    if (revealed && paintMs === null) requestAnimationFrame(() => setPaintMs(Math.round(performance.now() - t0.current)));
+  }, [revealed, paintMs]);
   useEffect(() => {
     if (!painted) return;
     let dead = false;
@@ -88,7 +101,7 @@ export function SlipApp({ address }: { address: string }) {
         const body = await r.json();
         if (dead) return;
         if (!r.ok || !body.scan) return setDeepen("failed");
-        setScanResp((prev) => (prev ? { ...prev, scan: body.scan } : prev));
+        setScanResp((prev) => (prev ? { ...prev, scan: mergeDeepened(prev.scan, body.scan) } : prev));
         setDeepen(body.scan.deepened ? "done" : "failed");
       })
       .catch(() => !dead && setDeepen("failed"));
@@ -212,19 +225,19 @@ export function SlipApp({ address }: { address: string }) {
   return (
     <div className="result">
       <div>
-        <SlipCard address={address} scan={scan} view={view} fraction={fraction} acct={acct} acctErr={acctErr} ladder={ladder} />
-        {view && scan ? (
+        <SlipCard address={address} scan={revealed ? scan : null} view={revealed ? view : null} fraction={fraction} acct={acct} acctErr={acctErr} ladder={revealed ? ladder : null} />
+        {revealed && view && scan ? (
           <Buckets view={view} scan={scan} pending={pending} fraction={fraction} address={address} acct={acct} acctErr={acctErr} />
         ) : null}
         <footer className="footer">
-          <Attribution fetchedAt={scan ? utc(scan.fetchedAt) : undefined} endpoint="/onchain/wallets/{address}/balances · tokens/multi · pools/multi" />
+          <Attribution fetchedAt={revealed && scan ? utc(scan.fetchedAt) : undefined} />
           <span>Routes checked with Jupiter quotes; token accounts read from Solana mainnet RPC.</span>
         </footer>
       </div>
       <Rail
         address={address}
-        scan={scan}
-        view={view}
+        scan={revealed ? scan : null}
+        view={revealed ? view : null}
         fraction={fraction}
         setFraction={setFraction}
         acct={acct}
@@ -247,7 +260,7 @@ function SlipHead({ address, fetchedAt, cached }: { address: string; fetchedAt: 
         <span className="muted">wallet</span> <span className="data">{short(address, 5)}</span> <CopyButton text={address} label="Copy wallet address" />
         <span className="muted"> · priced </span>
         <span className="data">{fetchedAt ? utc(fetchedAt) : "now…"}</span>
-        {cached ? <span className="muted"> (cached, ≤ 10 min old)</span> : null}
+        {cached ? <span className="muted"> (reused: scanned under 10 min ago)</span> : null}
       </p>
     </div>
   );
@@ -357,9 +370,9 @@ function SlipCard(props: {
             {s ? shownClaim : ""}
             {!s || stageEff === 1 ? <span className="caret" aria-hidden="true" /> : null}
           </p>
-          {s ? <p className="claim-note">price × balance holds for a tiny sale; selling all of it moves the price.</p> : null}
+          {s ? <p className="claim-note">CoinGecko&rsquo;s price × your balance: true for a tiny sale, but selling it all moves the price.</p> : null}
 
-          <span className="slip-label">About this would land</span>
+          <span className="slip-label">CoinGecko&rsquo;s pool data says about this would land</span>
           <div className="stamp-zone" aria-live="polite">
             {!s ? (
               <p className="counting">
@@ -379,7 +392,7 @@ function SlipCard(props: {
           </div>
           {s && !exitOnly && claim > 0 ? (
             <p className="loss">
-              <span className="num">−{usd(claim - lands)}</span> never reaches you <span className="loss-note">{pct(haircut)} of CoinGecko&rsquo;s figure</span>
+              <span className="num">−{usd(claim - lands)}</span> <span className="nb">never reaches you</span> <span className="loss-note">{pct(haircut)} of CoinGecko&rsquo;s figure</span>
             </p>
           ) : null}
           {exitOnly ? (
@@ -390,7 +403,6 @@ function SlipCard(props: {
                 <p className="band">
                   likely between {usd(band.lo)} and {usd(band.hi)}
                 </p>
-                <p className="band-sub">error band from the probe test against live quotes, scored out of sample on holdout wallets, {band.benchDate}</p>
               </>
             ) : band.label === "bench error range" ? (
               <p className="band">
@@ -403,13 +415,21 @@ function SlipCard(props: {
             )
           ) : null}
           {s ? (
+            <details className="howsure">
+              <summary>How sure is this, and how does it add up?</summary>
+              {band && !exitOnly ? (
+                <p>
+                  The range is the model&rsquo;s own measured error: we checked it against live Jupiter quotes on wallets it was never
+                  tuned on{band.benchDate ? ` (${band.benchDate})` : ""}. Method, misses and raw numbers: <Link href="/proof">Proof</Link>.
+                </p>
+              ) : null}
             <p className="slip-total">
               {(() => {
                 const landed = scope === "longtail" && lt && lt.n > 0 ? s.landedAlready.usd : 0;
                 const notIn = s.totalScannedClaimUsd - claim - landed;
                 return (
                   <>
-                    Reconciles to CoinGecko&rsquo;s {fraction < 1 ? `${Math.round(fraction * 100)}% ` : ""}wallet figure: <span className="num">{usd(claim)}</span> appraised
+                    It adds up to CoinGecko&rsquo;s {fraction < 1 ? `${Math.round(fraction * 100)}% ` : ""}wallet figure: <span className="num">{usd(claim)}</span> appraised
                     {landed > 0 ? (
                       <>
                         {" "}+ <span className="num">{usd(landed)}</span> SOL/USDC/USDT already landed
@@ -421,6 +441,7 @@ function SlipCard(props: {
                 );
               })()}
             </p>
+            </details>
           ) : null}
           {view && !exitOnly ? <Bites rows={view.rows} /> : null}
           {ladder && !exitOnly && lt && lt.n > 0 ? <Ladder ladder={ladder} scope={scope} /> : null}
@@ -435,7 +456,7 @@ function SlipCard(props: {
 
           {s ? (
             <section className="gap" aria-label="Where the gap goes">
-              <h3>Where the {usd(s.gapUsd)} goes</h3>
+              <h2>Where the {usd(s.gapUsd)} goes</h2>
               <ul className="ledger">
                 <li>
                   <span>price gap before you sell any (CoinGecko vs where it trades, incl. the trading fee)</span>
@@ -457,7 +478,7 @@ function SlipCard(props: {
               </ul>
               {exclusions.length ? (
                 <div className="excl" id="not-in">
-                  <h3>Not in the number</h3>
+                  <h2>Not in the number</h2>
                   <ul className="ledger">
                     {exclusions.map((l) => (
                       <li key={l.key}>
@@ -490,7 +511,7 @@ function SlipCard(props: {
               <StubItem k="lands" v={landsStr} />
               <StubItem k="priced" v={scan ? utc(scan.fetchedAt).slice(11, 16) + " UTC" : "—"} />
               <StubSale />
-              <CopyButton text={share} label="Copy a link to this slip">
+              <CopyButton text={share} label="Copy link to this slip">
                 copy link
               </CopyButton>
             </>
@@ -512,7 +533,7 @@ function Bites({ rows }: { rows: Row[] }) {
   if (!bites.length) return null;
   return (
     <section className="bites" aria-label="Biggest losses">
-      <h3>Biggest bites</h3>
+      <h2>Biggest bites</h2>
       <ul className="ledger">
         {bites.map(({ pos, a }) => (
           <li key={pos.mint}>
@@ -536,7 +557,7 @@ function Bites({ rows }: { rows: Row[] }) {
 function Ladder({ ladder, scope }: { ladder: { f: number; v: SlipView }[]; scope: "longtail" | "wallet" }) {
   return (
     <section className="ladder" aria-label="Loss by how much you sell">
-      <h3>The more you sell, the more it costs</h3>
+      <h2>The more you sell, the more it costs</h2>
       <p className="claim-note">same tokens, same pools, selling part of each one (pool maths; no extra quotes)</p>
       <ol>
         {ladder.map(({ f, v }) => {
@@ -598,7 +619,7 @@ const BADGE = (r: Row, pending: Set<string>, fraction: number): { text: string; 
   if (a.routeBadge === "route-checked") {
     if (a.errorVsQuote !== undefined && a.errorVsQuote !== null) {
       const ok = Math.abs(a.errorVsQuote) <= ROUTE_DISAGREE;
-      const t = ok ? `live quote agrees within ${pct(Math.abs(a.errorVsQuote))}` : `live quote differs by ${pct(Math.abs(a.errorVsQuote))}`;
+      const t = ok ? (Math.abs(a.errorVsQuote) < 0.0005 ? "matches the live quote" : `live quote within ${pct(Math.abs(a.errorVsQuote))}`) : `live quote differs by ${pct(Math.abs(a.errorVsQuote))}`;
       return { text: fraction < 1 ? `${t} (checked at 100%)` : t, cls: ok ? "ok" : "" };
     }
     return { text: "checked against a live quote", cls: "ok" };
@@ -652,8 +673,8 @@ function Buckets({ view, scan, pending, fraction, address, acct, acctErr }: { vi
   const gate = `Watch-only: connect ${short(address)} to act`;
   return (
     <div className="buckets">
-      <Bucket id="b-sellable" title="Sells fine" count={landed.length + sellable.length} sum={s.landedAlready.usd + s.buckets.sellable.claimUsd} note="Loses 5% or less. SOL, USDC and USDT are already landed." rows={[...landed, ...sellable]} {...{ pending, fraction, scan, gate }} />
-      <Bucket id="b-thin" title="Sells for less" count={thin.length} sum={s.buckets.thin.claimUsd} note="Every row says what it loses against CoinGecko's price." rows={thin} {...{ pending, fraction, scan, gate }} />
+      <Bucket id="b-sellable" title="Sells fine" count={landed.length + sellable.length} sum={s.landedAlready.usd + s.buckets.sellable.claimUsd} note="Loses 5% or less. SOL, USDC and USDT are already landed. Open any row to see its pool and sell it." rows={[...landed, ...sellable]} {...{ pending, fraction, scan, gate }} />
+      <Bucket id="b-thin" title="Sells for less" count={thin.length} sum={s.buckets.thin.claimUsd} note="Every row says what it loses against CoinGecko's price. Open a row to see its pool and sell it." rows={thin} {...{ pending, fraction, scan, gate }} />
       <Bucket id="b-stuck" title="Can't be sold" count={stuck.length} sum={s.buckets.stuck.claimUsd} note="By mechanism: no route at this size right now, no pool data and no route found, or cannot be transferred or sold." rows={stuck} {...{ pending, fraction, scan, gate }} />
       <section className="bucket" id="b-rent">
         <h2>
@@ -688,16 +709,16 @@ function Buckets({ view, scan, pending, fraction, address, acct, acctErr }: { vi
       </section>
       <section className="bucket" id="b-excluded">
         <h2>
-          Not in the number <span className="num">{view.rows.filter((r) => !r.a.eligible && r.a.bucket !== "stuck").length} positions</span>
+          Left out, token by token <span className="num">{view.rows.filter((r) => !r.a.eligible && r.a.bucket !== "stuck").length} positions</span>
         </h2>
-        <p>Each one is counted on its own line under the slip, never inside the struck figure or the stamp.</p>
+        <p>Each group has its own line on the slip above. None of these is inside the crossed-out price or the stamp.</p>
         {(
           [
-            ["x-dust", "Too small", ex("dust")],
-            ["x-route-only", "Priced by route only", [...ex("route-only"), ...ex("model-invalid")]],
-            ["x-route-disagrees", "Route check disagrees", ex("route-disagrees")],
-            ["x-other-quote", "Exit is another token", ex("other-quote")],
-            ["x-pool-above-price", "Pool price above CoinGecko's", ex("pool-above-price")],
+            ["x-dust", "Too small (under $1 would land)", ex("dust")],
+            ["x-route-only", "Only a live swap quote can price these", [...ex("route-only"), ...ex("model-invalid")]],
+            ["x-route-disagrees", "Live quote and pool maths disagree", ex("route-disagrees")],
+            ["x-other-quote", "Sell only into another token", ex("other-quote")],
+            ["x-pool-above-price", "Pool price far above CoinGecko's", ex("pool-above-price")],
             ["x-unresolved", "Pool data incomplete", ex("unresolved")],
             ["x-not-appraised", "No pool data found", ex("not-appraised")],
             ["x-unpriced", "CoinGecko does not price", ex("unpriced")],
@@ -767,7 +788,7 @@ function PositionRow({ r, pending, fraction, scan }: { r: Row; pending: Set<stri
             <span className="mint">{short(pos.mint, 5)}</span>
           </span>
           <span className="cell-claim" title="CoinGecko price × amount">
-            {claim ? usd(claim) : "—"}
+            {a.exitAsset ? "" : claim ? usd(claim) : "—"}
           </span>
           <span className="cell-lands">{a.eligible ? usd(a.netUsd) : a.bucket === "stuck" ? "$0.00" : a.excludedReason === "dust" ? `≤ ${usd(a.netUsd)}` : "—"}</span>
           <span className="cell-why">
@@ -925,13 +946,17 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
             <span className="num">{paintMs !== null ? `${(paintMs / 1000).toFixed(1)} s` : "…"}</span>
           </li>
           <li>
-            <span>CoinGecko calls</span>
-            <span className="num">{scan ? (scan.cached ? `${scan.meter.calls} new (${scan.originalCalls ?? "?"} in all for this slip)` : scan.meter.calls) : "…"}</span>
-          </li>
-          <li>
             <span>checked against live Jupiter quotes</span>
             <span className="num">{rc ? `${rc.n} of ${rc.of}` : "…"}</span>
           </li>
+          <li>
+            <span>CoinGecko calls</span>
+            <span className="num">{scan ? (scan.cached ? `${scan.meter.calls} new · ${scan.originalCalls ?? "?"} in all` : scan.meter.calls) : "…"}</span>
+          </li>
+        </ul>
+        <details className="scan-more">
+          <summary>More about this scan</summary>
+          <ul className="ledger scan-facts">
           <li>
             <span>{pendingN ? `${pendingN} quotes still running` : "all quotes back after"}</span>
             <span className="num">{pendingN ? "" : routesDoneMs !== null ? `${(routesDoneMs / 1000).toFixed(1)} s` : jupCalls ? "…" : "—"}</span>
@@ -940,10 +965,14 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
             <span>deeper pool search (top tokens)</span>
             <span className="num">{deepen === "pending" ? "looking…" : deepen === "done" ? "done" : "unavailable"}</span>
           </li>
-        </ul>
+          </ul>
+          <p className="endpoints">
+            CoinGecko endpoints: <span className="data">/onchain/wallets/{"{address}"}/balances · tokens/multi · pools/multi</span>
+            {scan ? <> · fetched <span className="data">{utc(scan.fetchedAt)}</span></> : null}
+          </p>
         {scan && scan.meter.entries.length ? (
-          <details>
-            <summary>CoinGecko calls</summary>
+          <>
+            <p className="endpoints">Every CoinGecko call this visit:</p>
             <ul className="meter-list">
               {scan.meter.entries.map((m: MeterEntry, i: number) => (
                 <li key={i}>
@@ -953,8 +982,9 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
                 </li>
               ))}
             </ul>
-          </details>
+          </>
         ) : null}
+        </details>
       </section>
     </aside>
   );

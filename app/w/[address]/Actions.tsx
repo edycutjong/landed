@@ -501,7 +501,7 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
             s: !b ? "run" : route !== null ? "ok" : "fail",
             v: route !== null ? `${amount(route)} ${outL}${s?.modelVsRoutePct != null ? ` · our pool maths ${signedPct(s.modelVsRoutePct / 100, 2)} from it` : ""}` : b && !b.ok ? "none" : null,
           },
-          { k: "Transaction built", s: !b ? "run" : b.ok ? "ok" : "fail", v: b?.ok ? <>one swap through Jupiter, no fee to this app <span className="tech">v0 · {b.bytes} bytes</span></> : b ? "no" : null },
+          { k: "Transaction built", s: !b ? "run" : b.ok ? "ok" : "fail", v: b?.ok ? <>one swap through Jupiter, no fee to this app <span className="tech">technical: a v0 transaction, {b.bytes} bytes</span></> : b ? "no" : null },
           {
             k: "Simulated on Solana mainnet",
             s: phase === "build" ? "todo" : phase === "sim" ? "run" : sim?.simulation?.ok ? "ok" : sim ? "fail" : "todo",
