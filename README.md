@@ -56,10 +56,12 @@ cash is only discovered at the moment of the swap.
 Solana wallet and it stamps what a sale would really land, per token, at the size you choose, then checks each stamped
 position against a live Jupiter quote and takes it off the stamp when the two disagree by more than 10%.
 
-**Measured, not claimed:** the estimate came within 10% of a live quote on 174 of 200 held-out positions (87.0%), from a
-median of 29 CoinGecko calls per scan. A naive estimate with no pool depth scored 177 of 200, so the depth model did not
-beat it overall; the worst over-promise was BETS (+1,886%); the per-token "why" lines were cut after they failed their
-own test. All of it is on [`/proof`](https://landed-slip.vercel.app/proof) and in [`bench/`](bench/).
+**Measured, not claimed:** what Landed adds over CoinGecko's price × balance is the number for the size *you* pick, from
+one scan, a live Jupiter check on every stamped position, and a named line for everything that cannot be sold. On 200
+held-out positions the estimate came within 10% of a live quote 174 times (87.0%), from a median of 29 CoinGecko calls
+per scan. A naive estimate (CoinGecko's price minus the pool fee, no depth) scored 177 of 200, so the depth model is not a
+better single number, and we publish that beside it. Every row, the misses and the worst over-promise are on
+[`/proof`](https://landed-slip.vercel.app/proof) and in [`bench/`](bench/).
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -85,6 +87,7 @@ ticket, or re-simulates if the wallet edited the transaction. Every file, route 
 
 ## 🏆 CoinGecko API Integration
 
+### How CoinGecko API is used
 
 One scan, all live on Solana mainnet:
 
@@ -98,7 +101,7 @@ One scan, all live on Solana mainnet:
 3. The model (`lib/exit-model.ts`, constant product, spot-anchored, fee included) runs in the browser with the class
    verdicts and error band frozen before the accuracy check, so the sell slider is instant and sends no quote.
 
-The four endpoints, what each gives the model and what it would take without them: [`/integrations/coingecko`](https://landed-slip.vercel.app/integrations/coingecko). Median **29 CoinGecko calls per scan** (max 44; `bench/summary.json`), and one scan answers every size on the sell slider.
+The four endpoints, what each gives the model and what it would take without them: [`/integrations/coingecko`](https://landed-slip.vercel.app/integrations/coingecko). What was hard about building on it, dated and written for the CoinGecko team: [`docs/CG-FRICTION.md`](docs/CG-FRICTION.md). Median **29 CoinGecko calls per scan** (max 44; `bench/summary.json`), and one scan answers every size on the sell slider.
 
 The slip carries its fetch time and endpoints, and each position's drawer lists its sources and times; positions the model cannot appraise are counted on named
 lines under the slip, never inside the struck figure or the stamp.
@@ -157,8 +160,8 @@ claim a better single estimate than the naive one. Details: [`docs/MODEL.md`](do
 ### Limits (known so far)
 
 
-- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on all 96 pools
-  of the day-0 probe (94 with a recorded fee value, `docs/KILL-TEST.md`) and all 149 recorded pools). The fee is read from on-chain state (pool account, config account,
+- **Pool fee:** CoinGecko does not return `pool_fee_percentage` for Solana pools (null on all 94 pools
+  whose response the day-0 probe recorded, out of 96 probed (`docs/KILL-TEST.md`), and on all 149 recorded pools since). The fee is read from on-chain state (pool account, config account,
   or PumpSwap's global config). Where it is not, Raydium AMM v4 pools (owner confirmed) and PumpSwap pools use a
   labelled DEX default and any other pool is left unresolved (curve and unknown pools are model-invalid first).
   Each position's drawer on the slip shows which ("read on-chain" or "the exchange's published default"). Details: `docs/MODEL.md`.
@@ -174,7 +177,8 @@ claim a better single estimate than the naive one. Details: [`docs/MODEL.md`](do
   class, route pool, PumpSwap); at 25% of the balance it is ahead in one slice, by one position
   (Sellable, 164 vs 163), but the naive estimate is also ahead overall there (192 vs 190 of 199; `bench/summary.json`, `bench/positions-2026-12-11.jsonl`).
 - **One pool per token:** the model sells into the deepest eligible pool only, and its misses are mostly
-  under-predictions. Summing each position's second-pool output gives a loose upper bound on what a split could add:
+  under-predictions, but a split is not their main cause: 20 of the 23 went through the model's own pool in one hop, and
+  19 of the 23 came from one held-out wallet (mostly PumpSwap; the breakdown is on `/proof`, from `scripts/proof-data.ts`). Summing each position's second-pool output gives a loose upper bound on what a split could add:
   median $3,276.86 across the 15 holdout wallets, against a median band half-width of $255.38 (different wallets; the
   bound exceeds the wallet's whole modelled value in 4 of 15). Measured against route quotes, a wallet's route total
   exceeded the model by at most 9.4% ($581.44 on that wallet; the largest dollar gap was $684.48, 3.2%), and the 3

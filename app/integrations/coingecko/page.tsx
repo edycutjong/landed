@@ -110,7 +110,7 @@ export default function CoinGeckoPage() {
           </p>
           <ul className="pf-list">
             <li>
-              <strong>Pool fee is null.</strong> <code>pool_fee_percentage</code> came back null on all 96 Solana pools checked on day 0 (94 of them with a recorded fee value; see <code>docs/KILL-TEST.md</code>), and on all
+              <strong>Pool fee is null.</strong> <code>pool_fee_percentage</code> came back null on all 94 Solana pools whose response the day-0 probe recorded (96 were probed; see <code>docs/KILL-TEST.md</code>), and on all
               149 recorded pools later. Landed reads the fee from on-chain pool state instead, by the program that owns the pool.
             </li>
             <li>

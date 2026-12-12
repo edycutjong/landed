@@ -6,7 +6,7 @@ All dates are 2026-12 (UTC file dates in `bench/`).
 
 ## 2026-12-11: `pool_fee_percentage` is null on every Solana pool
 
-The field is documented, but it came back `null` on all 96 Solana pools we checked on day 0 (94 with a recorded fee value, see `docs/KILL-TEST.md`) and later on all 149 recorded pools
+The field is documented, but it came back `null` on all 94 Solana pools whose response we recorded on day 0 (96 were probed; see `docs/KILL-TEST.md`) and later on all 149 recorded pools
 (Raydium, Orca, Raydium CLMM, PumpSwap, Meteora, pump.fun, DAMM v2 and others; the day-0 sample also had Byreal). A sell estimate without the pool fee is off by the
 fee on every position, so we read the fee from on-chain pool state, choosing the decoder by the program that owns the pool.
 Where we cannot, the fee is a labelled DEX default or the pool is left out. Evidence: `bench/k1-2026-12-11.json`, `fixtures/cg/pools-multi.json`, `lib/pool-fee*.ts`.
