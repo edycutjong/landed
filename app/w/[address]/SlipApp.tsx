@@ -578,7 +578,7 @@ function Bites({ rows }: { rows: Row[] }) {
               </span>
             </span>
             <span className="num bite-figs">
-              <s>{usd(a.claimUsd)}</s> → <b>{usd(a.netUsd)}</b> <span className="bite-h">−{pct(a.haircut, 0)}</span>
+              <s>{usd(a.claimUsd)}</s> → <b>{usd(a.netUsd)}</b> <span className="bite-h">−{pct(a.haircut, a.haircut !== null && a.haircut < 0.1 ? 1 : 0)}</span>
             </span>
           </li>
         ))}

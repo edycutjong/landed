@@ -711,6 +711,9 @@ a:hover {
 .rail {
   display: grid;
   gap: 14px;
+  /* one column that never grows past the rail: a long unbroken line inside a card wraps instead of pushing the card
+     (and the rail's own scroll box) wider than the 320 px column */
+  grid-template-columns: minmax(0, 1fr);
 }
 .card {
   background: var(--paper);
@@ -802,10 +805,16 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .meter-list li {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 8px;
   padding: 2px 0;
   border-bottom: 1px dotted var(--rule);
+}
+
+/* the endpoint path wraps inside its column; status and ms stay on screen (at 1280 px wide the unbroken paths pushed the
+   card 112 px past its rail and cut the status and ms columns off) */
+.meter-list li > span:first-child {
+  overflow-wrap: anywhere;
 }
 
 /* ───────────── Buckets ───────────── */
