@@ -22,7 +22,12 @@
     "receipt": "tsx scripts/receipt.ts",
     "dev:live": "scripts/with-env.sh next dev -p 3101",
     "e2e": "playwright test",
-    "e2e:record": "RECORD=1 playwright test"
+    "e2e:record": "RECORD=1 playwright test",
+    "smoke:live": "tsx scripts/smoke-live.ts",
+    "time-to-slip": "tsx scripts/time-to-slip.ts",
+    "proof-data": "tsx scripts/proof-data.ts",
+    "readiness": "tsx scripts/check_submission_readiness.ts",
+    "bench:reproduce": "tsx scripts/bench.ts --reproduce --limit 20"
   },
   "dependencies": {
     "@coingecko/coingecko-typescript": "^9.1.0",

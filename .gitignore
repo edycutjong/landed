@@ -24,3 +24,4 @@ id.json
 *-key.json
 test-results/
 playwright-report/
+.vitest/
