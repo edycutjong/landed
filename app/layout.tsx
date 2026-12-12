@@ -32,8 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${data.variable}`}>
       <body>
-        {/* Defined before the content: a stamp that references #ink before the filter exists in the DOM can
-            paint blank after a re-layout (seen in full-page captures). */}
+        {/* The stamp's ink filter, defined once before every stamp that references it. */}
         <InkFilters />
         {children}
       </body>

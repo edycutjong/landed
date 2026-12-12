@@ -94,12 +94,25 @@ function SavedSlip({ where }: { where: "inline" | "side" }) {
         </div>
         <div className="stub">
           <span className="stub-title">Receipt</span>
-          <span>saved {priced.slice(0, 10)}</span>
+          <SavedStubItem k="CoinGecko" v={saved.claim} struck />
+          <SavedStubItem k="lands" v={saved.stampFig} />
+          <SavedStubItem k="priced" v={`${priced.slice(11, 16)} UTC`} />
+          <SavedStubItem k="saved" v={priced.slice(0, 10)} />
         </div>
       </div>
       <figcaption>
         A real slip, saved: our first-test wallet, priced {priced}. <Link href={`/w/${saved.wallet}`} prefetch={false}>Run it live</Link> (the numbers will have moved) or paste yours.
       </figcaption>
     </figure>
+  );
+}
+
+/** The same stub rows the live slip prints (SlipApp StubItem), filled from the saved figures. */
+function SavedStubItem({ k, v, struck }: { k: string; v: string; struck?: boolean }) {
+  return (
+    <span className="stub-item">
+      <span>{k}</span>
+      <span className={`num${struck ? " stub-struck" : ""}`}>{v}</span>
+    </span>
   );
 }

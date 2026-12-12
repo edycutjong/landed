@@ -2498,3 +2498,9 @@ input[type="range"]:active::-webkit-slider-thumb {
   border-bottom: 0;
   font-weight: 600;
 }
+
+/* P4 round 3: a short address or a stub date never splits across two lines */
+.try strong .data,
+.saved-slip .stub .num {
+  white-space: nowrap;
+}
