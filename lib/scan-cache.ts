@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { redisPipeline } from "./upstash";
+import { COUNTER_EPOCH, COUNTER_SINCE } from "./proof-meta";
+import { TEAM_WALLETS } from "./team-wallets";
 
 // 10-minute per-address scan cache. Keys are salted hashes ("landed:scan:<sha256>"), never raw addresses.
 // Upstash first; on any failure an in-process Map (per server instance) — the response says which backend answered.
@@ -55,16 +57,37 @@ export async function cacheSet<T>(
   return ok ? "upstash" : "memory";
 }
 
-/** Scan counter for /proof. Returns null when Upstash is unreachable: the page then says so, never a made-up count. */
-export async function bumpScanCounter(address: string): Promise<{ scans: number; wallets: number } | null> {
-  if (!remoteAllowed()) return null;
+const COUNT_SCANS = () => PREFIX + "count:scans:" + COUNTER_EPOCH;
+const COUNT_WALLETS = () => PREFIX + "count:wallets:" + COUNTER_EPOCH;
+
+export interface ScanCounter {
+  scans: number;
+  wallets: number;
+  since: string;
+}
+
+/**
+ * Scan counter for /proof: production scans only (the route gates that), epoch keys, and never for a wallet WE picked
+ * (lib/team-wallets.ts). Returns null when Upstash is unreachable or the wallet is a team wallet: the page then says
+ * so, never a made-up count. The wallet set is a HyperLogLog of salted hashes: no address is stored.
+ */
+export async function bumpScanCounter(address: string): Promise<ScanCounter | null> {
+  if (!remoteAllowed() || TEAM_WALLETS.has(address)) return null;
   const r = await redisPipeline([
-    ["INCR", PREFIX + "count:scans"],
-    ["PFADD", PREFIX + "count:wallets", hashKey("w", address)],
-    ["PFCOUNT", PREFIX + "count:wallets"],
+    ["INCR", COUNT_SCANS()],
+    ["PFADD", COUNT_WALLETS(), hashKey("w", address)],
+    ["PFCOUNT", COUNT_WALLETS()],
   ]);
   if (!r) return null;
-  return { scans: Number(r[0]), wallets: Number(r[2]) };
+  return { scans: Number(r[0]), wallets: Number(r[2]), since: COUNTER_SINCE };
+}
+
+/** Read-only view for the /proof page. null = the counter could not be read right now (the page says so). */
+export async function readScanCounter(): Promise<ScanCounter | null> {
+  if (!remoteAllowed()) return null;
+  const r = await redisPipeline([["GET", COUNT_SCANS()], ["PFCOUNT", COUNT_WALLETS()]]);
+  if (!r) return null;
+  return { scans: Number(r[0] ?? 0), wallets: Number(r[1] ?? 0), since: COUNTER_SINCE };
 }
 
 export function _clearMemoryCache() {
