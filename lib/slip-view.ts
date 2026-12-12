@@ -6,7 +6,7 @@ import { headlineBand } from "./band";
 import { BAND, VERDICTS } from "./frozen";
 import { isExitAsset, outputAssetFor, NATIVE_SOL, WSOL_MINT } from "./mints";
 import { summarize } from "./slip";
-import type { Appraisal, Band, EmptyAccount, Position, Quote, Scan, SlipSummary } from "./types";
+import type { Appraisal, Band, EmptyAccount, Position, Quote, Scan, SimulationOutcome, SlipSummary } from "./types";
 
 export interface AccountsInfo {
   /** the listed empties (display; may be capped) */
@@ -64,12 +64,14 @@ export function buildView(
   quotes: ReadonlyMap<string, Quote>,
   accounts: AccountsInfo | null,
   nowSec?: number,
+  /** Sell-sheet simulations this session: a token-specific refusal makes the row Stuck "cannot be transferred or sold". */
+  simulations?: ReadonlyMap<string, SimulationOutcome>,
 ): SlipView {
   const solPriceUsd = scan.solPriceUsd ?? solPriceOf(scan.positions);
   const fee = solPriceUsd ? networkFeeUsd(solPriceUsd) : 0;
   const rows: Row[] = scan.positions.map((pos) => ({
     pos,
-    a: appraise(pos, { fraction, verdicts: VERDICTS, networkFeeUsd: fee, route: quotes.get(pos.mint), nowSec }),
+    a: appraise(pos, { fraction, verdicts: VERDICTS, networkFeeUsd: fee, route: quotes.get(pos.mint), nowSec, simulation: simulations?.get(pos.mint) }),
   }));
   const apps = rows.map((r) => r.a);
   const summary = summarize(apps, {

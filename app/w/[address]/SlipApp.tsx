@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Attribution } from "../../_components/Attribution";
+import { ReclaimAction, SellAction, StubSale, WalletCard, useActions } from "./Actions";
 import { buildView, quoteTargets, type AccountsInfo, type Row, type SlipView } from "@/lib/slip-view";
 import { amount, pct, short, signedPct, sol, usd, utc } from "@/lib/format";
 import { ROUTE_DISAGREE } from "@/lib/exit-model";
@@ -48,6 +49,8 @@ export function SlipApp({ address }: { address: string }) {
   const [paintMs, setPaintMs] = useState<number | null>(null);
   const [routesDoneMs, setRoutesDoneMs] = useState<number | null>(null);
   const [jupCalls, setJupCalls] = useState(0);
+  const actions = useActions();
+  const simOutcomes = actions?.simOutcomes;
   const requested = useRef(new Set<string>());
   const queue = useRef<{ key: string; mint: string; amount: string; outputMint: string }[]>([]);
   const running = useRef(0);
@@ -116,17 +119,17 @@ export function SlipApp({ address }: { address: string }) {
   }, [acct, scan]);
 
   const view: SlipView | null = useMemo(
-    () => (scan ? buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, fraction, quotes, accounts) : null),
-    [scan, scanResp?.solPriceUsd, fraction, quotes, accounts],
+    () => (scan ? buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, fraction, quotes, accounts, undefined, simOutcomes) : null),
+    [scan, scanResp?.solPriceUsd, fraction, quotes, accounts, simOutcomes],
   );
   // the size ladder: the same wallet, the same pools, selling 10% / 50% / 100% of each token (model only, no quotes)
   const ladder = useMemo(
-    () => (scan ? [0.1, 0.5, 1].map((f) => ({ f, v: buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, f, quotes, null) })) : null),
-    [scan, scanResp?.solPriceUsd, quotes],
+    () => (scan ? [0.1, 0.5, 1].map((f) => ({ f, v: buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, f, quotes, null, undefined, simOutcomes) })) : null),
+    [scan, scanResp?.solPriceUsd, quotes, simOutcomes],
   );
   const fullView = useMemo(
-    () => (scan ? (fraction === 1 ? view : buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, 1, quotes, accounts)) : null),
-    [scan, scanResp?.solPriceUsd, fraction, quotes, accounts, view],
+    () => (scan ? (fraction === 1 ? view : buildView({ ...scan, solPriceUsd: scanResp?.solPriceUsd }, 1, quotes, accounts, undefined, simOutcomes)) : null),
+    [scan, scanResp?.solPriceUsd, fraction, quotes, accounts, view, simOutcomes],
   );
 
   // 3. route checks: every stamp-contributing position, largest first, at full size into the model pool's exit asset
@@ -482,7 +485,7 @@ function SlipCard(props: {
               <StubItem k="CoinGecko" v={claimStr} struck />
               <StubItem k="lands" v={landsStr} />
               <StubItem k="priced" v={scan ? utc(scan.fetchedAt).slice(11, 16) + " UTC" : "—"} />
-              <span className="stub-note">sale: none yet</span>
+              <StubSale />
               <CopyButton text={share} label="Copy a link to this slip">
                 copy link
               </CopyButton>
@@ -743,7 +746,7 @@ function RowList({ rows, pending, fraction, scan, gate }: { rows: Row[]; pending
   );
 }
 
-function PositionRow({ r, pending, fraction, scan, gate }: { r: Row; pending: Set<string>; fraction: number; scan: Scan; gate: string }) {
+function PositionRow({ r, pending, fraction, scan }: { r: Row; pending: Set<string>; fraction: number; scan: Scan; gate: string }) {
   const { pos, a } = r;
   const b = BADGE(r, pending, fraction);
   const claim = a.claimUsd || (pos.claimUsd ?? 0) * (a.exitAsset ? 1 : fraction);
@@ -843,14 +846,13 @@ function PositionRow({ r, pending, fraction, scan, gate }: { r: Row; pending: Se
             </ul>
           </details>
           {!a.exitAsset ? (
-            <div className="actions" style={{ marginTop: 10 }}>
-              <button type="button" className="btn sell small" disabled aria-describedby={`g-${pos.mint}`}>
-                Sell {fraction < 1 ? `${Math.round(fraction * 100)}%` : "all"}
-              </button>
-              <span className="gate" id={`g-${pos.mint}`}>
-                {gate}
-              </span>
-            </div>
+            <SellAction
+              mint={pos.mint}
+              symbol={pos.symbol || short(pos.mint)}
+              fraction={fraction}
+              sellable={!!a.outputMint && a.bucket !== "stuck" && a.excludedReason !== "unpriced"}
+              why={a.bucket === "stuck" ? `Can't be sold: ${a.stuckReason ?? "no route"}.` : !a.outputMint ? "No pool into SOL, USDC or USDT: nothing to sell it into here." : undefined}
+            />
           ) : null}
         </div>
       </details>
@@ -863,6 +865,7 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
   const v = Math.round(fraction * 100);
   return (
     <aside className="rail" aria-label="Controls">
+      <WalletCard address={address} />
       <section className="card">
         <h2>
           <label htmlFor="sell-frac">Sell how much of each token</label>
@@ -908,12 +911,7 @@ function Rail({ address, scan, view, fraction, setFraction, acct, acctErr, jupCa
             "checking rent and unpriced accounts…"
           )}
         </p>
-        <button type="button" className="btn ghost small" disabled aria-describedby="g-reclaim">
-          Reclaim
-        </button>
-        <p className="gate" id="g-reclaim">
-          Watch-only: connect {short(address)} to act
-        </p>
+        <ReclaimAction count={acct ? acct.closableCount : null} />
       </section>
       <section className="card">
         <h2>This scan</h2>
