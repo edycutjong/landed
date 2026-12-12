@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/readme-hero-animated.svg" alt="Landed — strikes CoinGecko's price × balance and stamps what a sale would actually land: on a real wallet, $3,005.84 struck, about $2,773.41 lands, −$232.43 never reaches you" width="100%">
+</p>
+
 # Landed
 
 **CoinGecko prices your wallet at one number. Selling it lands less. Landed shows the gap before you sign:** paste a

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Landed — A paper slip: the CoinGecko price struck through, and beneath it a vermilion stamp reading what lands.">
+<!-- STORYBOARD (dur 6s — must equal this file's single master dur)
+  0-10%    steady state: the ticket (paper, ink edge, notches, perforation), the typed claim blocks, the stub lines. No text.
+  10-26%   trigger:      the strike rule draws across the claim, left to right                       data-story="beat-2"
+  26-40%   mechanism:    A paper slip: the CoinGecko price struck through, and beneath it a vermilion stamp reading what lands.   data-story="beat-3"
+  40-85%   resolution:   the stamp holds; its ink bleeds and settles once into the paper (one breath); the stub prints a green tick:
+                         the receipt matched                                                          data-story="beat-4"
+  85-100%  seam: stamp, strike and tick fade 90–96.5%; frame 0 is the unstruck ticket again
+-->
+  <style>
+    .press{transform-box:fill-box;transform-origin:center;animation:press 6s cubic-bezier(.2,1.4,.4,1) infinite}
+    @keyframes press{0%,28.00%{opacity:0;transform:rotate(-3deg) scale(1.6)}
+29.80%{opacity:1;transform:rotate(-0.6deg) scale(.955)}
+31.40%{opacity:1;transform:rotate(0deg) scale(1.012)}
+33.00%,90%{opacity:1;transform:rotate(0deg) scale(1)}
+96.5%,100%{opacity:0;transform:rotate(0deg) scale(1)}}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important}[data-story]{opacity:1!important}}
+  </style>
+  <defs>
+    
+    <filter id="ink" x="-8%" y="-14%" width="116%" height="128%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.07" numOctaves="3" seed="3" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.9" result="holes"/>
+      <feComposite in="rough" in2="holes" operator="in"/>
+    </filter>
+    <filter id="bleed" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <path d="M84 80 H334 A22 22 0 0 0 378 80 H428 A28 28 0 0 1 456 108 V404 A28 28 0 0 1 428 432 H378 A22 22 0 0 0 334 432 H84 A28 28 0 0 1 56 404 V108 A28 28 0 0 1 84 80 Z" fill="#FAF5E8" stroke="#1D1B16" stroke-width="20" stroke-linejoin="round"/>
+  <line x1="356" y1="118" x2="356" y2="394" stroke="#CDBF9F" stroke-width="9" stroke-linecap="round" stroke-dasharray="0.1 22"/>
+  <rect x="384" y="150" width="44" height="12" rx="6" fill="#6B6455" fill-opacity=".55"/>
+  <rect x="384" y="178" width="30" height="12" rx="6" fill="#6B6455" fill-opacity=".55"/>
+  <g fill="#6B6455"><rect x="96" y="134" width="30" height="44" rx="5"/><rect x="134" y="134" width="30" height="44" rx="5"/><rect x="172" y="134" width="30" height="44" rx="5"/><rect x="216" y="134" width="30" height="44" rx="5"/><rect x="254" y="134" width="30" height="44" rx="5"/></g>
+  <path data-story="beat-2" d="M86 162 L300 150" stroke="#8A7D63" stroke-width="13" stroke-linecap="round" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"><animate attributeName="stroke-dashoffset" dur="6s" repeatCount="indefinite" values="100;100;0;0;100;100" keyTimes="0;0.12;0.25;0.9;0.965;1"/></path>
+  <!-- ink bleed: one breath under the stamp after it lands -->
+  <g data-story="beat-4" opacity="0">
+    <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;.38;.1;.2;0;0" keyTimes="0;0.3;0.36;0.55;0.75;0.92;1"/>
+    <g transform="rotate(-7 207 306)" filter="url(#bleed)"><rect x="104" y="248" width="206" height="116" rx="12" fill="#A5301F"/></g>
+  </g>
+  <g data-story="beat-3" opacity="0" class="press">
+    <g filter="url(#ink)">
+      <g transform="rotate(-7 207 306)">
+        <rect x="94" y="236" width="226" height="140" rx="12" fill="none" stroke="#A5301F" stroke-width="16"/>
+        <rect x="122" y="268" width="170" height="76" rx="6" fill="#A5301F"/>
+      </g>
+    </g>
+  </g>
+  <g data-story="beat-4" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" calcMode="linear" values="0;0;1;1;0;0" keyTimes="0;0.46;0.5;0.9;0.965;1"/><path d="M384 262 l13.440000000000001 14.28 l26.880000000000003 -31.919999999999998" fill="none" stroke="#2E5E3E" stroke-width="7.9799999999999995" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
