@@ -11,7 +11,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { VersionedTransaction } from "@solana/web3.js";
 import { actionGate, canSign, DEFAULT_SLIPPAGE_BPS, SLIPPAGE_CHOICES, type Gate } from "@/lib/action-gate";
-import { amount, short, signedPct, sol, utc } from "@/lib/format";
+import { amount, short, signedPct, sol, usd, utc } from "@/lib/format";
 import type { SimulationOutcome } from "@/lib/types";
 
 // ───────────── wire types (the routes' JSON) ─────────────
@@ -460,10 +460,10 @@ function SellRun({ req, ctx, noteOutcome, addReceipt, refresh }: SellProps & { r
         <p className="hint">This row now reads &ldquo;Can&rsquo;t be sold: cannot be transferred or sold&rdquo;.</p>
       ) : null}
 
-      <Slippage value={slippageBps} onChange={setSlippageBps} disabled={phase === "signing" || phase === "confirming" || phase === "done"} />
+      {rc ? null : <Slippage value={slippageBps} onChange={setSlippageBps} disabled={phase === "signing" || phase === "confirming"} />}
 
       {rc ? (
-        <ReceiptCard receipt={rc} outLabel={outL} predictedLabel="pool maths predicted" resimulated={sent?.resimulated} record={appRecord(b as Extract<SellBuild, { ok: true }>, sim!, sent!, rc)} />
+        <ReceiptCard receipt={rc} outLabel={outL} predictedLabel="pool maths predicted" resimulated={sent?.resimulated} record={appRecord(b as Extract<SellBuild, { ok: true }>, sim!, sent!, rc)} claimUsd={s?.claimUsd} outPriceUsd={s?.outPriceUsd} />
       ) : (
         <div className="sign-row">
           {req.preview || !ctx.gate.canAct ? (
@@ -722,15 +722,24 @@ export function matched(r: Pick<ReceiptJson, "predictedOut" | "landedOut" | "fil
   return (d < BigInt(0) ? -d : d) * BigInt(100) <= BigInt(MATCH_TOLERANCE_PCT) * p;
 }
 
-function ReceiptCard({ receipt: r, outLabel, predictedLabel, resimulated, record, batches }: { receipt: ReceiptJson; outLabel: string; predictedLabel: string; resimulated?: boolean; record?: Record<string, unknown>; batches?: number }) {
+function ReceiptCard({ receipt: r, outLabel, predictedLabel, resimulated, record, batches, claimUsd, outPriceUsd }: { receipt: ReceiptJson; outLabel: string; predictedLabel: string; resimulated?: boolean; record?: Record<string, unknown>; batches?: number; claimUsd?: number | null; outPriceUsd?: number | null }) {
   const ok = matched(r);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // a block body: scrollIntoView returns a Promise in current Chromium, and an effect must not return one
+    const el = ref.current;
+    if (el && typeof el.scrollIntoView === "function") void el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, []);
   const pred = raw(r.predictedOut, r.outDecimals);
   const route = raw(r.routeQuoteOut, r.outDecimals);
   const delta = pred !== null && pred > 0 ? ((r.landedOutUi - pred) / pred) * 100 : null;
+  const landedUsd = outPriceUsd ? r.landedOutUi * outPriceUsd : null;
   const lines: Array<[string, string, string?]> = [
+    ...(claimUsd ? ([["CoinGecko priced it at", usd(claimUsd), "rcpt-claim"]] as Array<[string, string, string]>) : []),
     [predictedLabel, pred !== null ? `${amount(pred)} ${outLabel}` : "—"],
     ...(route !== null ? ([["Jupiter quoted", `${amount(route)} ${outLabel}`]] as Array<[string, string]>) : []),
     ["landed", `${amount(r.landedOutUi)} ${outLabel}`, "landed"],
+    ...(landedUsd !== null ? ([[`at CoinGecko's ${outLabel} price`, `≈ ${usd(landedUsd)}`]] as Array<[string, string]>) : []),
     ...(delta !== null ? ([["difference", signedPct(delta / 100, 2)]] as Array<[string, string]>) : []),
     ["network fee", `${sol(r.networkFeeLamports, 6)} SOL`],
     ...(r.kind === "sell" && Number(r.rent.returned) > 0 ? ([["account rent back", `${sol(Number(r.rent.returned), 5)} SOL`]] as Array<[string, string]>) : []),
@@ -745,7 +754,7 @@ function ReceiptCard({ receipt: r, outLabel, predictedLabel, resimulated, record
     URL.revokeObjectURL(a.href);
   };
   return (
-    <figure className={`rcpt${r.fill ? "" : " failed"}`} aria-label="Receipt">
+    <figure ref={ref} className={`rcpt${r.fill ? "" : " failed"}`} aria-label="Receipt">
       <div className="rcpt-perf" aria-hidden="true" />
       <figcaption className="rcpt-title">
         Receipt <span className="data">No. {r.signature.slice(0, 6).toUpperCase()}</span>
@@ -788,6 +797,8 @@ export function WalletCard({ address }: { address: string }) {
   const { wallets, select, connecting, disconnect, wallet } = useWallet();
   const mobile = useSyncExternalStore(noSubscribe, () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), () => false);
   const here = useSyncExternalStore(noSubscribe, () => location.href, () => "");
+  // installed wallets register before hydration; the server cannot know them, so the list renders after hydration only
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   if (!a) return null;
   const usable = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const g = a.gate;
@@ -825,7 +836,9 @@ export function WalletCard({ address }: { address: string }) {
           <p>
             Watch-only. Connect <span className="data">{short(address)}</span> to sell or reclaim; anyone can preview a sale, built and simulated on mainnet, without signing.
           </p>
-          {usable.length ? (
+          {!hydrated ? (
+            <p className="hint">Looking for a Solana wallet in this browser…</p>
+          ) : usable.length ? (
             <div className="wallet-list">
               {usable.map((w) => (
                 <button key={w.adapter.name} type="button" className="btn ghost small" disabled={connecting} onClick={() => select(w.adapter.name)}>

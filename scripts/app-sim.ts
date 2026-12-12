@@ -55,7 +55,7 @@ async function main() {
   const edited = await post(base, "/api/simulate", { tx: unit.tx, expect: e, ticket: unit.ticket });
   refusals.push({ case: "edited expectations", status: edited.status, plain: edited.json.plain });
   const raw = Buffer.from(String(unit.tx), "base64");
-  raw[raw.length - 1] ^= 1;
+  raw[1 + 64 + 4 + 1 + 8] ^= 1; // a byte inside the first account key: still a valid message, no longer the ticketed one
   const tampered = await post(base, "/api/simulate", { tx: raw.toString("base64"), expect: unit.expect, ticket: unit.ticket });
   refusals.push({ case: "edited bytes", status: tampered.status, plain: tampered.json.plain });
   record.refusals = refusals;

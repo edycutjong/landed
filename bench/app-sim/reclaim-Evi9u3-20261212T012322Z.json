@@ -1,0 +1,1713 @@
+{
+  "tool": "scripts/app-sim.ts",
+  "base": "https://landed-slip.vercel.app",
+  "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "at": "2026-12-12T01:23:16.151Z",
+  "mode": "build + simulate through the app's routes; nothing signed or sent",
+  "build": {
+    "status": 200,
+    "ms": 3528,
+    "ok": true,
+    "readAt": "2026-12-12T01:23:18.268Z",
+    "buildMs": 3027,
+    "tokenAccounts": 1556,
+    "holding": 133,
+    "closable": 1212,
+    "closableLamports": 2286798667,
+    "chosen": 130,
+    "chosenLamports": 276569520,
+    "remaining": 1082,
+    "leftAlone": [
+      {
+        "account": "27q8nRDnBEuaWZYjRg3vWYqjCsCEkKcD2YQcKTRMWZqY",
+        "mint": "F8zHjK6mDwyWNP42gTtSQEFjdvoG7LkiqnxUEUAdhhdQ",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3MCi9tToNidVXBaaGaHjbJs1YrjswwkydHSXiwQMGBuj",
+        "mint": "8KmoXhoeqPDhhrJ1b3hs1qPAdk5RYQr1JdCzs1JfUK4Q",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3wYGxdmaVhpXrX6CDTyoZM5dCzUaExviavWc82QSVbuC",
+        "mint": "7Tf5t6NKuWU1JHPuGymqDMNJdVZtcPEcUDdF1TZdQM2C",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "43uTryyiG5JDoc4JaKs54MYrPHS4DVMswsNu8dnhQSPx",
+        "mint": "2fNFv8hHxaAv3sTSSi12otDcpvd68Vix5AhhBdR25QvH",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4BVKfgxfJJyxtGNvWzxikK3NiQV5hhuVywYzBGs6ktdU",
+        "mint": "Bp6yM8i8quRiZH8T2hdofaiS7aUcXJ42hVvtVTZfLoat",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4HqAGSt1pVrDKjswf9cH6qv8x7Uvr25S3JPHQp17nQCC",
+        "mint": "CjqxraDuTMEcfhdqY8qEaMY43icdBrkt3EXciNVpump",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5NnjrF6H9wk1WLX5NNF6jFJSV9kPvD5cMT3GeVyDRdhq",
+        "mint": "DvnxDLUmDHvtqr3EYzzKBtJHikxZ4Q3gHUg6vTuApump",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5vBQNX8XX17KkFqFJDQFm66CETzSj1zqaFdfiF3RPUro",
+        "mint": "2YXfpzJsVByyYj1sA4eEwSJY4qnGhZsMRFjKEDMEGspR",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6989rGEwrC1XZuRVigdszsqU6dce8kUsG4shtk5trymS",
+        "mint": "G3YUXXJFJGLmKFpBcYg6mH7521mVrefvxpcksTCfNo4L",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6Av4xwVCiW7zrkPFQuuW7SHq14dp52QcJwHiGUhjuvHJ",
+        "mint": "JYUYH9fscubvko7GG45tVgKvwvLTe8nFfqG35BHmSPL",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6CVPMyP7vd1Ch7J2WiuTaahBjcZTZeQUp7B7LD1BuvPk",
+        "mint": "GoGWawnLTYbXTdfLMQfjmoBptEpJbRWEmDyh2zTALyKM",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6SUnRDd6WHosee8zNUiGRM9KpqTTkjbEnZAma9TFr2r9",
+        "mint": "3uhTiRkZXCdM6mz22t3chUh3hFpJizoRGXqwX4FYpump",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6oKaT8zs1HZicC9Rj4axWPhTF5un8AzY54uJCC75v8Pc",
+        "mint": "BQ8LPV5TFfTHMPRGH5sCgKcrJCFMHAXoQJE4Zih3wsDg",
+        "lamports": 1855569,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7sjKpffib1KzzoZXtZiWxn5iyGfuMBNKBuehEUUrSkdr",
+        "mint": "DzVDPL6oHDAfic2zAr8FGN1Ufdm3H1QqY6guMYh9LTMg",
+        "lamports": 1855569,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7wXVDfcgbzc4HZswthmDUTY8dVfDoZmES4S3rrNW2NT3",
+        "mint": "CEWhD4ze2GqmgBxmt1iHSQ4883Yi9w8fc3ATM92SmxG4",
+        "lamports": 1855569,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "82w7ziXNTSwYjTtRkBtd6zDDGtn5YRgNdWj8XHxvBMgQ",
+        "mint": "7ga6rtE9qSb3wdEiDCpTu2kHqoGVfT52jD8ign1rYTvx",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "86ADpLW19emnuJYN84jJELK8JX6hBprhS1gXW45Xgq16",
+        "mint": "FDGdzwKowt4hLkgMFtNik3dL5JeCrvFQqkgxJyGgSG6x",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8TyfXQQv4wXPN6tuLsubrWyEsMcTYVbg4e3GASBectSh",
+        "mint": "22oWMe4xmvS5TogkbMLKALnUhgXxB2KYB8TRG9YRpump",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9ijBJLNtyqbHebaGJ5WcTTKytqUgKEz4vu2x63UU6E2K",
+        "mint": "Fd6RG2hjw9MdphUTVXmJUcRZfHnyPvgUT6ACpRW3az6U",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "A5FcSWfSwUuSHeX6CWi67RuAXUNZZjbDNP3MbFsCn4DD",
+        "mint": "536Y2Cf53iJ64N8JsQHnVPkCTPoXLhAHx5dCRX7XW7fM",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "AWfhHK2rgieGJqyynapLCLWLEjVZs9kwy2hDycxzvYY9",
+        "mint": "G98Ee3RuSVyzMTo73qpnRf988aqpWzPii3d7H3rGpump",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "BU2tZWG1hGbKsZQgaANbizGTcJBcv6KFwtDYKKX1hDas",
+        "mint": "6X6E4frRadiUEcVqUKTyUVS2FhGmwN359TocEaHXtBX5",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "C37zfuPLhpMcFrEYpAYMMLxWgZm4X7c9dXnYuZVkE7XG",
+        "mint": "94r3vrcV8AVrAbzw2uVfFY16vKKux2swJj46GSqbyvP8",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Cjexspy6LKheM9zLtFv6N3YfmsRAmzEkNnr6E2v55Tmo",
+        "mint": "5MQhtwFmgwZugLUaA7JRzGptrdCURormQLERHo7Av3JT",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D8KW8vEfkT7NREkq5dpGZXoh5givUbuKPLA6xLTNcNC5",
+        "mint": "A6QvpQ9FKSx5P8GSEizM8UV7GMjPYYDffkkR4ghWQx3g",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D9EofZgU4V13AD64MFpPLkXphrR7xn1k5dG1gKeGsYm6",
+        "mint": "65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D9NKyhSfnEWtpCMUPXdguSodrQ6qV9Vk3Xnq9FVEE56R",
+        "mint": "LaTa7NHG7ZbRWMHVvrV4FvYU58ebsfq3gskFH4idUKt",
+        "lamports": 1855569,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Era4JigUDfk7BLLed7reE1T6ys5YUCqarPXv7qf9wHft",
+        "mint": "EE6CRsqqpvHwkCYK8hF15RmNccdq32vdbcQdX4afLoat",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "F9ziQpQZS4L4g8c9NMB9afaGUbSu48BDYk3h9URh5sAx",
+        "mint": "AZLLuNHEqe5eRqAN4pBtr35tbZTGWn5GyzVZc6JxiXcf",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FEnKnMenwBpVkDAX4ko3DcaHkYDdXk2SLEfPNsxwVzVK",
+        "mint": "J39KSiJ78CFjCLRsHbT1VnMB9WFsdxBtW2xWYFQAHpFz",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GAnRBVWmZCy3FgyMhg9y1wMasVEe4DcS3gqpwDHwP6Yw",
+        "mint": "AhuL5BnJRj9gk648oEUT86uXzniuEyRokYcr6BQfLoat",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GiR4Jw7GXRby4a7YRQAzPyFUtSYbrg6ck8w5mDrjPMRK",
+        "mint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GjUP11UZXGPE7rWtZozBma8emkCe7Z4XJW9tPCzJX3KB",
+        "mint": "Gy9UJkHpvpo85oqBReYAjgyMTyw3dQGFKNk739vZmoon",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Gkty4Rapff1GKNedmbpLJ2bGCW6X5e64o5F77ttcNxaP",
+        "mint": "AgXTpCZpgSUL8miFb4bH5MSotgDBpRgUEoLE5Ffx9CAT",
+        "lamports": 1488440,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GrXYxUwLaXmna98vW4HdnAEGbcrfaPnv1BdbTmvqAsqs",
+        "mint": "WkbaNt1T6ZpYVSU8iPzuvSw4TcrASucr5AEricPNT7e",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HSGLZdVecXQn467ygJRhH9zV5opNUD4QeJCuZMobkaRF",
+        "mint": "FDYEs26DrnS59A2aeRnU1ZF2BsxLGZSbaFCCpzDgDUq3",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HTrAK4bjcUgqAzEonHY1pXx5kBUmyQ3woUHz3hZKR47t",
+        "mint": "2xAdXLYdKvds6Foa4tjgMJMeKGoTj2mgVjXZuG5kEJ1X",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "JBAAJM3VjkxHjJs5dz7hALr86cJFf4jEG8uunEdPhE4v",
+        "mint": "EG9MoS3ugigYDz2CqMXhZHtTLjuKHUioDYcq9S8igNSJ",
+        "lamports": 2039280,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "134pJkVmFMq7BhXYTjmndrXdFxSLiY3cAUkED3PJ9jSV",
+        "mint": "218Uw7QhcjkLiUTdaEzmRyq9fvkmDJpyJ8Fbgr5ypump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "13pkp1MTpthXQT9CLvYspvhR1UdjdF1JRWWSUegVuy8u",
+        "mint": "HsirdPPgPfaX6bV5h8cqhVV8zxfbB5o5KMu9sEe4pump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "61n2Jc9WSketmjxjBtYEy3gqT3SRCFqG5aM5aHRTjRr",
+        "mint": "7vSG4GX8qz5V36noSde5Z9xV8xAXAGqivDyaNytPVDJf",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9Y4QtoAsPq5Pw5NAM4zSeZAXxb6X8CueqEzsTivFN7A",
+        "mint": "6k2xSqeGBr5s56xUahsNW7F9Zkw7tJgzXcpqfBS4hQBd",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "V6w2Ak2gTvJc4MEhjMVyiXMGVd6fTYzgmuQw4DuYt1d",
+        "mint": "AmmVk6HG5PgYd5fk4BWmygue2YP2qhW5YmkK8rfnSX5p",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "ZJD9mDRKGAesfxRF5qFJu4Mg2YyjQWkPCa6vxKEoGLe",
+        "mint": "33fBYettXQYZtf4gKRjb29SarVw3PXttJ4PtiyFVpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "iodDMf3WZrsyC3V4mMv1CsQuJS8un5FmFbuxhg7PQJE",
+        "mint": "AmCQroxxVLJUtkC8NZUdz5C1JRHci4ZoP3ZmejSCpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "r2oQELetW8AeEgEti9qZ2PRmK3A9widchL73GViNxbE",
+        "mint": "7rM3qhMxATJtMt7gRs7uEApeYqAa8gdp5V4KEEaspump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "rkMyGSDovnWcWzk9U1oarZSFTGqgCjhoiZ3CqxhvvmS",
+        "mint": "9CvbZLVWmYz8sQW2zcp37zcdmhbjHmJJRsYmfAkkER8N",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "sR8jrGk2g5eo3EYhaCRmCvHUiSnnLcS3i9uM6GL25qE",
+        "mint": "8StnEDgfxfvxpCUUMH9ChXaqAkGGtxvnfxCAYHYnPXja",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "wXXyGVeAcvySdX3UzD8sdQLTRj9ZFUv9cPJtFGQBuJx",
+        "mint": "FQE9h4fL65oDHMsR2MHcSe6d6DF4hFrFarsQQkVJpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2GYQghbT89F2mXyo87nqG4cQSGGnU2u87cDC4KgVsq7F",
+        "mint": "9T1DbbiKfhfubEabDj5SWSMzBuyU4tJHkpSgR51Tpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2HjifSR72futm9LcUvFosovtgmpMNzSioX8r5sJNUPK9",
+        "mint": "H9VUh1m5Z4DitCZimHL5ivxLnWPP1m94nWNe1fxsFsvf",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2KoM4WP9AEYNZbqaoj7h2jgEFkbBD4eE2o3JtNDptbri",
+        "mint": "7Quc9m7XJQiJE3Hqndkn2dpZs1gnH94paHQbUnGYFFn9",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2THZaTtCaexuRprDv1wnNdS4bpajNmGyiJpVm1qSVAhP",
+        "mint": "4MArBDLbgPZFhoF2M4UwZLqfQmZW33HBkjkqpNEKpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2YJ4TwaiRkMDdw4r1gmxjXmFa8bcAEtLwhzN3fUDgXus",
+        "mint": "4qij1jkbD4DGsj7QzcJMwDq1eeovKCDBakmMcZbVAg2D",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2qBW7qiZgmwLM3NwPSc7uKwmyBVVYFmJMHnRjNCCHgju",
+        "mint": "E8M4Q2SjLLdW5XCLRxgXoYcsQL9rgHKt9PFArsxZKUqy",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2wPoJygJ9E4HyhU4TTupsHxvPebjoawWkUKwJH9Am9Dy",
+        "mint": "HswdVhkrQewudESiiQBZaPkPQDpnLoBjyoJnPXbipump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2xSXdkiobb5rGo7c3SNhAPp6sDPjkkvX7eeBC8FZEPmr",
+        "mint": "7e6wtdJCJcoXSz3w4cy5bST4ux9EaZmsocjvFx8Wpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "2zRjMhve2FWanBBsp8BmCWJJyZDD6rLnzTJF8Wgd2bNn",
+        "mint": "E7oFPRJpMh1h48Uzuda1MxEqKkxTgLs5XEDcFUomKzcB",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "341nGdXG4Gdvb7xFRMqwVv335pfBEg54nQ9sCxXCPmHf",
+        "mint": "3PRSdjbojJaKNd9L35m2h1fe36cFDoBVp4E2z9uVwyJB",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "37DGyvSjX96V1gqmfr1xbG9xXNmT4bzK3oNfRomvB75z",
+        "mint": "ChMSoitxHt2cYCqqJzQ3S5ZzFmNVtkZ4HW5qqDRupump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3PYyn6LCFyqDa1G1jJwHkMrdTkNv2oXLSf7PZC7HTfNZ",
+        "mint": "9FNp1YaNvgce2kAVorc35m14eQRoziWXcwcruH9epump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3b3rGGGYjgxSBPwU9nErBSrTJU1m8cMLEAzLfdsT5jrc",
+        "mint": "Cwo8S7E1Gbz7vFAysTENW9h8rKepQc9sdRprtmHUR6Nf",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3cp6PCjk4yYBzTmNX7JngSSdyhZ6dMCwEe6sSAA7s4Zc",
+        "mint": "J5xitxbZJPG8WDouG2984GKd7it5hAgSnY5FdanBpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3tCUShQ1SJ6taBzU4Y1bUjVNVZBsMissZcEfN5aBPqBJ",
+        "mint": "3eYs1iGSBQTzxZ94RN8W5c4RCipUJmVbAnueFrrapump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "3tTpYT2gzUB478CtmAERmy3ZDCnPFyc5cpn1pwrsmM53",
+        "mint": "4FHrkmyycMqrNSSzFE9NJcaDRWYsDA6ZUjB5bgZSQqXU",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4DJ1kbcGfVMJ6cPTw1evQV8gCDPq1igG7GGjbPfGrNkY",
+        "mint": "6ErRss728CstWJD9wHNeVEdVmKncYMRpsWHKLbxopump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4JzUSGj5cXgF3uM6FABwzRpej3SGgLgPzW2y7gdLHZ84",
+        "mint": "GtQ99Yi8aDx9uYv8w6RyTBnWtrzjbwc3koy7CyMPpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4L7sPuag5DrY7zQnbjHsBDau8NWFky7MX7YnH9M8NLm7",
+        "mint": "53oNbTprUqxmDcm9BkeXqnYhUDNcdQjmZQ9RZzjxG8d5",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4WrT96ghgZfLnYL5zJgtPxXPhJdbTDjXfo4gTaxcWT2L",
+        "mint": "6o8QVhkARAchGLeNSfH82juqLzTYNLWzRDfVUi2FUmvM",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4tkBeqxnksSJKkVh9fXRWHew6EirLtM7snGn532VV8Sn",
+        "mint": "EeYTUcrQrkSVE3MzRqmeyF9FQ6Kkc8zgyn8ZFpquW3PQ",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4tuvpyaKSH1KLMS5NrpvPZRwjGXHZ1XquX4ox5PsQcUc",
+        "mint": "43tttWjdpeG6narzkxbNMJvZhE3HGcYMWLRrmqNcK8bT",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4xLVMXDamxfMpNbjpRk3XetMZVLm4UWX426ntYADvjf2",
+        "mint": "4heyDYsGw3TMtM2Nej4umkSehdPmpEfVpyw1V3H3VH2Q",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "4xdCm9qQ6wXM173pBaPu6oShxY3eYGpvidywWcSXqxkE",
+        "mint": "J6kz7Qf36i31QAjyEYLg9shQiM7s6hmyT1NVc6NKpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "56Q4ycWZCWRsgWsCdNyUf2PBVdxmNpotk3d8Mujtv5Gw",
+        "mint": "6GNX4fJBfnn8Y6SxEyJn5UJ8bw6JUwC5nTPrj1mQtPUz",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5SSd2krj9WZrNJLyTyxh7PPGWYEr4W3BQ9K6f4uGCMTU",
+        "mint": "2obQEJURUTQGNVTdwqZQX3HaAAd78dzhPP1PHksvpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5VZLWZFEf97Knq72AvKSbggDNdtK6pPzmKr8MhCdbbNN",
+        "mint": "GHrTW2283dqk9r4G8Y668rSyeHAxibiHnuTsZrt66ALL",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5dxNFNq5xkcrPj5RMdExpFqKHxNScT6q8ywhMNM23MRM",
+        "mint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+        "lamports": 2157600,
+        "reason": "withheld transfer fees"
+      },
+      {
+        "account": "5fR6UB9L1xjetxUsL2SoBpzP58HN57VZCiyG8HJQ4Tdd",
+        "mint": "FCWyLNkUgKExbVJaKiD5bwCE9BPgv6KKMyMV5JgUfa4k",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5hv3S53NQdMTnZ9vP6FGfN7q97RDhyoS9trWkiP3XLgc",
+        "mint": "V8rgHU2uHZX6gn9xLGoJ9KoWjGwG6ntAM84pivTpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5xLBEYReBPZvZWssKegsHrQ875A4Nq3FwAYPcoBwv6rn",
+        "mint": "6kbzf7Yt5EHuLvUGGxepqooYTPBt5m8U7oH4wnHo6hwd",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "5y5ghtPyiBYYKC67kJuyyU9vzEHbH1FSfQCVLMcBerfc",
+        "mint": "9zWxrV6QhJQyyi5qYVeCLSvwDLN6mTy6vvzSbpU9cwz",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "68ASrLy1XHDVjbSpqaRpEkV5EwYWVYva57sW8ucZpAEx",
+        "mint": "6Pj9gbaqrr217qkWQrrDhXXdNeitYRTdfyQmky66pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "68ZvCGxisXSWC7kNrUo6YWMA62W4cfp2YgUodHFpgZWF",
+        "mint": "2QRqp5k3uefWisqCXSpSRWmMPu5pWFfEP9JXXbSA6ALL",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "68ayRqSdEyTkU6yQ2MSh9QorwKobVjEw7nj6hTadXwsk",
+        "mint": "HD5WSd2NFNf4C7cnsqpptxgtx89XHYEigMhHNysZBkud",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6C81KrmwiNPU1VTKZY6AkojdUQ1tCiF65ke5Z5xE5eGH",
+        "mint": "4iYYYBaJHHnetZZbHTkSiBTugSv1c7r9r6yoae7zpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6E3jeqr7hXeLmSoJGrQP5woi8Hynz7yuhMM9EmFi7by4",
+        "mint": "26vrrfTKMn1RPqUZJu11rTsjrKGrgEr1otPURRFvrvv4",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6WmeS73NLhKE4c1BK1qSCiKToKfhbC7GhSXouaqn1vPR",
+        "mint": "7TdDuWRJACtjqWWbUR5JEiUyhG2UyV4LJTnfWPoPX3iu",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6cC4AzVQ7JbiD489bVDbAr6CCUJtYQdJDNUL3ghUCTx1",
+        "mint": "FuP6MCwcN4DiyGRtQHFmkHTcyj1FMnV6a9vY7e15nArF",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6rp5UeyKdXbk8veg4ZEtA6HajpLDLikL8DR2ekhsbbn6",
+        "mint": "AbnVneK6athoMy7jK65JN2haEC21edMeghwQkhr3CFrf",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6soJCsArwG5JZhNdd2bEYvQ8tjrmjrUAMsNVJdz668LQ",
+        "mint": "BVZVLTUSV6ftqHPqDEggag8crXJgJ6Cz5BCWmVvqpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6t51Gg1yFEErb9CTiBNiwBxshn8BjBJjisPdh3vq1b2C",
+        "mint": "87deWbHWSArEWnvn9JZK6bxzCYUQRzHDVouiV61Spump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "6x5hsaiUT1yp2RvRiDvEAsrwrJAG3dWPjmXvbDAXAxLy",
+        "mint": "WENAZ2WyPbmgvUcKfQ8hyMDfBQP9bZ65hsZ5KTFrRGZ",
+        "lamports": 1559560,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7M7CftRCbCfMkNG15PjzVV67dcfoHUkoEEjHKvisRJvg",
+        "mint": "82MP84Vjfxd21VHup3jjfJFcsr8SAji9MHy7VHCeSTNK",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7NyEUbw2dS8d9YfZt4oheiikP1GDLS4z9qNkpDBSim8h",
+        "mint": "J8GeV63GywfcfGoGCqKY4D5jRPc4gnxtE6HSgLJfpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7SVLT1DwjPj1yDxrGdEYBvzaArWdi4cd3ULwp3MuoYaN",
+        "mint": "5g6trycp4bP6KDsqZejcxywCajamApxbTmBT5JWT76c8",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7UkofYJUznkA7JhsxBCBPmbrD8pfcVP5CFzajWToMoaW",
+        "mint": "CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7YhWDbKtKCFC2sXKoQmEwSu5NQTiDKXVuoHN5dQo2ADx",
+        "mint": "6EHTywfoXpDNhL4JGkeYUhiL6mumpmD7j8ByjQaXpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7YnWHqdDqJ5CSNKFzdDuyhdmSk6ua5otbpzgvUoR6fij",
+        "mint": "DoTezdjQi7gYYQqYEpybBMV5rcK1mFTVneYo8BEYpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7m1813zEYhCxcqSu5WSSCWuF37div5f8QJnjRN3B6Dmo",
+        "mint": "6XivNy8ukgjM3kBv1jWbPwu89k7vqTg6EFgUtTLEtv8Z",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7vbecoUSJJzSPTMLxg2ByYogChgoz6KFvcjvQidCzrxv",
+        "mint": "2hkhFLWQKUcvUNh7eUkfZVz3rYfxXqFNeVLYMotrzFky",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7vhtMd8bcTXkC8H8PToREWAmh6qY8iHEP6DGobEXcPMt",
+        "mint": "8nzuc8npVHU2hZ5tdaq3kg95PAMGcEeGevWLiaCfqEdP",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7yemRUu8RzruaFZmR9cYkUYqSar2cSQZi7KJVTgypSZQ",
+        "mint": "52fmhVLJhFneR5FCwZKkXTYVceZky1sQqSM35rmPpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7yrc69GLbjsnkKsT8bVMLj9Qnw2taiVrqVFLW1amz94c",
+        "mint": "3jzNpYrCAzQ2X668PpFQ8pwGJAVbTre3JXGLCSa9nfTx",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "7ytG2Kp27vpeayAmvnW5foycsjsjR3FD2AHn61p9438k",
+        "mint": "AZoxEDMoqJbNMeBxnNjHCztdf4wQD89sQHZ75JU2pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "86VvHwGQTMFgRXRRQgG98fB6VsjNiLQ6N1HxsF2Kc86g",
+        "mint": "6ZbWPYxFf8XyQ6dncrPAef1yz4W9nRF6rX3CYuE7pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8CccHex5AytY2hpNJhPiMnhVekE97skm2J23n5KadDGH",
+        "mint": "5Qoyk5XWzWa36tujXzM33Zbtz3Eds1HoujcxVsM3Cd7h",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8Lg3tEy7fScMdyaqBPZuTFV7LEgn12NaiSAUgBGJeFuC",
+        "mint": "4RXreBwjK4zjqrQFZUYswuAY5XctAUjZ77XdQU6g75mz",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8Lie4Dbu9onc96y9vki5THrLe5h4ehC2ShfMK7c3U9bm",
+        "mint": "5KBh7kVDU66fTRBbhCWBb1fVuTqRa3X7Qqstv8xypump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8NcRNJqoBiCcip7MBgyPygpCe2kbSD9AZME29Ha4wkqV",
+        "mint": "GLau48spzfWcULLUeBmn8nzaqX1Ta4RvccEnAvPpjRpw",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8QhZvpuw6wbACNUuDMqpi8fMEhEsP3JPmW5d2XrjgJa5",
+        "mint": "775ZZTz5vPxtQNMcRFAQJAoVggPfyLFVf1u18VG6FMdm",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8UEpwwUZJghX9TYh3LULfq3cZTSxVgvqB8b6nnqRPms9",
+        "mint": "3R8kL5EK1UXhyrdexmLnpFneRhtR2tpQBHyffHMN3K17",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8akffoGv1W3vBkZXcVNXWW7X75mkqqfF3MbPiy2EVBec",
+        "mint": "GjD3FQazUdYfsjfq4MWZmwS33zPBdySjdBLHiooc2bqs",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8de7mp9ujwrfxna8q7xmrKokPzvNC9pNJ1jKG9JYWosF",
+        "mint": "MiNSmhBsUzoX9MG1bxh7646ujQrZ4omc5tMioE2dB1p",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8gxLhDC854XzUn1WcPAUn8cNgB6gw1PVwHmAjcUF8QtN",
+        "mint": "BwmUwNji8vaQDbeFiPFuJcEBppcTPbuyDj6dHdPdcjqq",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8o9R4By9vNXvfLh2ubrygaEPTrW8riA3e6anuSu1ZdCp",
+        "mint": "DcPxNGfFt5MSyzq2xgzqd33XgNJFRsC5VP9KgavHiv9n",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8trCE7kHPTEkAhkAaE6wceffmwwH5y89iBwAmUVePzxo",
+        "mint": "4dC9AbXj4XSbhmwp5jWt5njS8YBm2HLeQxLxhgvR4Z9k",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8uy3bWBE9cFLSTfg6L4qTsVd1eu9Uw2hV94cuuCjYtau",
+        "mint": "B13Et4FPEAa8eYXWrQWH5z884MJMgs1Jw1zFzaF84eWp",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "8vJvqGLDbSMrUsMBVQo3HxMdeciTSKagjVdNmpYAYeBU",
+        "mint": "7LxC96Ag4DnBotK6bMMUj4kdneAo1kdV1xHnzVF5s7W2",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "96McCE8sBW9Gp1tCK4SR1o7qdV9JL2WfiivDaxda79uf",
+        "mint": "6mE4eK5bEyXSYaEjXD4N6y2QmiJSKK2wgHnfCF8omMBe",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9ABia5EmN5PtCDYjrSQxuc8Gs418kXYdAbD79xPWoNAQ",
+        "mint": "Dtx414D8jurspmB1jqJWsYU66pemoXRjQeXx7TC1pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9BGEhvzS4zhkgFAmzdLNAxosCLsqgyRhtBviEhF416z4",
+        "mint": "AdYMESnvPHfFrXR5weuU92DPfewGYXUvab9ifNCupump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9J99Hi9hzD3ioVqVQnJY4Wc2jX9myU5PRWv3UMLooahc",
+        "mint": "Ak4cZZkr4AdcHBorJvggMziofQe4wzskys3BmSxMpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9LDjQ5gotsnJNJ9MBbzS6iuVktDhVfbxPS5CvkP1Rujh",
+        "mint": "BdTuVvJypsZPYNG91xWvZNqi9FT5puYfY3D4MDWvwf5K",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9N9EjjZSocL8FJg8QyeTZzgdFihXZFahXterMtFikMMc",
+        "mint": "EckyF4WLg4tbmj3NaH9dMNQELFTdqFZkjT4tBj9jpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9XdD1yrhZGaKPw4HGsJyYSC5f3VxMbXiGS8TNnwep32Z",
+        "mint": "7ep1oQuS3d4wd5yHtSsRqQBbMrzA2S66bERS7fRdpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9dRYdMUCQ8edP251Y2EfzyY8Lhb7BbaELjMx1TQhM1Ks",
+        "mint": "AYc6vU2STxR9bUkR4eBJibmzJZZ8krVKRA84r2DY7m78",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "9jB9ohiLKrHQc7t5VH2wmRMSWPFtCfqcmzipvhS9X6eK",
+        "mint": "Fe3q2LFJxNNxmavugUYZB1ooEf1w1z9SXhWw9gaxuMp8",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "A7Jdg4fS81QBDQwngAm6RDHBA32jKF7uQTMyCypKy53P",
+        "mint": "PreLWGkkeqG1s4HEfFZSy9moCrJ7btsHuUtfcCeoRua",
+        "lamports": 2020227,
+        "reason": "withheld transfer fees"
+      },
+      {
+        "account": "A8eZX5sjNvwsRTMk63xy7716uUuyX63mmtbg9Aok1cPQ",
+        "mint": "HzZyJGsMvBQPSYXpjnijV2ZD6Sk84zwUU8hnrqeWpump",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "AKHwR3GKDPpyNVyCQhhnCbtn4U8TqbK36M5B32UNK43g",
+        "mint": "8SALbdoWsdU4FhcXbHdCbLmeVjUnPfJNWB4HTqLLzFnr",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "AnbV72FmrtSeSfVTxXiT8T2xYYQxGYYzEQbR9dGBwJSJ",
+        "mint": "BcaLxngzPzvastnbqyieMk7q4ZJUv7DiK8MiVG73gppm",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "AtfC5k9H3ni9DE1FCsDhyXfXRAgjYW6N5u94Zr4F3vZQ",
+        "mint": "3Ze47YjdChhdPFthkEiinDdkE9tKtPDLZ6jFgUWNpump",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Ayi61A3x5i2exXAkizUMcqgp8sfMk99u2ssSsdPchgqV",
+        "mint": "Acvo6Qkx22kAn6eCMkADoeodkgq4hKyTUvpxJibfpump",
+        "lamports": 767350,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "BACtfz4RMYG8a5FozHqrkkfvMXwhcxWUnWyVZzSyvaMM",
+        "mint": "CRDQDjsfGp8WtZS8M59r1Jq3KmF1abf4W6qKeDn5pump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "BJPuQFLyLYJKBxBqmfrJHdo3bt9HGC8ZtLbjJ3JkQVA2",
+        "mint": "J7duGTXo2woN1N5KQ3zzDKxGpzrrrgD9quZpyWDNyRsQ",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "BRYGQs8ePmt97rKfNNHA1YeWGJgn96yApRn49uufWYeU",
+        "mint": "82UhuxNXFpCEgiMARwcRD6EeXDzMqZ7tSywnxGDwEVRe",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "BVj62aPTcXZSG3uvqKLwXrTLYX2Nr4RphDbGknSc6FqN",
+        "mint": "HgDMWzq998ZKB61zAtfutgToKjLbiwcufoRh376Dpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "By1Surj1VpZecPK5UGnWUjGQceTc8ZJ7bRAdAdFwUqMc",
+        "mint": "73uAjWaxoPP7yEZWLMq3JeMh2iaSycaREm1jnZcjykqX",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "C3B7Frz5h4tqs6mspnHyxkcr36cnejsysT93QJk3y4u4",
+        "mint": "6dD4oxLsRc5B1WuWqia9bB5HSepaTRFaEGriXeQtpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "CQJNJVwYAXhiQiQ6nVahaPXhx1YbP6jWwGKyAzAYUFe5",
+        "mint": "ENYJJLiXvMGLacsXU4ixKnR47WZWGBDsJHww17cppump",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "CdDhLT66S8UfWDhw44SRyML5wiPx8YrnDiYmqyULHVEG",
+        "mint": "5ta4WMRKHv22RvNoadn1YTHbLRRqLqqdQvT2UPPBrbeW",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "CsvB9yBe7wSUuu4rzCBW7hccoWEJ1HMuU67cPxXZF7jY",
+        "mint": "QvxcVxBk7nsUDBq5owJ1s7EbFumoejkwXJuy9cVaiZK",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "CzCREKFcVmdfkkx85EgfBTUE6LjSKxXRThmvYehx5PvM",
+        "mint": "32c8HjtHHQRn8Mz3hsE2k3X9pWLD4mPWHVEvnLSgcxzQ",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D1qEz6pXS2so8GsokFQ6RbKdZYVju3Ep1DqBm8ZNj5uK",
+        "mint": "9TvpAqgPaAK6BwzMVge8kqGxhxa6Vy6PCzf6Ayndpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D3EJJh11x7k28eZucziHcv8QtSw3hBaPLKsydf64WVst",
+        "mint": "EsBXXj4inBpMrUjXeA8HEpuGrCbBM11QMjYpGTHEMnF3",
+        "lamports": 2157600,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D48uvfWRyD1smoGPk717tPYdiAoZwe3H3B4DjBRP7x6r",
+        "mint": "CsDeadguYAb7kR4Zm4X3Ky5GKYc9Gy7S3vmt2zu2pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "D96CvRs83Vzm4AM8LM2YUbGNaugRzCEzqERVcLv81Dkz",
+        "mint": "9m4cN1BZKobv6JkoDkemTdRvjJaJ9UuYvyVT85Cepump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DDWJREzp3hmaoiDYwYJiSJ3LXQzBZ6JKWZLGpBW5S4bc",
+        "mint": "HNePTAW1aRTT2ETzW4CFK62ns1dHpQ432uWwX8JgARNE",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DW1TYuSuU3skfgJu72Cfh1SMwHbT1XwwjoSFFRUY7hTa",
+        "mint": "DAdGtBQSPuGNxcYLqBJKvmKYwy7BaBixNLNvFeMaGrGP",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DcSTUuXSSmwEEVeURoxHLft2QFpwB7bvzPtvoj6389qR",
+        "mint": "EFYdWBh6hQJLduR4QYnLNKLMq93PLqjjU5WwhNPgpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Dd3B6B6vWezHYWf7LZ8ntrQ4Se8DicAdtAy5yUXC5Dya",
+        "mint": "A13jWwQkPYC54Gdtb5jsv6XW21pqGuXLHSWrXwDdyJXJ",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DjbRzZGXj7j8nfSQYbSxuK4io4Lkv4SCA2BCJ7WdSjKu",
+        "mint": "Chdf4Dv8aJdAtRSdTkSXf5bLsZJ3CrzQ4mPQX9tKDGQ7",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DsDD2sfCAE1omytzxwMMWq7DmRdTicyWJVrXxiPz4Gad",
+        "mint": "FLEvhiawa83uYQB3exJvADzQovtb6Dampq1Q9BYMMhUr",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DxXXNwD5pgPYstHYvDxmgB2MZt8eBR8fwzGTPAPRXeBg",
+        "mint": "nAuyx14mHoXjzdBipvNMJxNC31jjYdPqMGaNfhHpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "DySZRx3wd963yZmLAx99AMYNPraYpwoJSFiVrQj9gvvQ",
+        "mint": "3UXV8g2fqQ1NN75KqP3tYMngencsH7j5i9g4i3pVccNb",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "E6BZ5wHwPeCnzDW7Voyet37DGtYwUgHktvK9eCv3ZFCo",
+        "mint": "J4LxmE7jQbKod9Ay7X2woS8jupwJZPb9pUtYM2sqpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "E8NU4D8jf6d4xXsV6c3hoConSBMJhBJEKvVYDWBfZuNz",
+        "mint": "63qoV3oPkxZ7TBvNnAe8L1gAgsLR3quNViRQuMzKYBqK",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EANBDzz4p7oSH5ij55BAokPB3kNF9cUbtW4yXW3Nneiv",
+        "mint": "G8MSSaDqdLD1AvgVDBZ4Tme4L5N17oVHcZjGgkvYpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "ECRMVdQuGasH3468mnQVUoiuC5jg5FQ8VmorkT6bfCkS",
+        "mint": "DZP7t4kKULPaJTHEtuXjHMmf5e8nYwYAXFdKxCdihrkP",
+        "lamports": 798250,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EJkyjDDsfAC9Z7J9qNLsNkJRY3y7Rg5ZJXGvGUTf8KpT",
+        "mint": "8GUBieQBbMSioPM8LUQRiHX681SoWWrdQFkozo6sPdbh",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EP8RmAWwQQPjdubug997RYCMCaeS5er9WqD6uDRYCx6z",
+        "mint": "FUS4Em8LRiQM7bBR4jaEYfQiEN9GfZQgjr4joDBo6eNP",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EPXRmgrPLYJana85aEhxscLTJ5G1zrMtNmu5TeFySYWL",
+        "mint": "TBgbHEzpFXPNUGMAU8APV55XDE4q8fLPKtyKBr8pump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "ERji1V2gyW9wT1LRVZH4e2oGFunP7BCwBi3a6DbeV4Ny",
+        "mint": "EvqaTd51cRRPx8CSh5MXSqKs4FuP8mzRCstxKAksBYRd",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "ETtxed1iFb4nuz4uZxbtcjLSnhAPgaQRa9Bg3Wkh3vg5",
+        "mint": "DhcrezqTtAT9DHxnQKMJ3JdsTdahWvYHWvFobsJaD676",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EWrtgQvSurNMwUE8pUUq8pfcvjaXtM1Q3c1EovmmmwAh",
+        "mint": "DZ2RujvT1FTQvi2fbw5zwDcWAKXxZm2Ggp4ugB1aEwnt",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EZ7p8st6PLXjS4zEouNpLbb1aKPSCBQF7b3SEFjWrCaD",
+        "mint": "2AjmRQUbJbrsT3D1XyVps5UxeNiR5FhXLNeP7uedcq4F",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EdNgGAVMT9dyyCEmsJu8JLMEGhvjM5kpcynMweJDJyww",
+        "mint": "ASiqpp5c9xXNwJpUnG5kARfibZDoQF64Ar6n8x2Spump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EhtZqZePVNwDEXTJK1ub9CFNVjtbFntZ49UGSn7rTKqA",
+        "mint": "EGfB8WMUq8KAcVJtGhBjZT8bZHZB8tYZS7AvL81Tpump",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EiH3gw8P4BVk3gYexgKvogrQgS2T5nHuGXZ5SGizeqR1",
+        "mint": "DBFcomeF97mTgRoKvHj2YtdFdvFcrLP4pFTBEPpKpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Ej3L6BWHGqSnkua5kbFDTNRmysZfii5UJWWiPk1hCJrc",
+        "mint": "Gn9UDvpaMzuvjej54jFahuizbTWLVEE5LCru1KAAPoo1",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EjaXxv73UzMn9ge5URdgx7K7k5Pukxc8u3GjdJapbr39",
+        "mint": "E9Jb1udzrLtvuKzou89EjRwEQ7dWC7YS49g2pTh5pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "EtJX5XbMpiGVP31Qg7qZx3otDGZvju4x95JxtvVkxGwe",
+        "mint": "H4F4711qnUzBo4rhDtRUqT2sGimvb3LXUsuPe6onpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "F4wEw8ETENWqK31yXyupK2CDjA17eD6ZZssbs4EL3Ln3",
+        "mint": "7mKGF5kkMDSbo9YhCejfWdGQqQSdtBcRkkpJgzGKpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FEyrmV5zwoaATiqEXD8KCCALVF7wZLHBaMfcsusWybT1",
+        "mint": "EhdUhWkzipLGxoKChwyWhDpPUvqAqfMoN7R7UinViYfK",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FFVo6W36FoKsveEDkffnxFYPpKyg4XtrWdfzfc3Ss4FC",
+        "mint": "CSMjMGtrpJkPNsBTeZSQxrEMFNoo4osAgXoy9ss81Lm9",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FNHWQavDXPPoFSqGpByuFCP4CSHg8N7brqzccPQfmSmH",
+        "mint": "5kGyEV1sKBhoMHi6F4uL85rHJTpMDQXVMuJW4RWBpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FS3CQrSh1UbQfmBbgUYJLBaVs3Rooe8cAKAyRUwTB2Hv",
+        "mint": "3ZYMcXEfq1nqEYE9VVdCgSqkwRCqhYVpKpQRFKkhTTVA",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FZA6VSzK5g9PmNB78rRgu6sGMV9ni7wvRiU7egsnFZHT",
+        "mint": "GZAMG9xJ7TniCbEcxpqNirK16XFcpqUmxDRZYpTgkUtx",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FmLDRFD4nJp5ue6AGRKXHoR2mexGQ2ty8FmPeYUCFP5i",
+        "mint": "5oRqUQhnus9hjzF77ZzE3PFfUYjmLQnimBwbyxmgRCh6",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FrJap7iNSPxWMwTE217dhRx21TAUY5d9nh9KYieabgYC",
+        "mint": "Hu3wjC1Z5HLCoiSLJk82nEHcPaMNquzaovgDXexgpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "FsGYp2etzJToC4HkKcSZ5UnfNyZBukf6jimoBgisBztC",
+        "mint": "PrkyDdnE9A99ghintXqgoynRahwz4oevixigZg3pump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "G2taRvkGVavB2HbLCsD9FBLL6AtBi5EtkARQt4ub4PTY",
+        "mint": "CV6vmLxEWXBvU1BKZMiqpYMSkdhh83MoVqnSVqbCSTNK",
+        "lamports": 767350,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "G2tt7dgkjZAc6TSJQUpRwDv2r7yboP96CREe37U5Akhq",
+        "mint": "8Yq8nG1iKtkm3DHo4fJF1FBVMpgWL5KA1GH6FZzupump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "G3WgqYYwGkJoPEwx9WRgP8A8fmxax48enRiavDRZYAYh",
+        "mint": "H2QT2dBoyhverFCukWX4VKcHJUv2WjcrzgLGCnAUpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GJxWxSdTPHnRrrWTqB8unSfSt8LUUqAtEeNKixVjepHe",
+        "mint": "BvemUVH7XniUQcTaCYbCfDtBwmKZ2RcEzKv72yTK4Dq2",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GMFabEWVkHMeDKje9qH63Jc6gEp3frV3LP9bysQHrQBY",
+        "mint": "9xrZxvaTkL7wbGB9rz5nGdytrkSPviTAgDZvb8vrpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GNDp13gYndtLGdjKfxLx7uSv6qEcamLPKs5uEok3XCnY",
+        "mint": "9xf9vtUpY9MEjjzCrUFg2U34GhKdT6kTDcMuHdzgpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GP2x8eij2NsXZj9phnzNakY6FFZR39MDC68x3wmP6kdk",
+        "mint": "41Fe56SDYZGtpAhN9kwF12wNJfZSqRg7yNwjjMNspump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GWZ3NZbP43Zszayn3TcXdaHNwDVLwrnQMESa3E7NYKmw",
+        "mint": "U3zLbtgyzesESXseKGyFrytdMGMjmDErgnah1bMjwm5",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GYTWUmKYf5TbqCdrgHP2xT5qfmWMgNaPSqmDL4HJ1aKT",
+        "mint": "92ids86MABhmooVJDRRAfJKzsyRkGaVVW47NuJnQpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "GhADacuykduzaESnnDyGFNhcMVyJNhPsoY78VCZcArqj",
+        "mint": "FgssigTgpp1EAZaAvmFJDQ8mXEatZZ6CNvmGg7Sppump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Guy5gaPMBYnD8BxdSL1yzfhPCP7FaxwtqHYgsi2wSy3s",
+        "mint": "D3hQ5hbTjVz1ram6J9TJYYuFXb8jmvrkpRXRg18cfrFg",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "H6i3ZxEbJS2J4hQKsbGPKevbFw1TYFXKpBEKKhZYhRRL",
+        "mint": "3cpBM7xJUcJ4tBndzq2GmyZY8xh6qhDRpkDu34ybTxLH",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HAQk4hJZqVedp4Z3P8xu6FFRGyHiWxZw4EHWaGEQy1Nu",
+        "mint": "gL9Q3xjXM1BdopmHn1R7Kb3Eim5NAQ1eWGNaTj3pump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HGCXrWfUzauQR3swct81JnvYKLHSdLoViKQ46KkB3yoC",
+        "mint": "FhBfSgb1Nxu53kDR9sgHoHYRMoV1dvyL4rd1wn8cpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HNc2iVvqYxScpuQoeWkmZzhn4eR7zB3RtjxqeNkTohbz",
+        "mint": "6fbgUAM323YmfyA9cE3wozr7UKHhgquW4qBCgGhxHLDt",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HSBa9ZvyrtU5D2DAdF5YJhbMmBZJrvqqhyjYjZUQjW2y",
+        "mint": "9GEUA6pXNmf1c8nujWRoJDq17K8gfMyWBNp5d9cfw8xG",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HbUSCiDGPp7VZ6BDkddbufua19BwkrUprw2dNqjae4Rg",
+        "mint": "BmDoT4GwbGkk156qM6opGJTHihiQyXF2EF9TgHRfpump",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HcEhjCiw6J1XQtzRgD3n7y1L3eTpZh8Nxm9o25pKpDaB",
+        "mint": "C6ByLvDnAzVYKh6uZxVgCcSc47iJaX7fvAiiYf8Bpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "Hcn9vD7HK4vzeRwVp187xQfnkR16AZQQYTo6c9G5e6R9",
+        "mint": "HMTwjQPHbf82woGKMwDyPHAxgpwVj4boFQPMwk5Bpump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HeurHpfKhGz7wmisWbTkXZ2W1tcQwoxdXXjZYbQTZcdk",
+        "mint": "cGyrGVj2CUZUXCGh9q9XXVwCMj5uLocbKy6WdMspump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HiwUrZp4kvaZXCEhoBjpccfocR9C1YKCVWYbufkEYniX",
+        "mint": "FMxGoEtJuyX1xEp4rghdoPv23QmtxCP4gw8N7hKijywm",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HkNwoBYhzf41gEuSF68aUorb3SzdqNTRYuVct9ZFry3o",
+        "mint": "Dw8hbh7FB7PCoV8rLomUPThyErvHYUXgb4S9hEyumza9",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HmeTpHqKw6pJsbdePNou7QiBGgGrwtaErN4EBCWqi94o",
+        "mint": "FiC7hs587u7oHVApzMqgjacugYutVxGHrdyFBAYbzDd5",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HpSsoL93kbPwhZycRgqgr3PjDL2k5W2LnWSWoAAkt4Md",
+        "mint": "3hn3cwhgWY9z2yV5XawTdunwfHw9Xn781GzEJVX4hgtQ",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "HvPCVnbVGwXiUckFYW7JvoRc181y5JkECasJtN5XpK5b",
+        "mint": "E4brwTWpx8anGcsJ11REmwcP149UD1yfwyCRYEQppump",
+        "lamports": 1513840,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "J14sMnzborCjyx1UMFvWkG3SRxfRLud8ZiUZsvqvt4Fy",
+        "mint": "CXPYMEygLGoQcWh7miar93CWmJdNouo5gTPyVtMc295a",
+        "lamports": 1887234,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "J1kBWpPeuSKmeM1vhif2MXvWWWCs6rc7nxRBWt4FA62s",
+        "mint": "ATqKVVa4h5WqjAMqJdG3mjtWXsW5SshyyUY7dXdvSvRs",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "J8QiTNVzNJTj1nx6h6q1jggTa9HctwDSgxyuxG2erNq1",
+        "mint": "ErcjQdywMAp2AenwDqhyf11qHNXmWBAhuASFmGwj3HHf",
+        "lamports": 1574800,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "J97XEaAHGJ8EzsamuAAxMFz6mwjAVS8pgURu5DPeNyfn",
+        "mint": "9swyN5J7fUQRYEJv46wHfZN5KHPSfQWctq31ZXHe5zqr",
+        "lamports": 1963230,
+        "reason": "close authority is another wallet"
+      },
+      {
+        "account": "JApVT2zyR7LzYE6g9qZdzXYpR6NdKfbc4zprUhTipoLH",
+        "mint": "CaJ2eG63Boyoa2rHouuFxBRuFXBN4PQPRh1a5tvqpump",
+        "lamports": 2074080,
+        "reason": "close authority is another wallet"
+      }
+    ],
+    "leftAloneByReason": {
+      "close authority is another wallet": 209,
+      "withheld transfer fees": 2
+    },
+    "refused": [],
+    "blockhash": "42KvPDmmJQuxF67KBJxubPWgVSGhF8piEYUNRbPyERWa",
+    "lastValidBlockHeight": 458426547,
+    "batches": [
+      {
+        "tx": "<1576 b64 chars>",
+        "accounts": [
+          "7zTTcAc843WRK7whehagLo4LzezHRrdKpNqW5wTjfw9D",
+          "BKMFqPbtJxi6LDQ2UmzPwEsrMRNyDRbxAkuoEx8fvLxu",
+          "FzAciGo7UBBJgSR5rrUA8s5ihYLSYZ8nBWTcnodwoRtJ",
+          "AEAAFsFFAVue4SeLa83av3hXmJn4sqjLHWw72bLKhUk7",
+          "134d7c4kYSiwUC8JuCu3Nkq5VGw9b5DUyZBxKUGNs6Dm",
+          "2NPEBFc6ZU14YxD7RY13bibA2UH4JyaPqDQSBjteXsf8",
+          "3HsVzidzp4annh8QAmenZMufQq4thBK8NxxnY7RgFtHw",
+          "3zTVbmbuzL6eR5ApwTyeP4NFtAmiwdLZvwdvis9zyAsf",
+          "4M7WDSNEyypoDe3Rz4yHLjgq3tnDZisX9qEpWszsqCEQ",
+          "4Z9x7Tz6qciSKHTkoQKCE8KmhtE3eyeh6HUmgGnzbUda",
+          "5LxxfYTiXQVKeaAQEUMoQgKfTPhNCcPg8KarzU5JDCr",
+          "5TteqbL2W2p7ex7Auf4csZRoqxBJQpGShkqa14Yjw6bS",
+          "5vq3VmZZkebx7NNcH32BicBWRyw2P87u2tZscyAny94W",
+          "6bHGqhd1fsaX17NhP6Afq4qeL1WyHhEv8M8ad81cyKBY",
+          "6decH1VPeDX8sAV5pY1N82LCmGMjytLtAf8njWJeRpjy",
+          "6ij7ytRCyfNvT5KtYPzvsyPymQcA1Mn7pqHnsXdWfVjd",
+          "6Z7N43zDXgRZGoJXncem9BKTM7KuNHeR8uVHggNuTEKv",
+          "6ZR3rtGdeACbWRTCdbU3vgJUeJQuQciFcepZFJtW5KRP",
+          "76SQUUEj52genV5egEcqtK54JGQzJYSYdDopTgxWom5g",
+          "7agNFXxqtiwN9VwZo4cemzrHt8SF7o2zuBEuMSXdfUTZ",
+          "7irn3DWcDrMdMCW7nGAZoCGyCvWtuWePs94Ca1mQ5Dw9",
+          "7NtVsYc4oQVrFcgyVZyVkmQzWg3GChXG6Ei9QPW6Hrkp",
+          "7tnDuZnWKreatzhTXxSUkM2nrg1DKb5oLdKz7jqNyW5n",
+          "856UxJJHrzFutjkMwCg4Lyn3nX91gjm2iZRPtkmM18RT",
+          "8647wE66ttdSiK6S7UgJHRaLyMx9p5PxFzcwMj62UTvR",
+          "8HcwmqnYHD3o1Zf3jYRZ3vgTXrDgaNpZjw1fWu21Qb9F"
+        ],
+        "bytes": 1182,
+        "lamports": "56320320",
+        "feeLamports": "5000",
+        "expect": {
+          "kind": "reclaim",
+          "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+          "planned": [
+            "7zTTcAc843WRK7whehagLo4LzezHRrdKpNqW5wTjfw9D",
+            "BKMFqPbtJxi6LDQ2UmzPwEsrMRNyDRbxAkuoEx8fvLxu",
+            "FzAciGo7UBBJgSR5rrUA8s5ihYLSYZ8nBWTcnodwoRtJ",
+            "AEAAFsFFAVue4SeLa83av3hXmJn4sqjLHWw72bLKhUk7",
+            "134d7c4kYSiwUC8JuCu3Nkq5VGw9b5DUyZBxKUGNs6Dm",
+            "2NPEBFc6ZU14YxD7RY13bibA2UH4JyaPqDQSBjteXsf8",
+            "3HsVzidzp4annh8QAmenZMufQq4thBK8NxxnY7RgFtHw",
+            "3zTVbmbuzL6eR5ApwTyeP4NFtAmiwdLZvwdvis9zyAsf",
+            "4M7WDSNEyypoDe3Rz4yHLjgq3tnDZisX9qEpWszsqCEQ",
+            "4Z9x7Tz6qciSKHTkoQKCE8KmhtE3eyeh6HUmgGnzbUda",
+            "5LxxfYTiXQVKeaAQEUMoQgKfTPhNCcPg8KarzU5JDCr",
+            "5TteqbL2W2p7ex7Auf4csZRoqxBJQpGShkqa14Yjw6bS",
+            "5vq3VmZZkebx7NNcH32BicBWRyw2P87u2tZscyAny94W",
+            "6bHGqhd1fsaX17NhP6Afq4qeL1WyHhEv8M8ad81cyKBY",
+            "6decH1VPeDX8sAV5pY1N82LCmGMjytLtAf8njWJeRpjy",
+            "6ij7ytRCyfNvT5KtYPzvsyPymQcA1Mn7pqHnsXdWfVjd",
+            "6Z7N43zDXgRZGoJXncem9BKTM7KuNHeR8uVHggNuTEKv",
+            "6ZR3rtGdeACbWRTCdbU3vgJUeJQuQciFcepZFJtW5KRP",
+            "76SQUUEj52genV5egEcqtK54JGQzJYSYdDopTgxWom5g",
+            "7agNFXxqtiwN9VwZo4cemzrHt8SF7o2zuBEuMSXdfUTZ",
+            "7irn3DWcDrMdMCW7nGAZoCGyCvWtuWePs94Ca1mQ5Dw9",
+            "7NtVsYc4oQVrFcgyVZyVkmQzWg3GChXG6Ei9QPW6Hrkp",
+            "7tnDuZnWKreatzhTXxSUkM2nrg1DKb5oLdKz7jqNyW5n",
+            "856UxJJHrzFutjkMwCg4Lyn3nX91gjm2iZRPtkmM18RT",
+            "8647wE66ttdSiK6S7UgJHRaLyMx9p5PxFzcwMj62UTvR",
+            "8HcwmqnYHD3o1Zf3jYRZ3vgTXrDgaNpZjw1fWu21Qb9F"
+          ],
+          "feeLamports": "5000",
+          "lamports": "56320320"
+        },
+        "ticket": {
+          "exp": 1797038899545,
+          "mac": "fI8GjWJqTUnilNqM2ihF1x6KgbMbal7Cioj1eUSHjZA"
+        }
+      },
+      {
+        "tx": "<1576 b64 chars>",
+        "accounts": [
+          "9j22JXyMXNPC8b8N69sUjBkFQPMNaFwvn5PC1vthxkux",
+          "9pJ6hQ98M7JeQRkCWSaehveAnVUmxtprXY3uWmmEyAoH",
+          "9U33GwFcsBbt1dGbnpk8gAGfuemFNHZJyCpm5wxga9zU",
+          "A5h1U8ot9CnhwDjsNZz9T9VceJP4jDYRipizrRN6st3P",
+          "AbyLG27arY41YASQ5QvV1DXXYhiACKKUcXWFbqQyff6b",
+          "AnJUgXoD11htfCWEGFPwQssCEKQCcgE6fpzTto1qNRwK",
+          "AowhR8QUwPS52JLdiDkaeVf6EifuqLmHCFNxJUuS6Mds",
+          "apxva49gNCgw6gxLmWdTjYp9xj3GHX12ziDy5s4Uf7S",
+          "B65kg1YrVDP7roNcPVhzQPbG6jqE9jCmqMt8kpTzNv4y",
+          "BCLJszBqqP7aVeq3Jp5oZdSfDHokkuxV2a47ZA2tw9be",
+          "BeSBWWuSgA731WRZGhV4Ycmqyhgtbg79Fpxo3nmPHTXg",
+          "CeLLHPK7h1pcGRdR46WAhjXj5K12TRAiytpjFh771gsZ",
+          "CRt3hpmF5fgy7RLd4Kz5iYfcTMX62Qc4tcR6YLUcXVTm",
+          "CZWbTuRDK6GUZjMJ2PvAynbYCN7WvQMyLeeUHyQzw6NZ",
+          "D28hk6haC5DaV79cGUxdkKMNp6U99qFb8YgxEQraewmW",
+          "D2vDq1ULMHesPxCx5gVupZepnsbXxTphSmNLCNriUiL1",
+          "DDGcR68Hsz8EJEV3hVBxMVwtB6Cis4cCWsTdJgmmfPu7",
+          "DMzTtrMfowUmG6nLGVjt2zWyocaP17cMcDNoF2UwAud2",
+          "DNwKCiiyYE8qmP6rkvjzDfz8QmWNYCDQLmoToP7uEGAs",
+          "DoTDczsJQYcmuTwKJYYtzYu4Xd5nXfunuAxU9voBheiN",
+          "DZPM61xx8RuFevSLYothtcU6Yk2PeuKZbZ6HAp3xBHcf",
+          "E2psTbzNB4BhA3YwZXBVErUptNupRkJ86Etxuqg6yAPz",
+          "E8ooUx7Jh8iADEH1Dvu2uedfegJ8yLVyLJcZRuxRFgYh",
+          "EfcfPxirbE9iGtNgBkQyXamCLAeYNUqwdg7nto8Qo3mz",
+          "EFgNuyoLPHNsrNdqR8Z5aiXG1A3iXJFQYr4ha74GnC28",
+          "Ek6gDZrSMnt5oTJci73NSsD7SMYhNiZdw9r5C6ptwHiX"
+        ],
+        "bytes": 1182,
+        "lamports": "56097600",
+        "feeLamports": "5000",
+        "expect": {
+          "kind": "reclaim",
+          "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+          "planned": [
+            "9j22JXyMXNPC8b8N69sUjBkFQPMNaFwvn5PC1vthxkux",
+            "9pJ6hQ98M7JeQRkCWSaehveAnVUmxtprXY3uWmmEyAoH",
+            "9U33GwFcsBbt1dGbnpk8gAGfuemFNHZJyCpm5wxga9zU",
+            "A5h1U8ot9CnhwDjsNZz9T9VceJP4jDYRipizrRN6st3P",
+            "AbyLG27arY41YASQ5QvV1DXXYhiACKKUcXWFbqQyff6b",
+            "AnJUgXoD11htfCWEGFPwQssCEKQCcgE6fpzTto1qNRwK",
+            "AowhR8QUwPS52JLdiDkaeVf6EifuqLmHCFNxJUuS6Mds",
+            "apxva49gNCgw6gxLmWdTjYp9xj3GHX12ziDy5s4Uf7S",
+            "B65kg1YrVDP7roNcPVhzQPbG6jqE9jCmqMt8kpTzNv4y",
+            "BCLJszBqqP7aVeq3Jp5oZdSfDHokkuxV2a47ZA2tw9be",
+            "BeSBWWuSgA731WRZGhV4Ycmqyhgtbg79Fpxo3nmPHTXg",
+            "CeLLHPK7h1pcGRdR46WAhjXj5K12TRAiytpjFh771gsZ",
+            "CRt3hpmF5fgy7RLd4Kz5iYfcTMX62Qc4tcR6YLUcXVTm",
+            "CZWbTuRDK6GUZjMJ2PvAynbYCN7WvQMyLeeUHyQzw6NZ",
+            "D28hk6haC5DaV79cGUxdkKMNp6U99qFb8YgxEQraewmW",
+            "D2vDq1ULMHesPxCx5gVupZepnsbXxTphSmNLCNriUiL1",
+            "DDGcR68Hsz8EJEV3hVBxMVwtB6Cis4cCWsTdJgmmfPu7",
+            "DMzTtrMfowUmG6nLGVjt2zWyocaP17cMcDNoF2UwAud2",
+            "DNwKCiiyYE8qmP6rkvjzDfz8QmWNYCDQLmoToP7uEGAs",
+            "DoTDczsJQYcmuTwKJYYtzYu4Xd5nXfunuAxU9voBheiN",
+            "DZPM61xx8RuFevSLYothtcU6Yk2PeuKZbZ6HAp3xBHcf",
+            "E2psTbzNB4BhA3YwZXBVErUptNupRkJ86Etxuqg6yAPz",
+            "E8ooUx7Jh8iADEH1Dvu2uedfegJ8yLVyLJcZRuxRFgYh",
+            "EfcfPxirbE9iGtNgBkQyXamCLAeYNUqwdg7nto8Qo3mz",
+            "EFgNuyoLPHNsrNdqR8Z5aiXG1A3iXJFQYr4ha74GnC28",
+            "Ek6gDZrSMnt5oTJci73NSsD7SMYhNiZdw9r5C6ptwHiX"
+          ],
+          "feeLamports": "5000",
+          "lamports": "56097600"
+        },
+        "ticket": {
+          "exp": 1797038899546,
+          "mac": "Z0LnGsVgnyAqTx_i6g7d9J2CR51j6-1UdTTK2CEgrV8"
+        }
+      },
+      {
+        "tx": "<1576 b64 chars>",
+        "accounts": [
+          "EuZAdonQmjNb9oDGKhFJupeLnfG4ny1wynf61MLCAt4E",
+          "EVKdTMADvV4t4CJtNE8jiJwSEarUYQFV5z4krtKDtfWi",
+          "fgq3MGPy8f9QGFu2urbFSrHYv5wRw2Tw41u81apr8HZ",
+          "GDLf7WwtR1StzBZ2b6hAb8J1RdFvmhwRX31PrHTujop8",
+          "GE4TARrf34EBnFmrqpEZ6vaBMbszAvqAjzhPGeUuCdXp",
+          "GHnVw7RwPA5ajtJYJeGGBGCtCVpERHPBM3miKmMoZfqw",
+          "GjjjTLP9bf9JnfXYN3bnCYi6WtvAJ9aDbEyrVBSM4Mdf",
+          "H2wG9XyxK5haBjbryMF5HDAfp5XVcwiuxDtQ9a4n6c62",
+          "H38YaKFmnQxAzRaavFJ6vBvCJqJqYeRK6QnDwkhyaMKZ",
+          "H62hALQ4qN221T3hWPVs2vPKgkkvtsCHHhfdRmrE44je",
+          "H7jjFsxMXdohmcAENEZ2jwEfEjJhGf2aQWRZv13L9Jjg",
+          "HBE2ypBennVXFFmr3euSzdtcGgsyLKWzxYG2Myhdbwaz",
+          "Hd9eHjGa4HGpGtAoUjiKBFGnHCxtGc3bt7CWAx9pL1wh",
+          "HDgEh5uxN43jHq3dGHaGqmnMC4c3wSKq9hFS5AoWafwx",
+          "HtXnCEK1vM2F33AWtbiENr5oiw7DGH1MUi6bGrKskDHb",
+          "HULiELQXZ2MwPtYsPoXnf7Z3dKdaQ27ZFR5aZEtqJg7n",
+          "J2xzmeW5hRp7qU29NxM4GGc9gtfYUCVcfcwZ74oGvgap",
+          "JARDGbfFwiu98Htjd6RW2sGCK2VmY9eMJ9E8pCvN1B1c",
+          "XW7iUzV32yfQMp8Ky6jMrV6MnvZ5ftFxjUZ9sAdxFWj",
+          "2WXxDAJVd9wQBWunH3ntWH2jB8pk7BCcgdkf5XQzxrxv",
+          "7F7iTShGa7ixMRSKNYD26TxSeMVokg6UxXvRVswZbcUR",
+          "9HUvGhxJVcA8pzp4fKbjU57E5a9U3ipTLh5Jbx9SjBBR",
+          "A7ctt5zx4w1hsK25GtxH1F4VKBQveaL3bLe2HYxG6L41",
+          "CV68X8ceU7qp3177fh7jT1hKkrdFUEDAzvNHHMk25nFw",
+          "Du16j7U59C8qLApdvmTLP6d9me2cpPgko8bXRX6kzo8J",
+          "EjSZNxqn5TNTdSadUEGPrZ7KLj1MmqcmrVwZbb7i34Ny"
+        ],
+        "bytes": 1182,
+        "lamports": "55951440",
+        "feeLamports": "5000",
+        "expect": {
+          "kind": "reclaim",
+          "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+          "planned": [
+            "EuZAdonQmjNb9oDGKhFJupeLnfG4ny1wynf61MLCAt4E",
+            "EVKdTMADvV4t4CJtNE8jiJwSEarUYQFV5z4krtKDtfWi",
+            "fgq3MGPy8f9QGFu2urbFSrHYv5wRw2Tw41u81apr8HZ",
+            "GDLf7WwtR1StzBZ2b6hAb8J1RdFvmhwRX31PrHTujop8",
+            "GE4TARrf34EBnFmrqpEZ6vaBMbszAvqAjzhPGeUuCdXp",
+            "GHnVw7RwPA5ajtJYJeGGBGCtCVpERHPBM3miKmMoZfqw",
+            "GjjjTLP9bf9JnfXYN3bnCYi6WtvAJ9aDbEyrVBSM4Mdf",
+            "H2wG9XyxK5haBjbryMF5HDAfp5XVcwiuxDtQ9a4n6c62",
+            "H38YaKFmnQxAzRaavFJ6vBvCJqJqYeRK6QnDwkhyaMKZ",
+            "H62hALQ4qN221T3hWPVs2vPKgkkvtsCHHhfdRmrE44je",
+            "H7jjFsxMXdohmcAENEZ2jwEfEjJhGf2aQWRZv13L9Jjg",
+            "HBE2ypBennVXFFmr3euSzdtcGgsyLKWzxYG2Myhdbwaz",
+            "Hd9eHjGa4HGpGtAoUjiKBFGnHCxtGc3bt7CWAx9pL1wh",
+            "HDgEh5uxN43jHq3dGHaGqmnMC4c3wSKq9hFS5AoWafwx",
+            "HtXnCEK1vM2F33AWtbiENr5oiw7DGH1MUi6bGrKskDHb",
+            "HULiELQXZ2MwPtYsPoXnf7Z3dKdaQ27ZFR5aZEtqJg7n",
+            "J2xzmeW5hRp7qU29NxM4GGc9gtfYUCVcfcwZ74oGvgap",
+            "JARDGbfFwiu98Htjd6RW2sGCK2VmY9eMJ9E8pCvN1B1c",
+            "XW7iUzV32yfQMp8Ky6jMrV6MnvZ5ftFxjUZ9sAdxFWj",
+            "2WXxDAJVd9wQBWunH3ntWH2jB8pk7BCcgdkf5XQzxrxv",
+            "7F7iTShGa7ixMRSKNYD26TxSeMVokg6UxXvRVswZbcUR",
+            "9HUvGhxJVcA8pzp4fKbjU57E5a9U3ipTLh5Jbx9SjBBR",
+            "A7ctt5zx4w1hsK25GtxH1F4VKBQveaL3bLe2HYxG6L41",
+            "CV68X8ceU7qp3177fh7jT1hKkrdFUEDAzvNHHMk25nFw",
+            "Du16j7U59C8qLApdvmTLP6d9me2cpPgko8bXRX6kzo8J",
+            "EjSZNxqn5TNTdSadUEGPrZ7KLj1MmqcmrVwZbb7i34Ny"
+          ],
+          "feeLamports": "5000",
+          "lamports": "55951440"
+        },
+        "ticket": {
+          "exp": 1797038899547,
+          "mac": "ceRftCGvizbUnieGzKFARQV49kp7p7vbB4BtSxNyoWg"
+        }
+      },
+      {
+        "tx": "<1576 b64 chars>",
+        "accounts": [
+          "EMqKGZSBo8pz4a74Ud3AMd6Wx53GiYYKPzzpikSJLe34",
+          "EqaaFtMhkSZ4Zt9YJXj7F9nP4dGxgm8TKcm9DNU6nkPd",
+          "G1PAAZGCZ6dRv6VXgY2atPvXEBkJAgmMYrPNayNdhD9j",
+          "GgoAGhSGh4JTUHA8q6ay4v3dZedhCM2PTTytx9BivpU",
+          "HZgmJmG4ycwSAd782s274aTXiA2KX7qsVFmLJFBia2iC",
+          "H1WUpFuc7VHtg3SBzuEai54ZYyBxvuiVzfHptGqLT9nC",
+          "13mSxj7B8RYTizwSmBFqW1FD1pZpJbJ4h3LEtaSnq2NL",
+          "14CRV72qtVueRQj48pXqaZQbftE2xxu1CA8s9HcM8nq7",
+          "1EsQ5id3Ev7qZkvyGBxXjTw48tNLE8ehbW1EoJcCG21",
+          "22DYeTBX69TrZndAAHsrfpw9L6SSJrLrTLRyioas8FgW",
+          "23htL2AWBaPHCxjhFpiabVW8RN9ajyyivQ9AUkJtpyxG",
+          "23sGKS1DfYbbF9ayZhuhFy52bYkDtKaR8GcpRj2Bgb8b",
+          "24YR98bmXbBvFStgbGJHihzg13JebYHRrT8gpBbKqPT7",
+          "2AQoqn4zcUSstThrgxXLq4WvvkgDxLsiitKSZSPBjcdA",
+          "2BnHoStQyYa2tuwfyP6J4F7HHDaHQhCPueuuJTH25mSL",
+          "2dUry27MUXDx32HkM8j9TYKDTxktnxJ2FNpydoJe7v8z",
+          "2dvqxBVBBstZgpzwXPLJMdThZMycj8me6MiP7MA6bCVD",
+          "2htpbvNohUqatWAphgB7vFF7hZhvrzAoRbJynsKZKWmv",
+          "2J82vfo35a4NPGHq4frqce2uPViEFXvBtXEC9xmScBQY",
+          "2JFUCTkFsXpeeBfykZSURQ2cWAWai9h4Epzq4TbVqQ6P",
+          "2KMPGrNR3o9mU1zPZesQ17J9LfULMJWXhoXrtEDPG1bd",
+          "2nknU1oDQMLMribhnw3zu8DRNrQLPWDCJd43SsXwdXdm",
+          "2nmDf71DZw58HSRXPXQWJBfo3bhmuk8MjWQP9axyTtGR",
+          "2PomzxqbWSUWA22evwoP5wVVxLLzVUi3ucbp12Dt1Mfq",
+          "2QabcnhyWgpSXYL3eDVHrHmRybTiVGQKZtXZioBawp6E",
+          "2qbtvixaJhcTDWw7ihxeKeQVZ8C5QkUzhUtTRKfHRMz9"
+        ],
+        "bytes": 1182,
+        "lamports": "54274080",
+        "feeLamports": "5000",
+        "expect": {
+          "kind": "reclaim",
+          "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+          "planned": [
+            "EMqKGZSBo8pz4a74Ud3AMd6Wx53GiYYKPzzpikSJLe34",
+            "EqaaFtMhkSZ4Zt9YJXj7F9nP4dGxgm8TKcm9DNU6nkPd",
+            "G1PAAZGCZ6dRv6VXgY2atPvXEBkJAgmMYrPNayNdhD9j",
+            "GgoAGhSGh4JTUHA8q6ay4v3dZedhCM2PTTytx9BivpU",
+            "HZgmJmG4ycwSAd782s274aTXiA2KX7qsVFmLJFBia2iC",
+            "H1WUpFuc7VHtg3SBzuEai54ZYyBxvuiVzfHptGqLT9nC",
+            "13mSxj7B8RYTizwSmBFqW1FD1pZpJbJ4h3LEtaSnq2NL",
+            "14CRV72qtVueRQj48pXqaZQbftE2xxu1CA8s9HcM8nq7",
+            "1EsQ5id3Ev7qZkvyGBxXjTw48tNLE8ehbW1EoJcCG21",
+            "22DYeTBX69TrZndAAHsrfpw9L6SSJrLrTLRyioas8FgW",
+            "23htL2AWBaPHCxjhFpiabVW8RN9ajyyivQ9AUkJtpyxG",
+            "23sGKS1DfYbbF9ayZhuhFy52bYkDtKaR8GcpRj2Bgb8b",
+            "24YR98bmXbBvFStgbGJHihzg13JebYHRrT8gpBbKqPT7",
+            "2AQoqn4zcUSstThrgxXLq4WvvkgDxLsiitKSZSPBjcdA",
+            "2BnHoStQyYa2tuwfyP6J4F7HHDaHQhCPueuuJTH25mSL",
+            "2dUry27MUXDx32HkM8j9TYKDTxktnxJ2FNpydoJe7v8z",
+            "2dvqxBVBBstZgpzwXPLJMdThZMycj8me6MiP7MA6bCVD",
+            "2htpbvNohUqatWAphgB7vFF7hZhvrzAoRbJynsKZKWmv",
+            "2J82vfo35a4NPGHq4frqce2uPViEFXvBtXEC9xmScBQY",
+            "2JFUCTkFsXpeeBfykZSURQ2cWAWai9h4Epzq4TbVqQ6P",
+            "2KMPGrNR3o9mU1zPZesQ17J9LfULMJWXhoXrtEDPG1bd",
+            "2nknU1oDQMLMribhnw3zu8DRNrQLPWDCJd43SsXwdXdm",
+            "2nmDf71DZw58HSRXPXQWJBfo3bhmuk8MjWQP9axyTtGR",
+            "2PomzxqbWSUWA22evwoP5wVVxLLzVUi3ucbp12Dt1Mfq",
+            "2QabcnhyWgpSXYL3eDVHrHmRybTiVGQKZtXZioBawp6E",
+            "2qbtvixaJhcTDWw7ihxeKeQVZ8C5QkUzhUtTRKfHRMz9"
+          ],
+          "feeLamports": "5000",
+          "lamports": "54274080"
+        },
+        "ticket": {
+          "exp": 1797038899547,
+          "mac": "J-9zCliVlUTsN1KOnZewm2CeyYkbruHicCK8tC5ZffQ"
+        }
+      },
+      {
+        "tx": "<1576 b64 chars>",
+        "accounts": [
+          "2qDiYvNHnEM77G4wDX5iixVTZzfS5BC8bKZWtSagW1p7",
+          "2S4bvQwP1s3VbKjDKGF55NAmWgdPHUeSkEz8r5KVGwr1",
+          "2tZdixBLGmVVShZcnXxJ6zVQS3ggVghR1Tzo1oX52ChA",
+          "2U1RHscNpe769WyCWGWkE6DERx6SUZGNESQGVzKwnxqy",
+          "2U4zLJSTBefkCcDAqExRB1eebZCAJCqKX1fEV24FjMyw",
+          "2UpQDseB6WvmGcBLGZD77A3kKiWbaEdvveL7ZCs3d9PB",
+          "2utaGC472M7UKtVUbtLFSKKaTuxnik21DhSDzyxA3uAU",
+          "2V7ufdR7psVtYYPmmgHQVpYToDrBJazdqKVAuLUSs5MG",
+          "2wgU6PcembksRyXUm2mktSqt8sRX3zVWevjd57v6uKSy",
+          "317rsCMDswwnDsvaJVZuwuJmJy57wTvMtQ7oGh7oy17U",
+          "31U95PB1WFuCDacWygqd7N8XLLZhjgJSpNNGqXFJD9Dd",
+          "328dUW9cyJoRQAvXdzRuTCcDhzv51tcTdqXuFQvtpF5F",
+          "32iykTDvi883GknvLBov7djovzdLECZTnjkrF75qbY53",
+          "33DTofFoZF9iVK31HY1LsBgfLYfGPGKkZjbsCn1FtsKU",
+          "33Vw5XXBMiHLex6jpuef4LrkUT1MhxdZAE4oHtpaqchJ",
+          "34x4CkFg1FeSH4bUZ7zEDpBTgUFBY5dGmkn5pcGzbNwo",
+          "37eHwxdCyuvipAzsZbj7Z2LdWQwp9cmFhDYNh5gDcu2j",
+          "38esxj51dQXF1o3o7vpKoEri92gWUFQKx3eKzyucdiFA",
+          "39K9V5RkCZG2uYax6sEZEARfbsZ5nL1yj16G6sgpCL7N",
+          "3BnNcTSYyECQNUj88oGiHywTwAXV9i9jK6U9gSzAgG7D",
+          "3FrPLKi9CpRUZnGHuYMJjRGusqZEwXskzEVV6YMpheEs",
+          "3iaXzAk27ogDQBiorsbwazk4PDtNauQPjXyE96gNTaDd",
+          "3JoNSsGkeDUCgcJ6SLpy7yhk9wZGD6iD88QzfCx6vTPV",
+          "3KU7TMWUGmfAQ749sCacnQpNe9VSazApvJNY8JsFasM5",
+          "3Leip6Y6uoPfZcrjcpoQUVVLZF4zBG7rAY7XPK6tKnu7",
+          "3sdJZWceh4z1KgU1hZByMhoAf2jV4VU94RXJehV3iWZw"
+        ],
+        "bytes": 1182,
+        "lamports": "53926080",
+        "feeLamports": "5000",
+        "expect": {
+          "kind": "reclaim",
+          "owner": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+          "planned": [
+            "2qDiYvNHnEM77G4wDX5iixVTZzfS5BC8bKZWtSagW1p7",
+            "2S4bvQwP1s3VbKjDKGF55NAmWgdPHUeSkEz8r5KVGwr1",
+            "2tZdixBLGmVVShZcnXxJ6zVQS3ggVghR1Tzo1oX52ChA",
+            "2U1RHscNpe769WyCWGWkE6DERx6SUZGNESQGVzKwnxqy",
+            "2U4zLJSTBefkCcDAqExRB1eebZCAJCqKX1fEV24FjMyw",
+            "2UpQDseB6WvmGcBLGZD77A3kKiWbaEdvveL7ZCs3d9PB",
+            "2utaGC472M7UKtVUbtLFSKKaTuxnik21DhSDzyxA3uAU",
+            "2V7ufdR7psVtYYPmmgHQVpYToDrBJazdqKVAuLUSs5MG",
+            "2wgU6PcembksRyXUm2mktSqt8sRX3zVWevjd57v6uKSy",
+            "317rsCMDswwnDsvaJVZuwuJmJy57wTvMtQ7oGh7oy17U",
+            "31U95PB1WFuCDacWygqd7N8XLLZhjgJSpNNGqXFJD9Dd",
+            "328dUW9cyJoRQAvXdzRuTCcDhzv51tcTdqXuFQvtpF5F",
+            "32iykTDvi883GknvLBov7djovzdLECZTnjkrF75qbY53",
+            "33DTofFoZF9iVK31HY1LsBgfLYfGPGKkZjbsCn1FtsKU",
+            "33Vw5XXBMiHLex6jpuef4LrkUT1MhxdZAE4oHtpaqchJ",
+            "34x4CkFg1FeSH4bUZ7zEDpBTgUFBY5dGmkn5pcGzbNwo",
+            "37eHwxdCyuvipAzsZbj7Z2LdWQwp9cmFhDYNh5gDcu2j",
+            "38esxj51dQXF1o3o7vpKoEri92gWUFQKx3eKzyucdiFA",
+            "39K9V5RkCZG2uYax6sEZEARfbsZ5nL1yj16G6sgpCL7N",
+            "3BnNcTSYyECQNUj88oGiHywTwAXV9i9jK6U9gSzAgG7D",
+            "3FrPLKi9CpRUZnGHuYMJjRGusqZEwXskzEVV6YMpheEs",
+            "3iaXzAk27ogDQBiorsbwazk4PDtNauQPjXyE96gNTaDd",
+            "3JoNSsGkeDUCgcJ6SLpy7yhk9wZGD6iD88QzfCx6vTPV",
+            "3KU7TMWUGmfAQ749sCacnQpNe9VSazApvJNY8JsFasM5",
+            "3Leip6Y6uoPfZcrjcpoQUVVLZF4zBG7rAY7XPK6tKnu7",
+            "3sdJZWceh4z1KgU1hZByMhoAf2jV4VU94RXJehV3iWZw"
+          ],
+          "feeLamports": "5000",
+          "lamports": "53926080"
+        },
+        "ticket": {
+          "exp": 1797038899548,
+          "mac": "yFkVY5Q4Ki0vz05T_gWd26Oc-9Ai75RlndhlYJnXZm8"
+        }
+      }
+    ]
+  },
+  "simulate": {
+    "status": 200,
+    "ms": 978,
+    "ok": true,
+    "kind": "reclaim",
+    "simulatedAt": "2026-12-12T01:23:21.064Z",
+    "slot": 480418971,
+    "unitsConsumed": 45464,
+    "feeLamports": "5000",
+    "simulation": {
+      "ok": true,
+      "outcome": {
+        "kind": "ok",
+        "plain": "Simulation passed"
+      },
+      "logsTail": [
+        "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]",
+        "Program log: Instruction: CloseAccount",
+        "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1705 of 1357946 compute units",
+        "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success",
+        "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]",
+        "Program log: Instruction: CloseAccount",
+        "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1705 of 1356241 compute units",
+        "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success"
+      ]
+    },
+    "check": {
+      "name": "I1",
+      "ok": true,
+      "violations": [],
+      "closed": 26,
+      "lamportsReturned": "56320320"
+    },
+    "simTicket": {
+      "exp": 1797038901064,
+      "mac": "LLPbhWMVelylLB3bGSgUo7o9iX35HG4iJEhsZC8mnJ8"
+    }
+  },
+  "refusals": [
+    {
+      "case": "unsigned bytes",
+      "status": 403,
+      "plain": "The transaction is not signed by the wallet it was built for."
+    },
+    {
+      "case": "edited expectations",
+      "status": 403,
+      "plain": "This transaction was not built by this app, or its ticket expired. Refresh."
+    },
+    {
+      "case": "edited bytes",
+      "status": 403,
+      "plain": "This transaction was not built by this app, or its ticket expired. Refresh."
+    }
+  ]
+}

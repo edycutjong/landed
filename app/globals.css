@@ -1703,3 +1703,9 @@ input[type="range"]:active::-webkit-slider-thumb {
     transform: translate(4px, 2px) rotate(0.8deg);
   }
 }
+.rcpt-line.rcpt-claim dd {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--before);
+  text-decoration-thickness: 2px;
+}
