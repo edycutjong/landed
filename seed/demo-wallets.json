@@ -15,5 +15,5 @@
   "criteria": "first trader of the first token of the first page of the fixed thin-old megafilter query; no model filter"
  },
  "sampled": null,
- "sampledNote": "chosen in B3 from model-shape criteria (seed-data.md item 2); never a bench wallet"
+ "sampledNote": "no candidate met every criterion on 2026-12-12 (bench/sampled-pick-2026-12-12-run2.json): the button is dropped, criteria not relaxed"
 }

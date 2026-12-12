@@ -1,0 +1,813 @@
+{
+ "date": "2026-12-12",
+ "ranAt": "2026-12-12T00:40:34.716Z",
+ "criteria": {
+  "minHoldings": 40,
+  "minStuck": 5,
+  "minClaimOverLands": 2,
+  "minEmpties": 10
+ },
+ "snsCheck": "favourite_domain PDA under the SNS name-offers program (85iDfU…) absent; method not verified against a wallet known to hold a favourite domain (the public SNS APIs were unreachable and the RPC refuses getProgramAccounts on the name service)",
+ "candidateSource": "bench/sample-frame.json rejected, frame order, rejection line reports >= 40 holdings, not in seed/probe or seed/holdout",
+ "coingeckoCallsByKeyUsage": 1645,
+ "looked": [
+  {
+   "address": "5DCPdqWzLtp6TvyEHGmMFE8BcEbwGSwMJYQfE8g3tNc3",
+   "holdings": 45,
+   "stuck": 1,
+   "claimUsd": 6.93,
+   "landsUsd": 6.93,
+   "claimOverLands": 1,
+   "empties": 1,
+   "snsFavouriteDomain": false,
+   "routeChecks": 1,
+   "coingeckoCalls": 12,
+   "fetchedAt": "2026-12-12T00:25:22.953Z",
+   "ms": 11460,
+   "pass": false,
+   "fails": [
+    "stuck 1 < 5",
+    "claim/lands 1.00 < 2",
+    "empties 1 < 10"
+   ]
+  },
+  {
+   "address": "2xsAdSfxz5uCTThArrCjbPKW2UyDT6bEwBD5zvmepno8",
+   "holdings": 441,
+   "stuck": 3,
+   "claimUsd": 549.29,
+   "landsUsd": 549.01,
+   "claimOverLands": 1.001,
+   "empties": 163,
+   "snsFavouriteDomain": true,
+   "routeChecks": 8,
+   "coingeckoCalls": 31,
+   "fetchedAt": "2026-12-12T00:25:34.413Z",
+   "ms": 24902,
+   "pass": false,
+   "fails": [
+    "stuck 3 < 5",
+    "claim/lands 1.00 < 2",
+    "has an SNS favourite domain"
+   ]
+  },
+  {
+   "address": "ADdKrYzhk1cT3LfwuQX3a1T7eU8esrfYnm9o2jzuEgR1",
+   "holdings": 76,
+   "modelOnlyClaimOverLands": 1.028,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "AAcbAqWMz8vJbRY1ayr8ewjrFiZDhrM8kqYUew7Tytpc",
+   "holdings": 219,
+   "stuck": 11,
+   "claimUsd": 117.3,
+   "landsUsd": 116.89,
+   "claimOverLands": 1.004,
+   "empties": 969,
+   "snsFavouriteDomain": true,
+   "routeChecks": 13,
+   "coingeckoCalls": 18,
+   "fetchedAt": "2026-12-12T00:26:05.844Z",
+   "ms": 21234,
+   "pass": false,
+   "fails": [
+    "claim/lands 1.00 < 2",
+    "has an SNS favourite domain"
+   ]
+  },
+  {
+   "address": "2WxdxZ9bhaCU2mPssvZZytmD5dZZfYs7wFnne63iZHmE",
+   "holdings": 336,
+   "stuck": 2,
+   "claimUsd": 8.65,
+   "landsUsd": 8.65,
+   "claimOverLands": 1,
+   "empties": 266,
+   "snsFavouriteDomain": false,
+   "routeChecks": 4,
+   "coingeckoCalls": 27,
+   "fetchedAt": "2026-12-12T00:26:27.079Z",
+   "ms": 18080,
+   "pass": false,
+   "fails": [
+    "stuck 2 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "HmMnpw9CYXD4jR6cBSWT7rqaXxWWXCCt633nJzyhvz2N",
+   "holdings": 221,
+   "stuck": 4,
+   "claimUsd": 0.57,
+   "landsUsd": 0.57,
+   "claimOverLands": 1,
+   "empties": 909,
+   "snsFavouriteDomain": false,
+   "routeChecks": 4,
+   "coingeckoCalls": 19,
+   "fetchedAt": "2026-12-12T00:26:45.160Z",
+   "ms": 13983,
+   "pass": false,
+   "fails": [
+    "stuck 4 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "5xeojnGekYsWCUXieF16ZkVWBnMuzesd21FwZyHK1uUE",
+   "holdings": 69,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "ESuvjvsQtjuxC4XGsDeMhx8Wp5yjQcCFGncGhupcJbg8",
+   "holdings": 20435,
+   "modelOnlyClaimOverLands": 1.015,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "3PXphc83oYA6T9Xzi3c1q8ENQCSVRX1vofBJvQFGSU3P",
+   "holdings": 47,
+   "stuck": 1,
+   "claimUsd": 0,
+   "landsUsd": 0,
+   "claimOverLands": null,
+   "empties": 53,
+   "snsFavouriteDomain": false,
+   "routeChecks": 1,
+   "coingeckoCalls": 11,
+   "fetchedAt": "2026-12-12T00:27:28.533Z",
+   "ms": 10189,
+   "pass": false,
+   "fails": [
+    "stuck 1 < 5",
+    "claim/lands n/a < 2"
+   ]
+  },
+  {
+   "address": "MriyaNN8TMp6qRWjfr723PK7xgQK7yCt7Kg2v2PQu7X",
+   "holdings": 249,
+   "modelOnlyClaimOverLands": 1.001,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "61874kPcyDaSTKJZAoNGFEsqdBTDFMmUTannGokRDKkE",
+   "holdings": 142,
+   "modelOnlyClaimOverLands": 1.003,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "FxSuDZSxfouRxKH8LqGUHaecvQTrUNUvh9hk3HRAXiGa",
+   "holdings": 486,
+   "stuck": 3,
+   "claimUsd": 2837.46,
+   "landsUsd": 2833.07,
+   "claimOverLands": 1.002,
+   "empties": 13,
+   "snsFavouriteDomain": true,
+   "routeChecks": 11,
+   "coingeckoCalls": 24,
+   "fetchedAt": "2026-12-12T00:28:17.679Z",
+   "ms": 21273,
+   "pass": false,
+   "fails": [
+    "stuck 3 < 5",
+    "claim/lands 1.00 < 2",
+    "has an SNS favourite domain"
+   ]
+  },
+  {
+   "address": "8PoLUPVHNNKkLsWsii8GqeLW9ikJhm3aEMqY1sCnj6sv",
+   "holdings": 357,
+   "modelOnlyClaimOverLands": 1.026,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "8aYuDgUbrn8giS2LPbYZp4YfcGbYhx9nNMqhfnrMc1Tu",
+   "holdings": 400,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "j1oxqtEHFn7rUkdABJLmtVtz5fFmHFs4tCG3fWJnkHX",
+   "holdings": 205,
+   "modelOnlyClaimOverLands": 1.003,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "Ce58isG48cE189NBJL4hSFf8WfgNGxoRMHGXDAdHudzF",
+   "holdings": 97,
+   "modelOnlyClaimOverLands": 1.01,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "3inid2emN1AWogqHpinVDPGsrPyX6aaKJ3hQ53GCmBY3",
+   "holdings": 60,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "GpyuYX7rjRNNQ4eBmnbTvYPDcMWcvfmhHLS8gRf8u4Mq",
+   "holdings": 78,
+   "modelOnlyClaimOverLands": 1.011,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "Efqoo7tUd9bhrA8kEZ6YhtBbo2mhr6VLAKzQEsBTyUsk",
+   "holdings": 448,
+   "stuck": 7,
+   "claimUsd": 0,
+   "landsUsd": 0,
+   "claimOverLands": null,
+   "empties": 14,
+   "snsFavouriteDomain": false,
+   "routeChecks": 8,
+   "coingeckoCalls": 22,
+   "fetchedAt": "2026-12-12T00:30:08.976Z",
+   "ms": 21611,
+   "pass": false,
+   "fails": [
+    "claim/lands n/a < 2"
+   ]
+  },
+  {
+   "address": "Hp1HPdJGUSCQ8fnb2TR4ds85XAtwMxWPZSiokwj7MtH1",
+   "holdings": 54,
+   "stuck": 3,
+   "claimUsd": 0.05,
+   "landsUsd": 0.05,
+   "claimOverLands": 1,
+   "empties": 0,
+   "snsFavouriteDomain": false,
+   "routeChecks": 3,
+   "coingeckoCalls": 7,
+   "fetchedAt": "2026-12-12T00:30:30.587Z",
+   "ms": 8697,
+   "pass": false,
+   "fails": [
+    "stuck 3 < 5",
+    "claim/lands 1.00 < 2",
+    "empties 0 < 10"
+   ]
+  },
+  {
+   "address": "DCAKuApAuZtVNYLk3KTAVW9GLWVvPbnb5CxxRRmVgcTr",
+   "holdings": 770,
+   "modelOnlyClaimOverLands": 1.003,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "FzPHgHhMzt3o2v7k2Vx4716foyGnrBxvXkgiaGaNs8fy",
+   "holdings": 112,
+   "stuck": 2,
+   "claimUsd": 11.95,
+   "landsUsd": 11.95,
+   "claimOverLands": 1,
+   "empties": 183,
+   "snsFavouriteDomain": false,
+   "routeChecks": 2,
+   "coingeckoCalls": 13,
+   "fetchedAt": "2026-12-12T00:30:54.938Z",
+   "ms": 14201,
+   "pass": false,
+   "fails": [
+    "stuck 2 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "MRiYA4oN3158fCV8evhuCofrDzbHyYvYnGZUDJvoCsa",
+   "holdings": 373,
+   "modelOnlyClaimOverLands": 1.017,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "GbXoysXaQ1g8hymY4uEJVKtaGzHhta97Tj7ApqtRiUB3",
+   "holdings": 171,
+   "stuck": 1,
+   "claimUsd": 1032.37,
+   "landsUsd": 1032.37,
+   "claimOverLands": 1,
+   "empties": 1749,
+   "snsFavouriteDomain": false,
+   "routeChecks": 2,
+   "coingeckoCalls": 17,
+   "fetchedAt": "2026-12-12T00:31:26.511Z",
+   "ms": 14715,
+   "pass": false,
+   "fails": [
+    "stuck 1 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "6gwVQk52j2DAyHNGpfSCaDpbeDpj8huMXfztnnfGFuuH",
+   "holdings": 106,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "EyPgVXMNMr4bKg6k9pMzoHHaogqSHcyUKJ7zLjJjsYY5",
+   "holdings": 44,
+   "modelOnlyClaimOverLands": 0.994,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "A7b7Ht4YX2Atgodz4VQPKTtMauYFAgpsQmtQC7NbPomY",
+   "holdings": 67,
+   "stuck": 6,
+   "claimUsd": 13.51,
+   "landsUsd": 2.29,
+   "claimOverLands": 5.887,
+   "empties": 0,
+   "snsFavouriteDomain": false,
+   "routeChecks": 12,
+   "coingeckoCalls": 17,
+   "fetchedAt": "2026-12-12T00:32:01.702Z",
+   "ms": 19394,
+   "pass": false,
+   "fails": [
+    "empties 0 < 10"
+   ]
+  },
+  {
+   "address": "7m4bvraF52GFtWhWB7KaKW1916p7GBBg1FmnnwX2xgzk",
+   "holdings": 40,
+   "stuck": 0,
+   "claimUsd": 0,
+   "landsUsd": 0,
+   "claimOverLands": null,
+   "empties": 0,
+   "snsFavouriteDomain": false,
+   "routeChecks": 0,
+   "coingeckoCalls": 9,
+   "fetchedAt": "2026-12-12T00:32:21.096Z",
+   "ms": 8363,
+   "pass": false,
+   "fails": [
+    "stuck 0 < 5",
+    "claim/lands n/a < 2",
+    "empties 0 < 10"
+   ]
+  },
+  {
+   "address": "F3LoK93XWUy1Z9gJkqxNsXXZB2SVE329axDAVuCJB3v3",
+   "holdings": 51,
+   "modelOnlyClaimOverLands": 1.04,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "EAMNGiy7w8SAgomwc7S6MjsBEz96wwk1NgdRYyFZ6YK3",
+   "holdings": 351,
+   "modelOnlyClaimOverLands": 1.002,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "F8Lew4Bwx8Cfr7d712fib2byi5o5sHpiHXPJaa4Xqwnc",
+   "holdings": 85,
+   "stuck": 4,
+   "claimUsd": 0.11,
+   "landsUsd": 0.11,
+   "claimOverLands": 1,
+   "empties": 170,
+   "snsFavouriteDomain": false,
+   "routeChecks": 4,
+   "coingeckoCalls": 11,
+   "fetchedAt": "2026-12-12T00:32:55.813Z",
+   "ms": 14518,
+   "pass": false,
+   "fails": [
+    "stuck 4 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "6kX5fsJHcz3HQDVZ1K6t8sxvFtnt7gMdVMCnsPe6bUtV",
+   "holdings": 192,
+   "modelOnlyClaimOverLands": 1.001,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "j1oeQoPeuEDmjvyMwBmCWexzCQup77kbKKxV59CnYbd",
+   "holdings": 310,
+   "modelOnlyClaimOverLands": 1.39,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "GziRykmBrWTSU2KtXTMhU9M4tu2FeQWCKdzjyCKJooDX",
+   "holdings": 414,
+   "modelOnlyClaimOverLands": 1.185,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "26twJHCTCCXrTcVNbqaeaAYKJKRCQXproabgtpqh9cbr",
+   "holdings": 61,
+   "stuck": 1,
+   "claimUsd": 6.08,
+   "landsUsd": 6.02,
+   "claimOverLands": 1.009,
+   "empties": 134,
+   "snsFavouriteDomain": false,
+   "routeChecks": 3,
+   "coingeckoCalls": 15,
+   "fetchedAt": "2026-12-12T00:33:58.823Z",
+   "ms": 15858,
+   "pass": false,
+   "fails": [
+    "stuck 1 < 5",
+    "claim/lands 1.01 < 2"
+   ]
+  },
+  {
+   "address": "cakewAiZcEFuE3YjRd6KzBVqdpykNCZupJxdft7u5vW",
+   "holdings": 99802,
+   "stuck": 22,
+   "claimUsd": 269.9,
+   "landsUsd": 269.9,
+   "claimOverLands": 1,
+   "empties": 2,
+   "snsFavouriteDomain": false,
+   "routeChecks": 25,
+   "coingeckoCalls": 27,
+   "fetchedAt": "2026-12-12T00:34:14.681Z",
+   "ms": 54253,
+   "pass": false,
+   "fails": [
+    "claim/lands 1.00 < 2",
+    "empties 2 < 10"
+   ]
+  },
+  {
+   "address": "66wniJpXzCF3DT4R9nuHWpdwNwLNUeTN1jLJLNkzCFJf",
+   "holdings": 280,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "yCv867J26x1VfDqADavi2o6A364Z4YJ644YBD7eLrc1",
+   "holdings": 282,
+   "stuck": 6,
+   "claimUsd": 0.76,
+   "landsUsd": 0.76,
+   "claimOverLands": 1,
+   "empties": 1,
+   "snsFavouriteDomain": false,
+   "routeChecks": 6,
+   "coingeckoCalls": 17,
+   "fetchedAt": "2026-12-12T00:35:21.024Z",
+   "ms": 15892,
+   "pass": false,
+   "fails": [
+    "claim/lands 1.00 < 2",
+    "empties 1 < 10"
+   ]
+  },
+  {
+   "address": "2fWyMU2S5ZJMwq9Ay2bwvnfRfiugkJbjWZ8WqKMtD8my",
+   "holdings": 1241,
+   "modelOnlyClaimOverLands": 1.001,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "DurNjKsoKfd38mnRLnbPQVahLgL7QJYoP1c4UXetrTz1",
+   "holdings": 128,
+   "modelOnlyClaimOverLands": 1.002,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "Dhn556mKa1M33SqZTkbk1R8ueAMqY7ujHdYVKGfVVDDx",
+   "holdings": 898,
+   "modelOnlyClaimOverLands": 1.004,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "HnKXoRUCUpHbADD7kwY4T3VY1BjKZ8vmEpC1KPyptgKK",
+   "holdings": 123,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "qwWEKpEcd7fLsqDsFJWpyk4Bn2or9FmD7eXgJmcDfdW",
+   "holdings": 226,
+   "modelOnlyClaimOverLands": 1.039,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "4Ev5acvKT64Fnww9JKM1cEa4mhzQQa9toPQGEyxh2hMs",
+   "holdings": 41,
+   "stuck": 3,
+   "claimUsd": 1.71,
+   "landsUsd": 1.71,
+   "claimOverLands": 1,
+   "empties": 98,
+   "snsFavouriteDomain": false,
+   "routeChecks": 3,
+   "coingeckoCalls": 9,
+   "fetchedAt": "2026-12-12T00:36:48.593Z",
+   "ms": 12255,
+   "pass": false,
+   "fails": [
+    "stuck 3 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "6QZMgJqYwkYMG6M2CUi7ndGGVJ82MsYxbS7Wa2oKk7ja",
+   "holdings": 293,
+   "stuck": 5,
+   "claimUsd": 0,
+   "landsUsd": 0,
+   "claimOverLands": null,
+   "empties": 787,
+   "snsFavouriteDomain": false,
+   "routeChecks": 5,
+   "coingeckoCalls": 16,
+   "fetchedAt": "2026-12-12T00:37:00.849Z",
+   "ms": 16770,
+   "pass": false,
+   "fails": [
+    "claim/lands n/a < 2"
+   ]
+  },
+  {
+   "address": "GsqeJp9T5QHqJL3rnL8XaV4CaRNjh9zfZ3DvQBX7Zahm",
+   "holdings": 52,
+   "stuck": 1,
+   "claimUsd": 0.47,
+   "landsUsd": 0.47,
+   "claimOverLands": 1,
+   "empties": 135,
+   "snsFavouriteDomain": false,
+   "routeChecks": 1,
+   "coingeckoCalls": 13,
+   "fetchedAt": "2026-12-12T00:37:17.620Z",
+   "ms": 13058,
+   "pass": false,
+   "fails": [
+    "stuck 1 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "DjMDzaaQQyWNqmqQfcrBn7cKDcHNSeKqEYwBsghCAW4Q",
+   "holdings": 91,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "CpqMFccoYWMahfp8Mb5jz76yGX1pp6Hdr1dWnUbg3XzK",
+   "holdings": 52,
+   "stuck": 7,
+   "claimUsd": 17.06,
+   "landsUsd": 17.04,
+   "claimOverLands": 1.001,
+   "empties": 226,
+   "snsFavouriteDomain": false,
+   "routeChecks": 10,
+   "coingeckoCalls": 16,
+   "fetchedAt": "2026-12-12T00:37:39.567Z",
+   "ms": 18194,
+   "pass": false,
+   "fails": [
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "GmRC6EhKtBEcKM1bjCBzamWDy3qmP5z2Kc9tYjQuc2Pn",
+   "holdings": 781,
+   "modelOnlyClaimOverLands": 1.001,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "H8seVF1eTeC64zXM5xJ8EyEh5Dap4w8aZXwimQC4ZdUg",
+   "holdings": 41,
+   "stuck": 3,
+   "claimUsd": 8.45,
+   "landsUsd": 8.46,
+   "claimOverLands": 0.999,
+   "empties": 17,
+   "snsFavouriteDomain": false,
+   "routeChecks": 6,
+   "coingeckoCalls": 12,
+   "fetchedAt": "2026-12-12T00:38:13.831Z",
+   "ms": 13450,
+   "pass": false,
+   "fails": [
+    "stuck 3 < 5",
+    "claim/lands 1.00 < 2"
+   ]
+  },
+  {
+   "address": "3P4sHSw8LBRGDhnVEqgd4ZGst7TcpXZGdVa5Nmdiw9dd",
+   "holdings": 117,
+   "modelOnlyClaimOverLands": 1.001,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "JNFaYNQsRPbh7H9RBzxVNqbW1nMBiQ8B3THyt6ND4XZ",
+   "holdings": 397,
+   "modelOnlyClaimOverLands": 1.009,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "71WDyyCsZwyEYDV91Qrb212rdg6woCHYQhFnmZUBxiJ6",
+   "holdings": 3991,
+   "modelOnlyClaimOverLands": 1.032,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "BHDPRwT96h3eJXNVhroZi2DP7FzFaNzSfzmHAGWPzSSV",
+   "holdings": 75,
+   "stuck": 2,
+   "claimUsd": 5.79,
+   "landsUsd": 5.54,
+   "claimOverLands": 1.045,
+   "empties": 450,
+   "snsFavouriteDomain": false,
+   "routeChecks": 3,
+   "coingeckoCalls": 17,
+   "fetchedAt": "2026-12-12T00:39:08.929Z",
+   "ms": 16058,
+   "pass": false,
+   "fails": [
+    "stuck 2 < 5",
+    "claim/lands 1.05 < 2"
+   ]
+  },
+  {
+   "address": "okXEwmYdddp5kf42KEZhcHGBUNNnaJo1jC2ovszMCuW",
+   "holdings": 105,
+   "modelOnlyClaimOverLands": 1.002,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "44mC6RvaPzrTur9fgSKHu9hMtb2Yrx8qzMgCntYT2ghs",
+   "holdings": 285,
+   "stuck": 2,
+   "claimUsd": 1.88,
+   "landsUsd": 1.88,
+   "claimOverLands": 1,
+   "empties": 1,
+   "snsFavouriteDomain": false,
+   "routeChecks": 2,
+   "coingeckoCalls": 11,
+   "fetchedAt": "2026-12-12T00:39:37.100Z",
+   "ms": 11949,
+   "pass": false,
+   "fails": [
+    "stuck 2 < 5",
+    "claim/lands 1.00 < 2",
+    "empties 1 < 10"
+   ]
+  },
+  {
+   "address": "gtagyESa99t49VmUqnnfsuowYnigSNKuYXdXWyXWNdd",
+   "holdings": 815,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "EGeNRu58UEqU1u1J5g8LZq25zJN1h6n4Sf2W3BNubRkP",
+   "holdings": 6436,
+   "stuck": 1,
+   "claimUsd": 1.17,
+   "landsUsd": 1.17,
+   "claimOverLands": 1,
+   "empties": 1,
+   "snsFavouriteDomain": false,
+   "routeChecks": 1,
+   "coingeckoCalls": 19,
+   "fetchedAt": "2026-12-12T00:40:04.400Z",
+   "ms": 16468,
+   "pass": false,
+   "fails": [
+    "stuck 1 < 5",
+    "claim/lands 1.00 < 2",
+    "empties 1 < 10"
+   ]
+  },
+  {
+   "address": "8MqRTAQnjhDYH7TWS1b1DjFog4CLZfySWE5cZeotG2VW",
+   "holdings": 280,
+   "modelOnlyClaimOverLands": 1.253,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  },
+  {
+   "address": "7AL2cFK4dKUNHs9ZnkuDs8i4UcQxYXbstEFQcPmmtf56",
+   "holdings": 173,
+   "modelOnlyClaimOverLands": 1,
+   "pass": false,
+   "fails": [
+    "prefiltered: model-only claim/lands < 1.5 (no route checks run)"
+   ]
+  }
+ ],
+ "picked": null,
+ "candidatesChecked": {
+  "skip": 12,
+  "max": 60
+ }
+}
