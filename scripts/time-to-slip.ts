@@ -24,25 +24,30 @@ async function main() {
   const wallets = (args.values.get("wallets")?.split(",") ?? defaults).filter(Boolean);
   const [vw, vh] = (args.values.get("viewport") ?? "1280x720").split("x").map(Number);
   const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
-  const rows: { wallet: string; cold: boolean | null; stampMs: number | null; scanServerMs: number | null; error?: string }[] = [];
+  const rows: { wallet: string; cold: boolean | null; stampMs: number | null; scanServerMs: number | null; scanStatus?: number | null; error?: string }[] = [];
   for (const w of wallets) {
     const page = await browser.newPage({ viewport: { width: vw, height: vh } });
     let cold: boolean | null = null;
     let serverMs: number | null = null;
+    let scanStatus: number | null = null;
+    let scanError: string | null = null;
     page.on("response", async (r) => {
       if (r.url().includes("/api/scan?")) {
-        const j = (await r.json().catch(() => null)) as { scan?: { cached?: boolean }; serverMs?: number } | null;
+        scanStatus = r.status();
+        const j = (await r.json().catch(() => null)) as { scan?: { cached?: boolean }; serverMs?: number; error?: string } | null;
         cold = j?.scan ? !j.scan.cached : null;
         serverMs = j?.serverMs ?? null;
+        scanError = j?.error ?? null;
       }
     });
     const t0 = Date.now();
     try {
       await page.goto(`${base}/w/${w}`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector(".stamp .stamp-fig", { timeout: 90_000 });
-      rows.push({ wallet: w, cold, stampMs: Date.now() - t0, scanServerMs: serverMs });
+      await page.waitForSelector(".stamp .stamp-fig, .failure", { timeout: 90_000 });
+      const failed = await page.locator(".failure").count();
+      rows.push({ wallet: w, cold, stampMs: failed ? null : Date.now() - t0, scanServerMs: serverMs, scanStatus, ...(failed ? { error: `the page showed a failure: ${(await page.locator(".failure").first().innerText()).slice(0, 120)} (scan ${scanStatus} ${scanError ?? ""})` } : {}) });
     } catch (e) {
-      rows.push({ wallet: w, cold, stampMs: null, scanServerMs: serverMs, error: String(e).slice(0, 120) });
+      rows.push({ wallet: w, cold, stampMs: null, scanServerMs: serverMs, scanStatus, error: `${String(e).slice(0, 60)} (scan ${scanStatus} ${scanError ?? "no /api/scan response seen"})` });
     }
     console.log(`${w.slice(0, 6)}… ${rows.at(-1)!.stampMs ?? "no stamp"} ms ${cold === null ? "" : cold ? "cold" : "cached"}`);
     await page.close();

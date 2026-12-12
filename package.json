@@ -12,7 +12,7 @@
     "probe:k1": "tsx scripts/b0/k1.ts",
     "probe:k4": "tsx scripts/b0/k4.ts",
     "probe:k5": "tsx scripts/b0/k5.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "record": "tsx scripts/record.ts",
