@@ -213,7 +213,7 @@ export default function JudgePage() {
                 </div>
               </dl>
               <p className="pf-note">
-                <a href={explorerUrl(k3.signature)}>{short(k3.signature, 8)} on Solscan</a> · <a href={blob(`receipts/${k3.file}`)}>receipt file</a>. One small
+                <a href={explorerUrl(k3.signature)}>{short(k3.signature, 8)} on Solscan</a> · <a href={blob(`receipts/${encodeURIComponent(k3.file)}`)}>receipt file</a>. One small
                 sale is a check that the pipeline lands what it predicts, not a statistic.
               </p>
             </div>

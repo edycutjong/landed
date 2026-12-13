@@ -27,7 +27,8 @@ export interface ProofReceipt {
 
 const SIG = /^[1-9A-HJ-NP-Za-km-z]{86,90}$/;
 export const isRealSignature = (s: unknown): s is string => typeof s === "string" && SIG.test(s) && !s.startsWith("E2E");
-export const explorerUrl = (sig: string) => `https://solscan.io/tx/${sig}`;
+/** Solscan link for a validated signature only; anything else links to the explorer home, never to a stored string. */
+export const explorerUrl = (sig: string) => (isRealSignature(sig) ? `https://solscan.io/tx/${encodeURIComponent(sig)}` : "https://solscan.io/");
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- receipt files are parsed JSON of several generations; every field is type-checked where read
 type Rec = Record<string, any>;

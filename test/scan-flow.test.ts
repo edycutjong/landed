@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFixture } from "./helpers";
 
+const hostOf = (u: string): string => {
+  try {
+    return new URL(u).host;
+  } catch {
+    return "";
+  }
+};
+
 // Integration of lib/scan.ts over a stubbed transport that serves the RECORDED CoinGecko responses and the RECORDED
 // pool accounts (fixtures/). This checks our pipeline (paging, batching, caching, step 2, degraded paths, budget),
 // not CoinGecko or the RPC.
@@ -21,11 +29,11 @@ const accountsByAddr = new Map<string, any>([...acc.accounts, ...acc.configs].ma
 async function transport(input: any, init: any): Promise<Response> {
   const url = typeof input === "string" ? input : input.url;
   requests.push(url);
-  if (url.startsWith("https://upstash.test")) {
+  if (hostOf(url) === "upstash.test") {
     const minute = mode.upstashSeq?.length ? mode.upstashSeq.shift()! : (mode.upstashCount ?? 1);
     return json([{ result: minute }, { result: 1 }, { result: null }, { result: mode.upstashMonth ?? 1 }, { result: 1 }]);
   }
-  if (url.startsWith("https://rpc.test")) {
+  if (hostOf(url) === "rpc.test") {
     if (mode.rpcDown) return new Response("down", { status: 503 });
     const body = JSON.parse(init.body);
     const keys: string[] = body.params[0];
@@ -215,7 +223,7 @@ describe("normalize: a top_pools reference that did not come back", () => {
 });
 
 describe("shared CoinGecko budget across instances (answers inside the 60 s function limit)", () => {
-  const upstash = () => requests.filter((u) => u.startsWith("https://upstash.test")).length;
+  const upstash = () => requests.filter((u) => hostOf(u) === "upstash.test").length;
   const settle = (p: Promise<unknown>) =>
     p.then(
       () => "resolved",
