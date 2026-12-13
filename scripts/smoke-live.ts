@@ -10,7 +10,7 @@ import { repoRoot } from "../lib/keyfile";
 import demo from "../seed/demo-wallets.json";
 
 type Check = { name: string; ok: boolean; detail: string; ms: number };
-const DEFAULT_BASE = "https://landed-slip.vercel.app";
+const DEFAULT_BASE = "https://landed.edycu.dev";
 
 async function timed<T>(f: () => Promise<T>): Promise<[T, number]> {
   const t0 = Date.now();

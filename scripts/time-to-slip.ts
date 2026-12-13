@@ -20,7 +20,7 @@ const q = (xs: number[], p: number) => {
 async function main() {
   const args = parseArgs(process.argv.slice(2), ["base", "wallets", "viewport", "pace-s"]);
   rejectUnknown(args, ["base", "wallets", "viewport", "pace-s"]);
-  const base = (args.values.get("base") ?? "https://landed-slip.vercel.app").replace(/\/$/, "");
+  const base = (args.values.get("base") ?? "https://landed.edycu.dev").replace(/\/$/, "");
   const d = demo as { buildWallet?: { address: string }; unselected?: { address: string } };
   const defaults = [d.buildWallet?.address, d.unselected?.address, ...(holdout as { wallets: { address: string }[] }).wallets.slice(0, 8).map((w) => w.address)].filter((a): a is string => !!a);
   const wallets = (args.values.get("wallets")?.split(",") ?? defaults).filter(Boolean);

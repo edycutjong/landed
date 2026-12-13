@@ -955,7 +955,7 @@ export function ReceiptCard({
       <div className="rcpt-body">
         <figcaption className="rcpt-title">
           Receipt <span className="data">No. {r.signature.slice(0, 6).toUpperCase()}</span>
-          <span className="rcpt-brand">landed · landed-slip.vercel.app</span>
+          <span className="rcpt-brand">landed · landed.edycu.dev</span>
         </figcaption>
         {r.fill ? (
           <p className="rcpt-hero">

@@ -16,7 +16,7 @@ const RECORD = !!process.env.RECORD;
 async function replay(page: Page) {
   if (RECORD) return page.routeFromHAR(HAR, { url: "**/api/**", update: true, updateContent: "embed", notFound: "abort" });
   // Match recorded entries by method + path + query (+ body for POSTs), not host: the same fixtures then run against
-  // the local build and the live deploy (BASE_URL=https://landed-slip.vercel.app).
+  // the local build and the live deploy (BASE_URL=https://landed.edycu.dev, or the original landed-slip.vercel.app).
   type Entry = { request: { method: string; url: string; postData?: { text?: string } }; response: { status: number; headers: { name: string; value: string }[]; content: { text?: string; encoding?: string } } };
   const entries: Entry[] = JSON.parse(readFileSync(HAR, "utf8")).log.entries;
   const key = (method: string, url: string) => {

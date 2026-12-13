@@ -1,6 +1,7 @@
 // Shared page metadata. Next replaces a parent's whole `openGraph` object when a page sets its own, so every page that
 // needs its own og:url builds the full object here (one image, one site name).
-export const SITE = "https://landed-slip.vercel.app";
+// Canonical domain since 2026-12-13; https://landed-slip.vercel.app keeps serving the same deployment (no redirect).
+export const SITE = "https://landed.edycu.dev";
 
 // The share card shows a real slip read off this app (bench/slip-figures-20261212T043138Z.json); ?v= busts unfurl caches when it changes.
 export const OG_IMAGE = {

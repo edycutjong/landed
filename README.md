@@ -6,8 +6,8 @@
   <br/>
   <br/>
 
-  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://landed-slip.vercel.app)
-  [![Proof](https://img.shields.io/badge/📊_Measured-Proof-f59e0b?style=for-the-badge)](https://landed-slip.vercel.app/proof)
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://landed.edycu.dev)
+  [![Proof](https://img.shields.io/badge/📊_Measured-Proof-f59e0b?style=for-the-badge)](https://landed.edycu.dev/proof)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
@@ -31,7 +31,7 @@
   <img src="docs/broll.gif" alt="A real, cold scan of a wallet on the live app: the struck CoinGecko figure, the stamp that lands, then the sell slider swept 100% → 10% → 100%" width="720">
 </p>
 
-The loop above is one real take of the deployed app ([`landed-slip.vercel.app`](https://landed-slip.vercel.app)) scanning a
+The loop above is one real take of the deployed app ([`landed-slip.vercel.app`](https://landed-slip.vercel.app), the same deployment that now also answers at [`landed.edycu.dev`](https://landed.edycu.dev)) scanning a
 public wallet cold: 19 long-tail tokens, CoinGecko $3,387.80 struck (priced 12 Dec 10:03 UTC), **$3,182.54 lands, −$205.26 (6.1%)**. The hero above shows the same wallet priced earlier that day (12 Dec 04:22 UTC; $3,005.84 → $2,773.41), so the totals differ: each is a separate live read. Every figure on screen was
 read from the page and is logged in [`bench/broll-figures-20261212T100425Z.json`](bench/broll-figures-20261212T100425Z.json). The scan wait is the only part
 sped up, and it is labelled on screen; the pill there counts the real request time (3.4 s for this scan: `scan-request` 6323 ms → `scan-response` 9725 ms in the figures file).
@@ -62,17 +62,19 @@ one scan, a live Jupiter quote asked for every stamped position, and a named lin
 held-out positions the estimate came within 10% of a live quote 174 times (87.0%), from a median of 29 CoinGecko calls
 per scan. A naive estimate (CoinGecko's price minus the pool fee, no depth) scored 177 of 200, so the depth model is not a
 better single number, and we publish that beside it. Every row is in [`bench/`](bench/); the error spread, the misses
-and the worst over-promise are on [`/proof`](https://landed-slip.vercel.app/proof).
+and the worst over-promise are on [`/proof`](https://landed.edycu.dev/proof).
 
 ## 🏗️ Architecture & Tech Stack
 
-### Architecture
+### [Architecture](https://landed.edycu.dev/architecture.html)
 
-![Landed architecture: a read-only appraisal above a tear line (the wallet address goes to /api/scan, which reads CoinGecko and Solana RPC; the exit model in the browser predicts $2,773.41 against CoinGecko's $3,005.84), and below it a gated Sell or Reclaim path: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)
+Open it live, full size and selectable: **[landed.edycu.dev/architecture.html](https://landed.edycu.dev/architecture.html)** (tap the image too).
+
+[![Landed architecture: a read-only appraisal above a tear line (the wallet address goes to /api/scan, which reads CoinGecko and Solana RPC; the exit model in the browser predicts $2,773.41 against CoinGecko's $3,005.84), and below it a gated Sell or Reclaim path: build, simulate, sign in the wallet, send, receipt.](docs/architecture.png)](https://landed.edycu.dev/architecture.html)
 
 Sign stays off until the exact bytes pass simulation; `/api/send` then checks the build ticket and the simulation
 ticket, or re-simulates if the wallet edited the transaction. Every file, route and function in the figure is checked to exist by
-`test/architecture.test.ts`. Source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+`test/architecture.test.ts`. Live page: [landed.edycu.dev/architecture.html](https://landed.edycu.dev/architecture.html) · source: [`docs/architecture.html`](docs/architecture.html) · in depth: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ### Tech stack
 
@@ -102,14 +104,14 @@ One scan, all live on Solana mainnet:
 3. The model (`lib/exit-model.ts`, constant product, spot-anchored, fee included) runs in the browser with the class
    verdicts and error band frozen before the accuracy check, so the sell slider is instant and sends no quote.
 
-The four endpoints, what each gives the model and what it would take without them: [`/integrations/coingecko`](https://landed-slip.vercel.app/integrations/coingecko). What was hard about building on it, dated and written for the CoinGecko team: [`docs/CG-FRICTION.md`](docs/CG-FRICTION.md). Median **29 CoinGecko calls per scan** (max 44; `bench/summary.json`), and one scan answers every size on the sell slider.
+The four endpoints, what each gives the model and what it would take without them: [`/integrations/coingecko`](https://landed.edycu.dev/integrations/coingecko). What was hard about building on it, dated and written for the CoinGecko team: [`docs/CG-FRICTION.md`](docs/CG-FRICTION.md). Median **29 CoinGecko calls per scan** (max 44; `bench/summary.json`), and one scan answers every size on the sell slider.
 
 The slip carries its fetch time and endpoints, and each position's drawer lists its sources and times; positions the model cannot appraise are counted on named
 lines under the slip, never inside the struck figure or the stamp.
 
 ## ⛓️ Live Deployment
 
-**No wallet connection is needed to scan** — only Sell and Reclaim need one. Live on Solana mainnet at https://landed-slip.vercel.app.
+**No wallet connection is needed to scan** — only Sell and Reclaim need one. Live on Solana mainnet at https://landed.edycu.dev (also served at https://landed-slip.vercel.app).
 
 ### How Solana is used
 
@@ -263,7 +265,7 @@ Not built: pitch deck, native/Seeker app, "why is it stuck" lines (cut, K5), spl
 
 ## 📽️ Demo Materials
 
-- Live app: https://landed-slip.vercel.app · measured results: https://landed-slip.vercel.app/proof · CoinGecko integration: https://landed-slip.vercel.app/integrations/coingecko
+- Live app: https://landed.edycu.dev · measured results: https://landed.edycu.dev/proof · CoinGecko integration: https://landed.edycu.dev/integrations/coingecko
 - [`docs/broll.gif`](docs/broll.gif) (the loop above) · [`docs/architecture.png`](docs/architecture.png) · [`docs/screenshots/`](docs/screenshots/)
 
 ## 📄 License

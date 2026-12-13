@@ -14,7 +14,7 @@ const text = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").tr
 async function main() {
   const args = parseArgs(process.argv.slice(2), ["base", "wallet"]);
   rejectUnknown(args, ["base", "wallet"]);
-  const base = (args.values.get("base") ?? "https://landed-slip.vercel.app").replace(/\/$/, "");
+  const base = (args.values.get("base") ?? "https://landed.edycu.dev").replace(/\/$/, "");
   const wallet = args.values.get("wallet") ?? (demo as { buildWallet?: { address: string } }).buildWallet?.address;
   if (!wallet) throw new Error("no --wallet and no buildWallet in seed/demo-wallets.json");
   const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});

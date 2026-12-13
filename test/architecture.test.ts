@@ -59,4 +59,7 @@ describe("docs/architecture.html", () => {
   it("the PNG the README embeds is checked in", () => {
     expect(existsSync(join(ROOT, "docs/architecture.png"))).toBe(true);
   });
+  it("the page served at /architecture.html is the same file as docs/architecture.html (no drift)", () => {
+    expect(readFileSync(join(ROOT, "public/architecture.html"), "utf8")).toBe(html);
+  });
 });
