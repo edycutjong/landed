@@ -64,7 +64,7 @@
 .term pre{margin:0;padding:12px 18px 0;white-space:pre-wrap;word-break:break-all;font:inherit;min-height:1em}
 .term .p{color:var(--rule)}.term .k{color:var(--mat-ink)}.term .v{color:var(--paper);font-weight:700}
 .term .g{color:color-mix(in srgb,var(--ok) 30%,var(--paper));font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ok) 60%,var(--paper));text-underline-offset:4px}
-.n{font-family:var(--font-data);font-variant-numeric:lining-nums tabular-nums}
+.n{font-family:var(--font-data);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 @keyframes strike{from{transform:rotate(-3deg) scaleX(0)}to{transform:rotate(-3deg) scaleX(1)}}
 @keyframes press{0%{opacity:0;transform:rotate(-2deg) scale(1.18)}60%{opacity:1;transform:rotate(-2deg) scale(.97)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
 .play .sl-claim::after{animation:strike .55s cubic-bezier(.6,0,.2,1) .35s both}
@@ -83,7 +83,7 @@ html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family
 .sl.dark{background-color:var(--ink);color:var(--paper);background-image:repeating-linear-gradient(180deg,transparent 0 39px,color-mix(in srgb,var(--paper) 5%,transparent) 39px 40px)}
 .lab{font-family:var(--font-data);font-size:24px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
 .dark .lab{color:var(--mat-ink)}
-h1,h2{font-family:var(--font-display);font-weight:900;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h1,h2{font-family:var(--font-display);font-weight:900;letter-spacing:-.012em;margin:0;text-wrap:balance}h3{text-wrap:balance}p,li,.body,.side div,.cap{text-wrap:pretty}.nw{white-space:nowrap}
 h1{font-size:104px;line-height:1.02}
 h2{font-size:84px;line-height:1.04;margin:16px 0 0}
 .st{display:inline-block;color:var(--after);border:7px solid var(--after);padding:0 .14em .04em;transform:rotate(-2.2deg);border-radius:10px;filter:url(#ink)}
@@ -103,6 +103,7 @@ aside.speaker-notes{display:none}
 .mat .sl-slip{transform:rotate(-1.1deg)}
 /* 2 hook */
 .hook{display:flex;flex-direction:column;justify-content:center;flex:1}
+.hook .lab{margin-bottom:24px}
 .hook .fig{font-family:var(--font-display);font-weight:900;font-size:250px;line-height:1;color:var(--paper);letter-spacing:-.02em}
 .hook .line{font-family:var(--font-display);font-size:72px;margin-top:6px}
 .hook .src{font-family:var(--font-data);font-size:26px;color:var(--mat-ink);margin-top:56px}
@@ -125,8 +126,8 @@ aside.speaker-notes{display:none}
 .stn .dot{width:180px;height:180px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:64px;position:relative}
 .stn.act .dot{border-style:dashed}
 .stn h3{font-family:var(--font-display);font-size:50px;margin:34px 0 16px}
-.stn code{font-family:var(--font-data);font-size:22px;background:var(--paper);border:1px solid var(--rule);padding:5px 10px;border-radius:4px}
-.tearline{margin-top:56px;font-family:var(--font-data);font-size:26px;color:var(--muted);border-top:3px dotted var(--ink);padding-top:18px}
+.stn p{font-size:36px;line-height:1.25;margin:0;color:color-mix(in srgb,var(--ink) 82%,var(--bg))}
+.tearline{margin-top:90px;font-family:var(--font-data);font-size:30px;color:var(--muted);border-top:3px dotted var(--ink);padding-top:18px}
 /* 6 demo with leader lines in the margin */
 .demo{display:grid;grid-template-columns:690px minmax(0,1fr);flex:1;min-height:0;margin-top:30px;align-items:start}
 .shotwrap{position:relative;width:690px}
@@ -137,7 +138,7 @@ aside.speaker-notes{display:none}
 .lead em{font-style:normal}
 .lead b{width:52px;height:52px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:26px}
 /* 7 size ladder */
-.lad{display:grid;grid-template-columns:230px minmax(0,1fr) 170px;gap:34px 30px;align-items:center;font-family:var(--font-data);font-size:44px;width:100%}
+.lad{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:34px 30px;align-items:center;font-family:var(--font-data);font-size:44px;width:100%}
 .lad .tr{height:64px;background:var(--paper);border:1px solid var(--rule);position:relative}
 .lad .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
 .lad .cut{text-align:right;font-weight:700}
@@ -147,8 +148,8 @@ aside.speaker-notes{display:none}
 .side b{font-family:var(--font-display)}
 /* 8 code */
 .why{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:70px;align-items:center;width:100%}
-.term{font-size:34px}
-.why .body{font-size:42px}
+.why .term{font-size:42px}.why .term pre{line-height:1.6;padding:22px 30px 10px}
+.why .body{font-size:54px;line-height:1.28}.wtxt{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:10px 0}.why .stat{font-family:var(--font-data);font-size:30px;margin:0;border-top:3px dotted var(--ink);padding-top:20px}
 .term .bar{font-size:20px}
 .term pre{padding:22px 32px 6px;line-height:1.7}
 /* 9 scorecard */
@@ -213,23 +214,23 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
         <p class="sl-title">Appraisal slip</p>
         <div class="sl-meta">real wallet · 12 Dec 04:22 UTC</div>
         <div class="sl-lbl">CoinGecko prices them at</div>
-        <div class="sl-claim">$3,005.84</div>
+        <div class="sl-claim"><span class="nw">$3,005.84</span></div>
         <div class="sl-lbl">About this would land</div>
-        <div class="sl-stamp"><small>LANDS · −7.7%</small><b>$2,773.41</b></div>
-        <div class="sl-loss"><b>−$232.43</b> never reaches you</div>
+        <div class="sl-stamp"><small>LANDS · <span class="nw">−7.7%</span></small><b><span class="nw">$2,773.41</span></b></div>
+        <div class="sl-loss"><b><span class="nw">−$232.43</span></b> never reaches you</div>
       </div>
     </div>
   </div>
-  <div class="foot">landed.edycu.dev · Long Tail · evidence @ 3fbca91</div>
+  <div class="foot">landed.edycu.dev · Long Tail · evidence @ 45d6d74</div>
   <aside class="speaker-notes">One real wallet, read off the live app. The grey number is what every portfolio app shows you. The red stamp is what selling would actually pay. Landed exists for the gap between them.</aside>
 </section></div>
 
 <div class="frame"><section class="sl dark" data-i="2" aria-label="Slide 2: hook">
   <div class="hook">
     <div class="lab">One real wallet · 12 Dec 04:22 UTC</div>
-    <div class="fig n">−$232.43</div>
+    <div class="fig n"><span class="nw">−$232.43</span></div>
     <div class="line">never reaches you.</div>
-    <div class="src">CoinGecko $3,005.84 struck · about $2,773.41 lands</div>
+    <div class="src">CoinGecko <span class="nw">$3,005.84</span> struck · about <span class="nw">$2,773.41</span> lands</div>
   </div>
   <div class="foot">bench/slip-figures-20261212T043138Z.json</div>
   <aside class="speaker-notes">That is 7.7 percent of CoinGecko's figure for this wallet's long-tail tokens. Nobody sees it until they press sell. We show it before.</aside>
@@ -238,13 +239,13 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
 <div class="frame"><section class="sl" data-i="3" aria-label="Slide 3: problem">
   <div class="lab">The problem</div>
   <h2>The price tag is a tiny sale.</h2>
-  <p class="body">Sell it all into a shallow pool and the price walks away.</p>
+  <p class="body">Sell it all into a shallow pool, the shared pot a token trades against, and the price walks away.</p>
   <div class="fill">
     <div class="bite">
       <span class="tok">MOMO</span>
-      <span class="was">$1,208.08</span>
-      <span class="sl-stamp"><small>LANDS</small><b>$1,105.68</b></span>
-      <span class="ck">live quote agrees within 2.8%</span>
+      <span class="was"><span class="nw">$1,208.08</span></span>
+      <span class="sl-stamp"><small>LANDS</small><b><span class="nw">$1,105.68</span></b></span>
+      <span class="ck">live quote agrees within <span class="nw">2.8%</span></span>
     </div>
   </div>
   <div class="foot">bench/slip-figures-20261212T043138Z.json</div>
@@ -266,19 +267,19 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
 
 <div class="frame"><section class="sl" data-i="5" aria-label="Slide 5: how it works">
   <div class="lab">How it works</div>
-  <h2>Struck, stamped, checked, signed.</h2>
+  <h2>Five steps from price tag to receipt.</h2>
   <div class="fill"><div style="width:100%">
     <div class="flow">
-      <div class="stn"><div class="dot">1</div><h3>Struck</h3><code>/api/scan</code></div>
-      <div class="stn"><div class="dot">2</div><h3>Stamped</h3><code>lib/exit-model.ts</code></div>
-      <div class="stn"><div class="dot">3</div><h3>Checked</h3><code>lib/route-check.ts</code></div>
-      <div class="stn"><div class="dot">4</div><h3>Simulated</h3><code>/api/simulate</code></div>
-      <div class="stn act"><div class="dot">5</div><h3>Receipt</h3><code>lib/receipt.ts</code></div>
+      <div class="stn"><div class="dot">1</div><h3>Struck</h3><p>CoinGecko prices each token</p></div>
+      <div class="stn"><div class="dot">2</div><h3>Stamped</h3><p>adds the cost of selling</p></div>
+      <div class="stn"><div class="dot">3</div><h3>Checked</h3><p>asks Jupiter for a quote</p></div>
+      <div class="stn"><div class="dot">4</div><h3>Simulated</h3><p>dry-runs the sale</p></div>
+      <div class="stn act"><div class="dot">5</div><h3>Receipt</h3><p>you sign, we read the receipt</p></div>
     </div>
-    <div class="tearline">1–4 need no wallet · 5 needs the scanned wallet's signature</div>
+    <div class="tearline">Steps 1–4 need no wallet.</div>
   </div></div>
   <div class="foot">landed.edycu.dev/architecture.html</div>
-  <aside class="speaker-notes">CoinGecko gives the struck figure, our pool model stamps what lands, Jupiter checks it. Anyone can preview a simulated sale. Only the scanned wallet can sign, and the server broadcasts only bytes that passed simulation. The receipt compares predicted with landed.</aside>
+  <aside class="speaker-notes">CoinGecko gives the struck figure, our pool model stamps what lands, Jupiter checks it. Anyone can preview a simulated sale. Only the scanned wallet can sign, and the server broadcasts only bytes that passed simulation. Steps 1 to 4 need no wallet; step 5 needs the scanned wallet's signature. The receipt compares predicted with landed. In the code: /api/scan, lib/exit-model.ts, lib/route-check.ts, /api/simulate, lib/receipt.ts.</aside>
 </section></div>
 
 <div class="frame"><section class="sl" data-i="6" aria-label="Slide 6: live demo">
@@ -287,9 +288,9 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
   <div class="demo">
     <div class="shotwrap">
       <img src="/deck/assets/slip-crop.webp" alt="Landed: a real slip, CoinGecko's figure struck, what lands stamped, the gap and the live quote check" width="1290" height="1330" loading="lazy">
-      <div class="lead" style="left:36.6%;top:37.2%"><span><b>1</b><em>CoinGecko <span class="n">$3,387.80</span>, struck</em></span></div>
-      <div class="lead" style="left:78.7%;top:60.2%"><span><b>2</b><em><span class="n">$3,182.54</span> lands, stamped</em></span></div>
-      <div class="lead" style="left:71.2%;top:80.1%"><span><b>3</b><em><span class="n">−$205.26</span> never reaches you</em></span></div>
+      <div class="lead" style="left:36.6%;top:37.2%"><span><b>1</b><em>CoinGecko <span class="n"><span class="nw">$3,387.80</span></span>, struck</em></span></div>
+      <div class="lead" style="left:78.7%;top:60.2%"><span><b>2</b><em><span class="n"><span class="nw">$3,182.54</span></span> lands, stamped</em></span></div>
+      <div class="lead" style="left:71.2%;top:80.1%"><span><b>3</b><em><span class="n"><span class="nw">−$205.26</span></span> never reaches you</em></span></div>
       <div class="lead" style="left:59.4%;top:93.2%"><span><b>4</b><em>checked by a live Jupiter quote, or flagged</em></span></div>
     </div>
   </div>
@@ -298,19 +299,19 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
 </section></div>
 
 <div class="frame"><section class="sl" data-i="7" aria-label="Slide 7: size">
-  <div class="lab">What a price feed cannot do</div>
+  <div class="lab">Beyond a price feed</div>
   <h2>Size changes the answer.</h2>
   <div class="fill"><div style="width:100%">
     <div class="lad">
-      <span>sell 10%</span><span class="tr"><i style="width:10%"></i></span><span class="cut">−0.0%</span>
-      <span>sell 50%</span><span class="tr"><i style="width:50%"></i></span><span class="cut">−2.0%</span>
-      <span>sell 100%</span><span class="tr"><i style="width:100%"></i></span><span class="cut">−6.1%</span>
-      <span class="cap">same 19 tokens, same pools · 12 Dec 10:03 UTC</span>
+      <span>sell <span class="nw">10%</span></span><span class="tr"><i style="width:10%"></i></span><span class="cut">under <span class="nw">0.1%</span></span>
+      <span>sell <span class="nw">50%</span></span><span class="tr"><i style="width:50%"></i></span><span class="cut"><span class="nw">−2.0%</span></span>
+      <span>sell <span class="nw">100%</span></span><span class="tr"><i style="width:100%"></i></span><span class="cut"><span class="nw">−6.1%</span></span>
+      <span class="cap">same 19 tokens · 12 Dec 10:03 UTC</span>
     </div>
-    <div class="side"><div><b>Unsellable:</b> its own line, never priced.</div><div><b>Reclaim:</b> rent back from empty accounts.</div></div>
+    <div class="side"><div><b>Can't be sold:</b> shown on its own line.</div><div><b>Reclaim:</b> get back the rent locked in empty token accounts.</div></div>
   </div></div>
   <div class="foot">bench/broll-figures-20261212T100425Z.json</div>
-  <aside class="speaker-notes">A portfolio app gives one number whatever you sell. Selling 10 percent of this wallet costs about nothing (−0.0%); selling all of it costs 6.1 percent. Tokens that cannot be sold get their own line, and Reclaim closes empty token accounts to return the deposit locked in them.</aside>
+  <aside class="speaker-notes">A portfolio app gives one number whatever you sell. Selling 10 percent of this wallet costs under 0.1 percent (the slip shows <span class="nw">−0.0%</span>); selling all of it costs 6.1 percent. Tokens that cannot be sold get their own line, and Reclaim closes empty token accounts to return the deposit locked in them.</aside>
 </section></div>
 
 <div class="frame"><section class="sl" data-i="8" aria-label="Slide 8: why CoinGecko">
@@ -318,7 +319,7 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
   <h2>CoinGecko's on-chain data is the engine.</h2>
   <div class="fill">
     <div class="why">
-      <p class="body" style="margin:0"><b>4</b> endpoints, a median of <b>29</b> calls a scan. What CoinGecko lacks, the chain fills in.</p>
+      <div class="wtxt"><p class="body" style="margin:0">CoinGecko gives us the pools but not the fee; the chain fills it in.</p><p class="stat"><b>4</b> endpoints · median <b>29</b> calls a scan</p></div>
       <div class="term"><div class="bar"><i></i><i></i><i></i><span>what one scan reads</span></div><pre><span class="k">wallets/{address}/balances</span>
 <span class="k">tokens/multi/{mints}</span>
 <span class="k">pools/multi/{pools}</span>
@@ -335,9 +336,9 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
   <h2 style="color:var(--paper)">Measured before it was claimed.</h2>
   <div class="fill">
     <div class="score">
-      <div class="cell"><div class="big">174<small> / 200</small></div><p>within 10% of a live quote</p></div>
-      <div class="cell"><div class="big">177<small> / 200</small></div><p>naive price − fee: higher, and published</p></div>
-      <div class="cell"><div class="big d">2.984928</div><p>USDC landed, as predicted (Δ 0%)</p></div>
+      <div class="cell"><div class="big">174<small> / 200</small></div><p>within <span class="nw">10%</span> of a live quote</p></div>
+      <div class="cell"><div class="big">177<small> / 200</small></div><p>the simple price-minus-fee guess did better, and we published that</p></div>
+      <div class="cell"><div class="big d">2.984928</div><p>USDC landed, as predicted (Δ <span class="nw">0%</span>)</p></div>
     </div>
   </div>
   <div class="foot">bench/summary.json · receipts/k3-PEPE-20261212T040155Z.receipt.json</div>
@@ -350,9 +351,9 @@ body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-c
   <div class="fill">
     <div class="ask">
       <ol>
-        <li>Take the tour: <b>/judge</b></li>
-        <li>Scan a wallet you know</li>
-        <li>Check a figure in <b>bench/</b></li>
+        <li>Open the tour: <b>/judge</b></li>
+        <li>Paste a wallet</li>
+        <li>Open the proof files: <b>bench/</b></li>
       </ol>
       <div class="qr"><svg role="img" aria-label="QR code for landed.edycu.dev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#1d1b16" d="M2 2.5h7m1 0h2m2 0h1m5 0h7m-25 1h1m5 0h1m1 0h2m1 0h1m1 0h2m3 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m6 0h1m4 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h1m1 0h3m2 0h1m-17 1h1m2 0h6m1 0h3m1 0h4m2 0h1m1 0h3m-25 1h2m1 0h2m4 0h2m4 0h1m3 0h5m-24 1h1m2 0h1m1 0h4m1 0h3m2 0h1m1 0h2m1 0h2m2 0h1m-25 1h2m1 0h1m3 0h1m1 0h3m2 0h2m2 0h7m-24 1h2m1 0h5m2 0h2m1 0h1m1 0h1m1 0h2m4 0h1m-25 1h1m2 0h1m5 0h1m4 0h2m4 0h1m2 0h1m-24 1h2m2 0h1m1 0h3m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h1m1 0h2m1 0h2m2 0h1m2 0h1m4 0h1m1 0h2m1 0h1m-25 1h1m1 0h5m1 0h1m3 0h2m1 0h6m1 0h2m-16 1h5m3 0h1m3 0h1m1 0h2m-24 1h7m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h5m3 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h7m-21 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h5m4 0h2m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h2m4 0h1m2 0h5m-25 1h1m5 0h1m2 0h1m4 0h1m3 0h3m1 0h3m-25 1h7m1 0h4m4 0h3m2 0h1m2 0h1"/></svg>
 <p>landed.edycu.dev</p></div>
