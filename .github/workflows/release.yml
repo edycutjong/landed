@@ -1,6 +1,6 @@
 # Semantic versioning from Angular-convention commit messages: feat → minor, fix/perf → patch, feat!/BREAKING CHANGE → major,
 # docs/chore/test/ci/refactor/style → no release. Tags vX.Y.Z and publishes a GitHub Release with generated notes.
-# workflow_dispatch can set an explicit version (used once to cut v1.0.0 for the hackathon submission state).
+# workflow_dispatch can set an explicit version (e.g. v1.0.0 for the hackathon submission state).
 name: release
 
 on:

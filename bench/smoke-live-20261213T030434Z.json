@@ -1,0 +1,45 @@
+{
+  "tool": "scripts/smoke-live.ts",
+  "base": "https://landed-slip.vercel.app",
+  "at": "2026-12-13T03:04:34.695Z",
+  "wallet": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "ok": true,
+  "checks": [
+    {
+      "name": "GET /",
+      "ok": true,
+      "detail": "200, 30522 bytes, contains \"What would land.\": true",
+      "ms": 122
+    },
+    {
+      "name": "GET /proof",
+      "ok": true,
+      "detail": "200, 52585 bytes, contains \"The number behind\": true",
+      "ms": 380
+    },
+    {
+      "name": "GET /integrations/coingecko",
+      "ok": true,
+      "detail": "200, 45637 bytes, contains \"What CoinGecko does\": true",
+      "ms": 289
+    },
+    {
+      "name": "GET /w/not-an-address",
+      "ok": true,
+      "detail": "404",
+      "ms": 44
+    },
+    {
+      "name": "GET /api/scan Evi9u3…",
+      "ok": true,
+      "detail": "200, 137 positions of 137 holdings, 25 CoinGecko calls (cached scan; original call count), serverMs 8, fetched 2026-12-13T02:55:12.983Z",
+      "ms": 338
+    },
+    {
+      "name": "POST /api/send with unsigned junk",
+      "ok": true,
+      "detail": "400 (must be a 4xx refusal)",
+      "ms": 277
+    }
+  ]
+}

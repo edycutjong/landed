@@ -10,7 +10,7 @@
 ## Reporting a Vulnerability
 
 Please report privately: use GitHub's **Report a vulnerability** (Security tab → Advisories) or email
-edy.cu@live.com. Do not open a public issue. You can expect an acknowledgement within 72 hours.
+edy.cu@live.com. Do not open a public issue. We aim to acknowledge reports within 72 hours.
 
 ## What the app does and does not hold
 
@@ -20,8 +20,8 @@ edy.cu@live.com. Do not open a public issue. You can expect an acknowledgement w
   (build ticket), one not signed by the wallet it was built for, and unchanged bytes with no passing simulation ticket.
   If the wallet edited the transaction while signing, only allowed additions pass, and the signed bytes are simulated
   again and refused if they fail simulation or a safety check (`app/api/send/route.ts`).
-- **Keys stay server-side.** The CoinGecko key, RPC token and ticket secret are server env vars; CI greps every tracked file
-  for key-like strings and gitleaks scans the full history on every push.
+- **Keys stay server-side.** The CoinGecko key, RPC token and ticket secret are server env vars; CI greps tracked files (except the lockfile, the readiness script and `.github`)
+  for key-like strings and gitleaks scans every pushed commit, and the full history weekly.
 - **No raw addresses or IPs stored.** Cache and rate-limit keys are salted hashes.
 
 ## Known advisories (dependencies)

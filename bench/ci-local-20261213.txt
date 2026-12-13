@@ -1,0 +1,6 @@
+# vitest, local, 2026-12-13T03:17Z, working tree on top of ad5b22b (the /judge, landing/deck and CI/CD commits of 13 Dec)
+$ npx vitest run
+ Test Files  30 passed (30)
+      Tests  292 passed (292)
+$ npx playwright test (against next start, recorded fixtures)
+  5 passed (1.9s)

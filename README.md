@@ -7,11 +7,18 @@
   <br/>
 
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://landed.edycu.dev)
+  [![Landing](https://img.shields.io/badge/🧾_Landing-Page-c2410c?style=for-the-badge)](https://landed.edycu.dev/landing)
+  [![Judge Tour](https://img.shields.io/badge/🧭_Judge-Tour_(3_min)-a5301f?style=for-the-badge)](https://landed.edycu.dev/judge)
   [![Proof](https://img.shields.io/badge/📊_Measured-Proof-f59e0b?style=for-the-badge)](https://landed.edycu.dev/proof)
+  [![Pitch Deck](https://img.shields.io/badge/📑_Pitch-Deck-0f766e?style=for-the-badge)](https://landed.edycu.dev/deck)
+  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1d1b16?style=for-the-badge)](https://landed.edycu.dev/architecture.html)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
 
+  [![CI](https://github.com/edycutjong/landed/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/landed/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/landed?sort=semver)](https://github.com/edycutjong/landed/releases/latest)
+  [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat)](LICENSE)
   ![Next.js](https://img.shields.io/badge/Next.js_16-black?style=flat&logo=nextdotjs)
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
   ![CoinGecko API](https://img.shields.io/badge/CoinGecko_API-8dc63f?style=flat)
@@ -19,7 +26,8 @@
   ![Jupiter](https://img.shields.io/badge/Jupiter-c7f284?style=flat)
   ![RPC Fast](https://img.shields.io/badge/RPC_Fast-111?style=flat)
   ![Vercel](https://img.shields.io/badge/Vercel-000?style=flat&logo=vercel)
-  [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat)](LICENSE)
+  [![CodeQL](https://github.com/edycutjong/landed/actions/workflows/codeql.yml/badge.svg)](https://github.com/edycutjong/landed/actions/workflows/codeql.yml)
+  [![Deploy](https://github.com/edycutjong/landed/actions/workflows/deploy.yml/badge.svg)](https://github.com/edycutjong/landed/actions/workflows/deploy.yml)
 
 </div>
 
@@ -66,7 +74,7 @@ and the worst over-promise are on [`/proof`](https://landed.edycu.dev/proof).
 
 ## 🏗️ Architecture & Tech Stack
 
-### [Architecture](https://landed.edycu.dev/architecture.html)
+### Architecture
 
 Open it live, full size and selectable: **[landed.edycu.dev/architecture.html](https://landed.edycu.dev/architecture.html)** (tap the image too).
 
@@ -169,7 +177,7 @@ claim a better single estimate than the naive one. Details: [`docs/MODEL.md`](do
   labelled DEX default and any other pool is left unresolved (curve and unknown pools are model-invalid first).
   Each position's drawer on the slip shows which ("read on-chain" or "the exchange's published default"). Details: `docs/MODEL.md`.
 - **No "why is it stuck" lines:** remove-liquidity events are not tracked for most Solana DEXes, and wallet history
-  comes in 30-day windows. Coverage was 0% and 16.7% against a 70% bar, so these lines were cut.
+  comes in 30-day windows. Coverage was 0% and 16.7% on 30 stand-in stuck tokens (small pools or no trade in 30 days) against a 70% bar, so these lines were cut.
 - **Routes:** for thin tokens, Jupiter's route often uses a different pool from the one CoinGecko lists first. 22 of
   50 sampled long-tail mints had no route at all; on the slip those holdings are listed under "Can't be sold" with
   "no route at this size right now", and get no price.
@@ -205,7 +213,7 @@ Node.js, a CoinGecko Pro API key and a Solana RPC URL.
 npm ci
 cp .env.example .env.local   # a CoinGecko Pro API key (this build ran on a hackathon key: 500 requests a minute, 500,000 credits a month) + a Solana RPC URL
 npm run dev                  # http://localhost:3101
-npm test                     # 291 tests across 30 files (Vitest: unit, property-based, component, recorded fixtures)
+npm test                     # 292 tests across 30 files (Vitest: unit, property-based, component, recorded fixtures)
 npm run e2e                  # Playwright on recorded fixtures: needs `npm run build` first and a Chromium (npx playwright install chromium)
 ```
 
@@ -233,13 +241,26 @@ is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp 
 ## 🧪 Testing & CI
 
 
-**291 tests in 30 files**, run on every push to `main` and every pull request, once the repository is public, by `.github/workflows/ci.yml`: typecheck, lint, the Vitest suite, a key-leak
-grep over the tracked files and gitleaks over a full clone, and the Playwright test on recorded fixtures (`/api/*` responses recorded from live mainnet and replayed from
-a HAR: watch-only gate, connect, build, simulate, the wallet is handed exactly the simulated message; `/api/send` and `/api/receipt` are
-stubbed, so nothing is broadcast and the receipt in that test is not from the chain). A fourth job
-clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs the same test. (Until the repository went public on 13 Dec 2026
-GitHub Actions was off, so the same commands were also run by hand, including in a clean clone; the dated log is
-`bench/ci-by-hand-20261212.txt`.)
+**292 tests in 30 files** (Vitest: unit, property-based with fast-check, component, recorded fixtures) plus **5 Playwright
+tests in 2 files**, run on every push to `main` and every pull request by a six-stage pipeline
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); none of it needs a key or spends a CoinGecko call:
+
+| Stage | What runs |
+|---|---|
+| 1 · Quality | eslint, `tsc` (after `next typegen`), the Vitest suite with v8 coverage, `/proof` data re-derived from `bench/` and compared, on Node 22 and 24 (22 only on pull requests) |
+| 2 · Security | key-like string grep over tracked files (except the lockfile, the readiness script and `.github`), gitleaks over the pushed commits, `npm audit` (fails on critical; the open high advisories are upstream Solana libraries, see [`.github/SECURITY.md`](.github/SECURITY.md)), licence check |
+| 3 · Build | `next build` once, with a client bundle budget |
+| 4 · E2E | Playwright on recorded fixtures (`/api/*` responses recorded from live mainnet and replayed from a HAR: watch-only gate, connect, build, simulate, the wallet is handed exactly the simulated message; `/api/send` and `/api/receipt` are stubbed, so nothing is broadcast and the receipt in that test is not from the chain), `/judge` with no session, `/landing`, `/deck` and the article at their clean URLs, and a **fresh clone** that builds from `.env.example` alone |
+| 5 · Performance | Lighthouse CI on `/`, `/judge`, `/proof`, `/integrations/coingecko` (accessibility below 0.9 fails) |
+| 6 · Deploy gate | all of the above green |
+
+Then [`deploy.yml`](.github/workflows/deploy.yml) deploys exactly that commit to Vercel production, records it as a
+[GitHub Deployment](https://github.com/edycutjong/landed/actions/workflows/deploy.yml) (environment `production`,
+https://landed.edycu.dev) and checks both domains answer. Vercel's own auto-deploy of `main` is off (`vercel.json`): production
+is deployed by `deploy.yml` after CI passes on a push to `main` (a manual `workflow_dispatch` can redeploy `main` without that gate). [`release.yml`](.github/workflows/release.yml) tags semantic versions
+from the commit messages ([releases](https://github.com/edycutjong/landed/releases)); CodeQL runs on its own, and a weekly full-history gitleaks
+scan is scheduled. Local counts for this state: `bench/ci-local-20261213.txt`. (Until the repository went public on 13 Dec 2026 GitHub Actions was off, so the quality, key-grep, gitleaks, build and E2E commands were run by hand in a clean clone at
+`9b42fe0`; the dated log is `bench/ci-by-hand-20261212.txt`.)
 
 Architecture, every box tied to a real file (`test/architecture.test.ts` fails if one goes missing): [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [diagram above](#architecture).
 
@@ -261,11 +282,13 @@ published. Roughly in commit order (a few early commits were amended before the 
    against the simulated balances before anything is signed; CLIs and app share one code path.
 5. **The slip UI**, wallet connection, receipts, then the proof pages, CI and this README.
 
-Not built: pitch deck, native/Seeker app, "why is it stuck" lines (cut, K5), splitting a sale across pools.
+Added on 13 Dec: the [landing page](https://landed.edycu.dev/landing), the [pitch deck](https://landed.edycu.dev/deck), the [judge tour](https://landed.edycu.dev/judge), the custom domain and the CI/CD pipeline above.
+
+Not built: native/Seeker app, "why is it stuck" lines (cut, K5), splitting a sale across pools.
 
 ## 📽️ Demo Materials
 
-- Live app: https://landed.edycu.dev · measured results: https://landed.edycu.dev/proof · CoinGecko integration: https://landed.edycu.dev/integrations/coingecko
+- Live app: https://landed.edycu.dev · landing: https://landed.edycu.dev/landing · pitch deck: https://landed.edycu.dev/deck · judge tour (3 minutes, no wallet): https://landed.edycu.dev/judge ([`JUDGE.md`](JUDGE.md)) · measured results: https://landed.edycu.dev/proof · CoinGecko integration: https://landed.edycu.dev/integrations/coingecko · architecture: https://landed.edycu.dev/architecture.html
 - [`docs/broll.gif`](docs/broll.gif) (the loop above) · [`docs/architecture.png`](docs/architecture.png) · [`docs/screenshots/`](docs/screenshots/)
 
 ## 📄 License

@@ -1,4 +1,5 @@
-# Secret scan over the FULL git history on every push, every PR and weekly (a leaked key stays in history after a fix).
+# Secret scan: the pushed commits on every push and PR, and the FULL git history weekly and on manual dispatch
+# (a leaked key stays in history after a fix).
 name: gitleaks
 
 on:

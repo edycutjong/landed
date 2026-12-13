@@ -20,7 +20,7 @@ npm run build && npm run e2e                       # Playwright on recorded main
 ```
 
 - CI runs the same six stages on every PR (`.github/workflows/ci.yml`); keep it green.
-- Commit messages follow the Angular convention (`feat:`, `fix:`, `perf:`, `docs:`, `test:`, `ci:`, `chore:`):
+- New commits should follow the Angular convention (`feat:`, `fix:`, `perf:`, `docs:`, `test:`, `ci:`, `chore:`):
   `release.yml` derives the next semantic version from them.
 - Never commit a key or a keyfile. `lib/keyfile.ts` refuses a keyfile inside the repo and gitleaks scans every commit.
 - Any number you add to the README or a page must come from a committed file in `bench/` or `receipts/`.
