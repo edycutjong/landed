@@ -235,8 +235,8 @@ is in `bench/smoke-live-*.json`), `scripts/time-to-slip.ts` (cold load-to-stamp 
 grep over the tracked files and gitleaks over a full clone, and the Playwright test on recorded fixtures (`/api/*` responses recorded from live mainnet and replayed from
 a HAR: watch-only gate, connect, build, simulate, the wallet is handed exactly the simulated message; `/api/send` and `/api/receipt` are
 stubbed, so nothing is broadcast and the receipt in that test is not from the chain). A fourth job
-clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs the same test. (While the repository is
-private GitHub Actions is off, so the same commands were run by hand, including in a clean clone; the dated log is
+clones the repo fresh, runs `npm ci`, builds from `.env.example` alone and runs the same test. (Until the repository went public on 13 Dec 2026
+GitHub Actions was off, so the same commands were also run by hand, including in a clean clone; the dated log is
 `bench/ci-by-hand-20261212.txt`.)
 
 Architecture, every box tied to a real file (`test/architecture.test.ts` fails if one goes missing): [`ARCHITECTURE.md`](ARCHITECTURE.md) and the [diagram above](#architecture).
