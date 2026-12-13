@@ -2204,15 +2204,21 @@ input[type="range"]:active::-webkit-slider-thumb {
   }
 }
 
-/* mobile nav: four links on one line at 375 px */
-@media (max-width: 479px) {
+/* mobile nav: the brand on its own line, the seven links wrap beneath it (never wider than the screen) */
+@media (max-width: 719px) {
   .masthead {
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 0 10px;
   }
   .masthead nav {
-    flex-wrap: nowrap;
-    gap: 2px 12px;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 14px;
     font-size: 14px;
+  }
+  .masthead nav a {
+    padding: 8px 0;
   }
 }
 
@@ -2652,4 +2658,12 @@ input[type="range"]:active::-webkit-slider-thumb {
 }
 .jg a {
   overflow-wrap: anywhere;
+}
+.jg-plain {
+  margin-top: 14px;
+  max-width: 44em;
+}
+.jg-addr {
+  overflow-wrap: anywhere;
+  font-size: 0.9em;
 }

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landed · pitch deck</title>
+<meta name="description" content="Landed pitch deck: CoinGecko's price struck, what a sale would land stamped. Superteam × CoinGecko Long Tail, Consumer Apps.">
+<meta name="theme-color" content="#F2EAD6">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Landed">
+<meta property="og:title" content="Landed · pitch deck"><meta property="og:url" content="https://landed.edycu.dev/deck">
+<meta property="og:description" content="One real wallet: CoinGecko prices its long-tail tokens at $3,005.84; about $2,773.41 would land.">
+<meta property="og:image" content="https://landed.edycu.dev/og-image.png?v=20261212c">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://landed.edycu.dev/og-image.png?v=20261212c">
+<link rel="canonical" href="https://landed.edycu.dev/deck">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/landing/assets/fonts/coustard-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Anonymous Pro';font-style:normal;font-weight:400;font-display:swap;src:url(/landing/assets/fonts/anonymous-pro-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Anonymous Pro';font-style:normal;font-weight:700;font-display:swap;src:url(/landing/assets/fonts/anonymous-pro-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Coustard';font-style:normal;font-weight:400;font-display:swap;src:url(/landing/assets/fonts/coustard-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Coustard';font-style:normal;font-weight:900;font-display:swap;src:url(/landing/assets/fonts/coustard-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:400;font-display:swap;src:url(/landing/assets/fonts/ibm-plex-sans-condensed-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(/landing/assets/fonts/ibm-plex-sans-condensed-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(/landing/assets/fonts/ibm-plex-sans-condensed-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root {
+  --bg:      #F2EAD6;
+  --paper:   #FAF5E8;
+  --ink:     #1D1B16;
+  --muted:   #6B6455;
+  --before:  #8A7D63;
+  --after:   #A5301F;
+  --ok:      #2E5E3E;
+  --rule:    #CDBF9F;
+  --font-display: "Coustard", "Rockwell", "Georgia", serif;
+  --font-body:    "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-data:    "Anonymous Pro", "Courier New", monospace;
+  --mat-ink: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+/* ---- shared slip components (landing + deck) ---- */
+.sl-slip{background:var(--paper);color:var(--ink);position:relative;padding:28px 70px 24px 30px;box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(29,27,22,.55);
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,color-mix(in srgb,var(--rule) 55%,transparent) 33px 34px)}
+.sl-slip::after{content:"";position:absolute;right:44px;top:0;bottom:0;border-right:2px dotted var(--rule)}
+.sl-slip::before{content:"";position:absolute;right:35px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule)}
+.sl-stub{position:absolute;right:9px;top:26px;writing-mode:vertical-rl;font-family:var(--font-display);letter-spacing:.24em;font-size:14px}
+.sl-title{font-family:var(--font-display);font-weight:900;font-size:30px;margin:0;line-height:1.1}
+.sl-meta{font-family:var(--font-data);font-size:13px;color:var(--muted);margin-top:4px}
+.sl-lbl{font-family:var(--font-body);font-weight:600;font-size:12.5px;letter-spacing:.16em;color:var(--muted);margin-top:18px;text-transform:uppercase}
+.sl-claim{font-family:var(--font-data);font-size:38px;color:var(--muted);position:relative;display:inline-block;margin:2px 0 0;line-height:1.15}
+.sl-claim::after{content:"";position:absolute;left:-5px;right:-5px;top:54%;height:3px;background:var(--before);transform:rotate(-3deg);transform-origin:left center}
+.sl-stamp{display:inline-block;margin-top:8px;border:5px solid var(--after);color:var(--after);padding:4px 18px 8px;transform:rotate(-2deg);border-radius:9px;filter:url(#ink);line-height:1}
+.sl-stamp small{display:block;font-family:var(--font-display);letter-spacing:.2em;font-size:14px;margin:6px 0 2px}
+.sl-stamp b{font-family:var(--font-display);font-weight:900;font-size:60px;letter-spacing:-.01em}
+.sl-loss{font-family:var(--font-display);font-size:22px;margin-top:14px}.sl-loss b{font-weight:900}
+.sl-items{margin-top:16px;border-top:1.5px solid var(--ink)}
+.sl-item{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.sl-item .nm{font-weight:600;letter-spacing:.02em}.sl-item .ck{display:block;font-weight:400;font-size:13px;color:var(--ok)}
+.sl-item s{font-family:var(--font-data);color:var(--muted);text-decoration-color:var(--before);text-decoration-thickness:2px}
+.sl-item .to{font-family:var(--font-data);font-weight:700}
+.sl-cg{font-size:12.5px;color:var(--muted);margin-top:14px}
+.term{background:var(--ink);color:var(--paper);font-family:var(--font-data);font-size:15px;line-height:1.6;border-radius:10px;padding:0 0 16px;overflow:hidden;min-width:0}
+.term .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid color-mix(in srgb,var(--paper) 14%,transparent);font-size:12.5px;color:var(--mat-ink)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--paper) 30%,transparent)}
+.term .bar span{margin-left:8px}
+.term pre{margin:0;padding:12px 18px 0;white-space:pre-wrap;word-break:break-all;font:inherit;min-height:1em}
+.term .p{color:var(--rule)}.term .k{color:var(--mat-ink)}.term .v{color:var(--paper);font-weight:700}
+.term .g{color:color-mix(in srgb,var(--ok) 30%,var(--paper));font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ok) 60%,var(--paper));text-underline-offset:4px}
+.n{font-family:var(--font-data);font-variant-numeric:lining-nums tabular-nums}
+@keyframes strike{from{transform:rotate(-3deg) scaleX(0)}to{transform:rotate(-3deg) scaleX(1)}}
+@keyframes press{0%{opacity:0;transform:rotate(-2deg) scale(1.18)}60%{opacity:1;transform:rotate(-2deg) scale(.97)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+.play .sl-claim::after{animation:strike .55s cubic-bezier(.6,0,.2,1) .35s both}
+.play .sl-stamp{animation:press .5s cubic-bezier(.3,1.4,.5,1) 1s both}
+@media (prefers-reduced-motion:reduce){.play .sl-claim::after,.play .sl-stamp{animation:none}}
+@media print{*{animation:none!important;transition:none!important}}
+/* Press C to toggle contrast debug mode */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family:var(--font-body);color:var(--ink)}
+::selection{background:var(--ink);color:var(--paper)}
+.viewport{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%}
+.sl{position:absolute;inset:0;background:var(--bg);padding:84px 120px 96px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;pointer-events:none;overflow:hidden;
+  background-image:repeating-linear-gradient(180deg,transparent 0 39px,color-mix(in srgb,var(--rule) 30%,transparent) 39px 40px)}
+.sl.on{opacity:1;visibility:visible;transition:opacity .35s ease;pointer-events:auto}
+.sl.dark{background-color:var(--ink);color:var(--paper);background-image:repeating-linear-gradient(180deg,transparent 0 39px,color-mix(in srgb,var(--paper) 5%,transparent) 39px 40px)}
+.lab{font-family:var(--font-data);font-size:24px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.dark .lab{color:var(--mat-ink)}
+h1,h2{font-family:var(--font-display);font-weight:900;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h1{font-size:104px;line-height:1.02}
+h2{font-size:84px;line-height:1.04;margin:16px 0 0}
+.st{display:inline-block;color:var(--after);border:7px solid var(--after);padding:0 .14em .04em;transform:rotate(-2.2deg);border-radius:10px;filter:url(#ink)}
+.body{font-size:34px;line-height:1.4;max-width:28em;margin:26px 0 0}
+.body b{font-family:var(--font-data);font-weight:700}
+.dark .body{color:var(--mat-ink)}.dark .body b{color:var(--paper)}
+.fill{flex:1;display:flex;align-items:center;min-height:0}
+.foot{position:absolute;left:120px;right:120px;bottom:38px;font-family:var(--font-data);font-size:19px;color:var(--muted)}
+.dark .foot{color:var(--mat-ink)}
+.n{font-family:var(--font-data)}
+aside.speaker-notes{display:none}
+/* 1 cover */
+.cover{display:grid;grid-template-columns:minmax(0,1fr) 760px;gap:80px;align-items:center;flex:1}
+.cover .mark{display:flex;align-items:center;gap:18px;font-family:var(--font-display);font-weight:900;font-size:44px;margin-bottom:40px}
+.cover .mark img{width:72px;height:72px}
+.mat{background:var(--ink);border-radius:16px;padding:50px 46px;box-shadow:0 40px 80px -40px rgba(29,27,22,.8);overflow:hidden}
+.mat .sl-slip{transform:rotate(-1.1deg)}
+/* 2 hook */
+.hook{display:flex;flex-direction:column;justify-content:center;flex:1}
+.hook .fig{font-family:var(--font-display);font-weight:900;font-size:250px;line-height:1;color:var(--paper);letter-spacing:-.02em}
+.hook .line{font-family:var(--font-display);font-size:72px;margin-top:6px}
+.hook .src{font-family:var(--font-data);font-size:26px;color:var(--mat-ink);margin-top:56px}
+/* 3 problem: one bite, set like the hero slip */
+.bite{width:100%;background:var(--paper);padding:44px 60px 40px;box-shadow:0 1px 0 var(--rule),0 24px 50px -30px rgba(29,27,22,.55);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 64px;align-items:center;
+  background-image:repeating-linear-gradient(180deg,transparent 0 47px,color-mix(in srgb,var(--rule) 55%,transparent) 47px 48px)}
+.bite .tok{font-weight:600;font-size:64px;letter-spacing:.02em}
+.bite .was{font-family:var(--font-data);font-size:76px;color:var(--muted);position:relative;justify-self:end}
+.bite .was::after{content:"";position:absolute;left:-8px;right:-8px;top:54%;height:5px;background:var(--before);transform:rotate(-3deg)}
+.bite .sl-stamp b{font-size:120px}.bite .sl-stamp small{font-size:22px}
+.bite .ck{grid-column:1/-1;font-size:30px;color:var(--ok);border-top:2px solid var(--rule);padding-top:18px}
+/* 4 product: phone */
+.prod{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:110px;align-items:center;flex:1;min-height:0}
+.phone{width:420px;border:14px solid var(--ink);border-radius:52px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(29,27,22,.8);background:var(--ink);height:860px}
+.phone img{display:block;width:100%;height:auto}
+/* 5 flow */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;width:100%}
+.flow::before{content:"";position:absolute;left:6%;right:6%;top:90px;border-top:4px dashed var(--rule)}
+.stn{position:relative;padding:0 14px}
+.stn .dot{width:180px;height:180px;border-radius:50%;background:var(--paper);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:64px;position:relative}
+.stn.act .dot{border-style:dashed}
+.stn h3{font-family:var(--font-display);font-size:50px;margin:34px 0 16px}
+.stn code{font-family:var(--font-data);font-size:22px;background:var(--paper);border:1px solid var(--rule);padding:5px 10px;border-radius:4px}
+.tearline{margin-top:56px;font-family:var(--font-data);font-size:26px;color:var(--muted);border-top:3px dotted var(--ink);padding-top:18px}
+/* 6 demo with leader lines in the margin */
+.demo{display:grid;grid-template-columns:690px minmax(0,1fr);flex:1;min-height:0;margin-top:30px;align-items:start}
+.shotwrap{position:relative;width:690px}
+.shotwrap img{display:block;width:690px;height:auto;border:1px solid var(--rule);box-shadow:0 30px 60px -36px rgba(29,27,22,.6)}
+.lead{position:absolute;height:0;border-top:3px solid var(--ink);right:-150px}
+.lead::before{content:"";position:absolute;left:-8px;top:-9.5px;width:16px;height:16px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--paper)}
+.lead>span{position:absolute;left:100%;top:-27px;margin-left:14px;display:flex;align-items:center;gap:18px;white-space:nowrap;font-size:34px}
+.lead em{font-style:normal}
+.lead b{width:52px;height:52px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:26px}
+/* 7 size ladder */
+.lad{display:grid;grid-template-columns:230px minmax(0,1fr) 170px;gap:34px 30px;align-items:center;font-family:var(--font-data);font-size:44px;width:100%}
+.lad .tr{height:64px;background:var(--paper);border:1px solid var(--rule);position:relative}
+.lad .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.lad .cut{text-align:right;font-weight:700}
+.lad .cap{grid-column:1/-1;font-family:var(--font-body);font-size:28px;color:var(--muted)}
+.side{display:flex;gap:30px;margin-top:40px;width:100%}
+.side div{flex:1;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:26px 32px;font-size:32px}
+.side b{font-family:var(--font-display)}
+/* 8 code */
+.why{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:70px;align-items:center;width:100%}
+.term{font-size:34px}
+.why .body{font-size:42px}
+.term .bar{font-size:20px}
+.term pre{padding:22px 32px 6px;line-height:1.7}
+/* 9 scorecard */
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-top:3px solid var(--paper);border-bottom:3px solid var(--paper);align-items:stretch}
+.score .cell{padding:54px 44px 50px;border-right:2px solid color-mix(in srgb,var(--paper) 25%,transparent);display:flex;flex-direction:column}
+.score .cell:last-child{border-right:0}
+.score .big{font-family:var(--font-display);font-weight:900;font-size:110px;line-height:1;color:var(--paper);white-space:nowrap}
+.score .big small{font-family:var(--font-data);font-weight:400;font-size:40px;color:var(--mat-ink)}
+.score .big.d{font-family:var(--font-data);font-weight:700;font-size:96px;line-height:1.15}
+.score p{font-size:32px;line-height:1.35;color:var(--mat-ink);margin:26px 0 0}
+/* 10 ask */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:110px;align-items:center;width:100%}
+.ask ol{margin:0;padding:0;list-style:none;counter-reset:a}
+.ask li{counter-increment:a;font-size:44px;line-height:1.3;padding:30px 0 30px 96px;position:relative;border-bottom:2px solid var(--rule)}
+.ask li::before{content:counter(a);position:absolute;left:0;top:28px;width:64px;height:64px;border-radius:50%;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:32px}
+.ask li b{font-family:var(--font-data)}
+.qr{background:var(--paper);padding:34px;border:1px solid var(--rule);border-radius:10px;text-align:center}
+.qr svg{width:100%;height:auto;display:block}
+.qr p{font-family:var(--font-data);font-size:28px;margin:18px 0 0}
+/* chrome: only while the pointer moves or a control has focus, never in captures or print */
+.ui{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;font-family:var(--font-data);font-size:14px;color:var(--paper);z-index:5;background:var(--ink);padding:6px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .25s}
+body.ptr .ui,.ui:focus-within{opacity:.94;pointer-events:auto}
+.ui a{color:var(--paper);padding:0 6px}
+.ui button{background:var(--paper);color:var(--ink);border:0;border-radius:3px;padding:7px 12px;font:inherit;cursor:pointer}
+.ui button:hover,.ui button:focus-visible{background:var(--bg);outline:2px solid var(--paper);outline-offset:2px}
+.ui .cnt{padding:7px 10px}
+.notes{position:fixed;left:0;right:0;bottom:0;height:20vh;background:var(--ink);color:var(--paper);font-size:22px;line-height:1.45;padding:22px 40px;display:none;z-index:4;border-top:2px solid var(--paper)}
+body.presenter .notes{display:block}
+body.presenter:not(.ptr){cursor:none}
+body.overview .viewport{overflow:auto}
+body.overview .stage{position:static;transform:none!important;width:auto;height:auto;display:grid;grid-template-columns:repeat(4,384px);gap:18px;padding:24px;justify-content:center}
+body.overview .frame{width:384px;height:216px;position:relative;overflow:hidden;cursor:pointer;outline:2px solid transparent;pointer-events:auto}
+body.overview .frame:hover{outline-color:var(--paper)}
+body.overview .frame .sl{opacity:1;visibility:visible;transform:scale(.2);transform-origin:0 0;width:1920px;height:1080px;pointer-events:none}
+.frame{position:absolute;inset:0;pointer-events:none}
+body.debug-contrast h1,body.debug-contrast h2,body.debug-contrast p,body.debug-contrast li{outline:1px dashed var(--after)}
+@page{size:16in 9in;margin:0}
+@media print{
+  html,body{overflow:visible;height:auto;background:var(--bg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ui,.notes{display:none!important}
+  .viewport{position:static;overflow:visible}
+  .stage{position:static;transform:none!important;width:auto;height:auto}
+  .frame{position:relative;width:16in;height:9in;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid}
+  .frame .sl{opacity:1;visibility:visible;transition:none;zoom:.8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="ink" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="3" seed="3" result="blot"/><feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="holes"/><feComposite in="rough" in2="holes" operator="in"/></filter></defs></svg>
+<main class="viewport" id="vp">
+<div class="stage" id="stage">
+
+<div class="frame"><section class="sl on" data-i="1" aria-label="Slide 1: cover">
+  <div class="cover">
+    <div>
+      <div class="mark"><img src="/landing/assets/icon.svg" alt="" width="72" height="72">Landed</div>
+      <h1>Before you sell, the slip tells you <span class="st">what lands.</span></h1>
+    </div>
+    <div class="mat">
+      <div class="sl-slip" id="coverSlip">
+        <div class="sl-stub">RECEIPT</div>
+        <p class="sl-title">Appraisal slip</p>
+        <div class="sl-meta">real wallet · 12 Dec 04:22 UTC</div>
+        <div class="sl-lbl">CoinGecko prices them at</div>
+        <div class="sl-claim">$3,005.84</div>
+        <div class="sl-lbl">About this would land</div>
+        <div class="sl-stamp"><small>LANDS · −7.7%</small><b>$2,773.41</b></div>
+        <div class="sl-loss"><b>−$232.43</b> never reaches you</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">landed.edycu.dev · Long Tail · evidence @ 3fbca91</div>
+  <aside class="speaker-notes">One real wallet, read off the live app. The grey number is what every portfolio app shows you. The red stamp is what selling would actually pay. Landed exists for the gap between them.</aside>
+</section></div>
+
+<div class="frame"><section class="sl dark" data-i="2" aria-label="Slide 2: hook">
+  <div class="hook">
+    <div class="lab">One real wallet · 12 Dec 04:22 UTC</div>
+    <div class="fig n">−$232.43</div>
+    <div class="line">never reaches you.</div>
+    <div class="src">CoinGecko $3,005.84 struck · about $2,773.41 lands</div>
+  </div>
+  <div class="foot">bench/slip-figures-20261212T043138Z.json</div>
+  <aside class="speaker-notes">That is 7.7 percent of CoinGecko's figure for this wallet's long-tail tokens. Nobody sees it until they press sell. We show it before.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="3" aria-label="Slide 3: problem">
+  <div class="lab">The problem</div>
+  <h2>The price tag is a tiny sale.</h2>
+  <p class="body">Sell it all into a shallow pool and the price walks away.</p>
+  <div class="fill">
+    <div class="bite">
+      <span class="tok">MOMO</span>
+      <span class="was">$1,208.08</span>
+      <span class="sl-stamp"><small>LANDS</small><b>$1,105.68</b></span>
+      <span class="ck">live quote agrees within 2.8%</span>
+    </div>
+  </div>
+  <div class="foot">bench/slip-figures-20261212T043138Z.json</div>
+  <aside class="speaker-notes">One line from the same slip. Price times balance says 1,208 dollars; selling it into its pool lands 1,105, and a live Jupiter quote agreed within 2.8 percent. Multiply that across every memecoin in a wallet.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="4" aria-label="Slide 4: product">
+  <div class="prod">
+    <div>
+      <div class="lab">The product</div>
+      <h2>One slip per wallet, per sell size.</h2>
+      <p class="body">Paste a wallet; nothing to connect. The slider answers every size from one scan.</p>
+    </div>
+    <div class="phone"><img src="/landing/assets/slip-phone.webp" alt="Landed: the appraisal slip on a 390 px phone" width="780" height="1688"></div>
+  </div>
+  <div class="foot">docs/screenshots/slip-phone.png</div>
+  <aside class="speaker-notes">The slip on a phone, the way a holder reads it before pressing sell. The sell-size slider runs the model in the browser, so it answers instantly and sends no new quote.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="5" aria-label="Slide 5: how it works">
+  <div class="lab">How it works</div>
+  <h2>Struck, stamped, checked, signed.</h2>
+  <div class="fill"><div style="width:100%">
+    <div class="flow">
+      <div class="stn"><div class="dot">1</div><h3>Struck</h3><code>/api/scan</code></div>
+      <div class="stn"><div class="dot">2</div><h3>Stamped</h3><code>lib/exit-model.ts</code></div>
+      <div class="stn"><div class="dot">3</div><h3>Checked</h3><code>lib/route-check.ts</code></div>
+      <div class="stn"><div class="dot">4</div><h3>Simulated</h3><code>/api/simulate</code></div>
+      <div class="stn act"><div class="dot">5</div><h3>Receipt</h3><code>lib/receipt.ts</code></div>
+    </div>
+    <div class="tearline">1–4 need no wallet · 5 needs the scanned wallet's signature</div>
+  </div></div>
+  <div class="foot">landed.edycu.dev/architecture.html</div>
+  <aside class="speaker-notes">CoinGecko gives the struck figure, our pool model stamps what lands, Jupiter checks it. Anyone can preview a simulated sale. Only the scanned wallet can sign, and the server broadcasts only bytes that passed simulation. The receipt compares predicted with landed.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="6" aria-label="Slide 6: live demo">
+  <div class="lab">Live on mainnet · 12 Dec 10:03 UTC</div>
+  <h2>What a judge sees.</h2>
+  <div class="demo">
+    <div class="shotwrap">
+      <img src="/deck/assets/slip-crop.webp" alt="Landed: a real slip, CoinGecko's figure struck, what lands stamped, the gap and the live quote check" width="1290" height="1330" loading="lazy">
+      <div class="lead" style="left:36.6%;top:37.2%"><span><b>1</b><em>CoinGecko <span class="n">$3,387.80</span>, struck</em></span></div>
+      <div class="lead" style="left:78.7%;top:60.2%"><span><b>2</b><em><span class="n">$3,182.54</span> lands, stamped</em></span></div>
+      <div class="lead" style="left:71.2%;top:80.1%"><span><b>3</b><em><span class="n">−$205.26</span> never reaches you</em></span></div>
+      <div class="lead" style="left:59.4%;top:93.2%"><span><b>4</b><em>checked by a live Jupiter quote, or flagged</em></span></div>
+    </div>
+  </div>
+  <div class="foot">bench/screenshot-figures-20261212T100819Z.json</div>
+  <aside class="speaker-notes">A real cold scan on the deployed app: nineteen long-tail tokens; each stamped token is checked against a live Jupiter quote, or flagged when the check is unavailable. On this read 205 dollars never reaches the holder.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="7" aria-label="Slide 7: size">
+  <div class="lab">What a price feed cannot do</div>
+  <h2>Size changes the answer.</h2>
+  <div class="fill"><div style="width:100%">
+    <div class="lad">
+      <span>sell 10%</span><span class="tr"><i style="width:10%"></i></span><span class="cut">−0.0%</span>
+      <span>sell 50%</span><span class="tr"><i style="width:50%"></i></span><span class="cut">−2.0%</span>
+      <span>sell 100%</span><span class="tr"><i style="width:100%"></i></span><span class="cut">−6.1%</span>
+      <span class="cap">same 19 tokens, same pools · 12 Dec 10:03 UTC</span>
+    </div>
+    <div class="side"><div><b>Unsellable:</b> its own line, never priced.</div><div><b>Reclaim:</b> rent back from empty accounts.</div></div>
+  </div></div>
+  <div class="foot">bench/broll-figures-20261212T100425Z.json</div>
+  <aside class="speaker-notes">A portfolio app gives one number whatever you sell. Selling 10 percent of this wallet costs about nothing (−0.0%); selling all of it costs 6.1 percent. Tokens that cannot be sold get their own line, and Reclaim closes empty token accounts to return the deposit locked in them.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="8" aria-label="Slide 8: why CoinGecko">
+  <div class="lab">Why now</div>
+  <h2>CoinGecko's on-chain data is the engine.</h2>
+  <div class="fill">
+    <div class="why">
+      <p class="body" style="margin:0"><b>4</b> endpoints, a median of <b>29</b> calls a scan. What CoinGecko lacks, the chain fills in.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>what one scan reads</span></div><pre><span class="k">wallets/{address}/balances</span>
+<span class="k">tokens/multi/{mints}</span>
+<span class="k">pools/multi/{pools}</span>
+<span class="k">tokens/{mint}/pools</span>
+<span class="p">pool_fee_percentage</span> <span class="v">null</span></pre></div>
+    </div>
+  </div>
+  <div class="foot">/integrations/coingecko · docs/CG-FRICTION.md</div>
+  <aside class="speaker-notes">Balances, reserves, spot prices and DEX types all come from CoinGecko's on-chain endpoints. CoinGecko returns the pool fee as null on Solana, so we decode it from on-chain pool state. The friction log is written for the CoinGecko team.</aside>
+</section></div>
+
+<div class="frame"><section class="sl dark" data-i="9" aria-label="Slide 9: proof">
+  <div class="lab">Pre-registered, then published</div>
+  <h2 style="color:var(--paper)">Measured before it was claimed.</h2>
+  <div class="fill">
+    <div class="score">
+      <div class="cell"><div class="big">174<small> / 200</small></div><p>within 10% of a live quote</p></div>
+      <div class="cell"><div class="big">177<small> / 200</small></div><p>naive price − fee: higher, and published</p></div>
+      <div class="cell"><div class="big d">2.984928</div><p>USDC landed, as predicted (Δ 0%)</p></div>
+    </div>
+  </div>
+  <div class="foot">bench/summary.json · receipts/k3-PEPE-20261212T040155Z.receipt.json</div>
+  <aside class="speaker-notes">Settings were hashed and committed before the 200-position run, and every row is in bench. The naive figure scored higher and we say so: the value is the size-aware figure, the live check and the named lines. The one signed sale, through the CLI, landed exactly as predicted; the app's own Sell and Reclaim are simulated, not yet signed.</aside>
+</section></div>
+
+<div class="frame"><section class="sl" data-i="10" aria-label="Slide 10: the ask">
+  <div class="lab">The ask</div>
+  <h2>Paste a wallet you know.</h2>
+  <div class="fill">
+    <div class="ask">
+      <ol>
+        <li>Take the tour: <b>/judge</b></li>
+        <li>Scan a wallet you know</li>
+        <li>Check a figure in <b>bench/</b></li>
+      </ol>
+      <div class="qr"><svg role="img" aria-label="QR code for landed.edycu.dev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#1d1b16" d="M2 2.5h7m1 0h2m2 0h1m5 0h7m-25 1h1m5 0h1m1 0h2m1 0h1m1 0h2m3 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m6 0h1m4 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h1m1 0h3m2 0h1m-17 1h1m2 0h6m1 0h3m1 0h4m2 0h1m1 0h3m-25 1h2m1 0h2m4 0h2m4 0h1m3 0h5m-24 1h1m2 0h1m1 0h4m1 0h3m2 0h1m1 0h2m1 0h2m2 0h1m-25 1h2m1 0h1m3 0h1m1 0h3m2 0h2m2 0h7m-24 1h2m1 0h5m2 0h2m1 0h1m1 0h1m1 0h2m4 0h1m-25 1h1m2 0h1m5 0h1m4 0h2m4 0h1m2 0h1m-24 1h2m2 0h1m1 0h3m1 0h3m1 0h4m2 0h5m-25 1h1m1 0h1m1 0h2m1 0h2m2 0h1m2 0h1m4 0h1m1 0h2m1 0h1m-25 1h1m1 0h5m1 0h1m3 0h2m1 0h6m1 0h2m-16 1h5m3 0h1m3 0h1m1 0h2m-24 1h7m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h5m3 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h7m-21 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h5m4 0h2m-25 1h1m1 0h3m1 0h1m2 0h1m1 0h2m4 0h1m2 0h5m-25 1h1m5 0h1m2 0h1m4 0h1m3 0h3m1 0h3m-25 1h7m1 0h4m4 0h3m2 0h1m2 0h1"/></svg>
+<p>landed.edycu.dev</p></div>
+    </div>
+  </div>
+  <div class="foot">github.com/edycutjong/landed · MIT</div>
+  <aside class="speaker-notes">The judge tour says what to click in three minutes, with no wallet and no key. The fastest test is your own wallet: if the stamp surprises you, that gap is the product. We are asking for a vote in Consumer Apps.</aside>
+</section></div>
+
+</div>
+</main>
+<div class="notes" id="notes" aria-live="polite"></div>
+<nav class="ui" aria-label="Deck controls">
+  <button type="button" id="prev" aria-label="Previous slide">←</button>
+  <span class="cnt" id="cnt">01 / 10</span>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+  <button type="button" id="ov">Overview</button>
+  <a href="/landing">Landing</a>
+</nav>
+<script>
+(function(){
+  var slides = [].slice.call(document.querySelectorAll('.sl')), frames = [].slice.call(document.querySelectorAll('.frame'));
+  var stage = document.getElementById('stage'), cnt = document.getElementById('cnt'), notes = document.getElementById('notes');
+  var i = 0, N = slides.length;
+  function fit(){
+    if (document.body.classList.contains('overview')) { stage.style.transform = ''; return; }
+    var w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+    var s = Math.min(w / 1920, h / 1080);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function show(n){
+    i = Math.max(0, Math.min(N - 1, n));
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    cnt.textContent = pad(i + 1) + ' / ' + pad(N);
+    var a = slides[i].querySelector('aside.speaker-notes'); notes.textContent = a ? a.textContent : '';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+    var cs = document.getElementById('coverSlip');
+    if (cs) { cs.classList.remove('play'); if (i === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { void cs.offsetWidth; cs.classList.add('play'); } }
+  }
+  function overview(on){
+    document.body.classList.toggle('overview', on); fit();
+    frames.forEach(function(f, k){ f.onclick = on ? function(){ overview(false); show(k); } : null; });
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Escape') overview(!document.body.classList.contains('overview'));
+    else if (e.key === 'p' || e.key === 'P') document.body.classList.toggle('presenter');
+    else if (e.key === 'c' || e.key === 'C') document.body.classList.toggle('debug-contrast');
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(N - 1);
+  });
+  document.getElementById('prev').onclick = function(){ show(i - 1); };
+  document.getElementById('next').onclick = function(){ show(i + 1); };
+  document.getElementById('ov').onclick = function(){ overview(!document.body.classList.contains('overview')); };
+  var ptr; function poke(){ document.body.classList.add('ptr'); clearTimeout(ptr); ptr = setTimeout(function(){ document.body.classList.remove('ptr'); }, 2500); }
+  document.addEventListener('mousemove', poke); document.addEventListener('touchstart', poke, { passive: true });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function(){ var h = parseInt(location.hash.slice(1), 10); if (h) show(h - 1); });
+  window.addEventListener('beforeprint', function(){ slides.forEach(function(s){ s.classList.add('on'); }); });
+  window.addEventListener('afterprint', function(){ show(i); });
+  fit(); var h0 = parseInt(location.hash.slice(1), 10); show(h0 ? h0 - 1 : 0);
+})();
+</script>
+</body>
+</html>

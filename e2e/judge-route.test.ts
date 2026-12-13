@@ -22,3 +22,15 @@ test("/architecture.html is served standalone (the diagram page the README links
   expect(res?.status()).toBe(200);
   await expect(page.locator("svg").first()).toBeVisible();
 });
+
+test("the landing page, the pitch deck and the article are served at their clean URLs (next.config rewrites)", async ({ page }) => {
+  for (const [path, needle] of [
+    ["/landing", "what lands"],
+    ["/deck", "Landed"],
+    ["/blog/naive-baseline-beat-my-model", "The baseline that beat it"],
+  ] as const) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(200);
+    expect(await page.content(), path).toContain(needle);
+  }
+});

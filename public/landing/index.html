@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landed: before you sell, the slip tells you what lands</title>
+<meta name="description" content="Paste a Solana wallet. CoinGecko's price times your balance is struck through; stamped beneath it is what selling into each token's own pool would land.">
+<meta name="theme-color" content="#F2EAD6">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Landed">
+<meta property="og:title" content="Landed: before you sell, the slip tells you what lands">
+<meta property="og:description" content="One real wallet: CoinGecko prices its long-tail tokens at $3,005.84; about $2,773.41 would land.">
+<meta property="og:url" content="https://landed.edycu.dev/landing">
+<meta property="og:image" content="https://landed.edycu.dev/og-image.png?v=20261212c">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://landed.edycu.dev/og-image.png?v=20261212c">
+<link rel="canonical" href="https://landed.edycu.dev/landing">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/landing/assets/fonts/coustard-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/landing/assets/fonts/anonymous-pro-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Anonymous Pro';font-style:normal;font-weight:400;font-display:swap;src:url(/landing/assets/fonts/anonymous-pro-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Anonymous Pro';font-style:normal;font-weight:700;font-display:swap;src:url(/landing/assets/fonts/anonymous-pro-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Coustard';font-style:normal;font-weight:400;font-display:swap;src:url(/landing/assets/fonts/coustard-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Coustard';font-style:normal;font-weight:900;font-display:swap;src:url(/landing/assets/fonts/coustard-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:400;font-display:swap;src:url(/landing/assets/fonts/ibm-plex-sans-condensed-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(/landing/assets/fonts/ibm-plex-sans-condensed-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(/landing/assets/fonts/ibm-plex-sans-condensed-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root {
+  --bg:      #F2EAD6;
+  --paper:   #FAF5E8;
+  --ink:     #1D1B16;
+  --muted:   #6B6455;
+  --before:  #8A7D63;
+  --after:   #A5301F;
+  --ok:      #2E5E3E;
+  --rule:    #CDBF9F;
+  --font-display: "Coustard", "Rockwell", "Georgia", serif;
+  --font-body:    "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-data:    "Anonymous Pro", "Courier New", monospace;
+  --mat-ink: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+/* ---- shared slip components (landing + deck) ---- */
+.sl-slip{background:var(--paper);color:var(--ink);position:relative;padding:28px 70px 24px 30px;box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(29,27,22,.55);
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,color-mix(in srgb,var(--rule) 55%,transparent) 33px 34px)}
+.sl-slip::after{content:"";position:absolute;right:44px;top:0;bottom:0;border-right:2px dotted var(--rule)}
+.sl-slip::before{content:"";position:absolute;right:35px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule)}
+.sl-stub{position:absolute;right:9px;top:26px;writing-mode:vertical-rl;font-family:var(--font-display);letter-spacing:.24em;font-size:14px}
+.sl-title{font-family:var(--font-display);font-weight:900;font-size:30px;margin:0;line-height:1.1}
+.sl-meta{font-family:var(--font-data);font-size:13px;color:var(--muted);margin-top:4px}
+.sl-lbl{font-family:var(--font-body);font-weight:600;font-size:12.5px;letter-spacing:.16em;color:var(--muted);margin-top:18px;text-transform:uppercase}
+.sl-claim{font-family:var(--font-data);font-size:38px;color:var(--muted);position:relative;display:inline-block;margin:2px 0 0;line-height:1.15}
+.sl-claim::after{content:"";position:absolute;left:-5px;right:-5px;top:54%;height:3px;background:var(--before);transform:rotate(-3deg);transform-origin:left center}
+.sl-stamp{display:inline-block;margin-top:8px;border:5px solid var(--after);color:var(--after);padding:4px 18px 8px;transform:rotate(-2deg);border-radius:9px;filter:url(#ink);line-height:1}
+.sl-stamp small{display:block;font-family:var(--font-display);letter-spacing:.2em;font-size:14px;margin:6px 0 2px}
+.sl-stamp b{font-family:var(--font-display);font-weight:900;font-size:60px;letter-spacing:-.01em}
+.sl-loss{font-family:var(--font-display);font-size:22px;margin-top:14px}.sl-loss b{font-weight:900}
+.sl-items{margin-top:16px;border-top:1.5px solid var(--ink)}
+.sl-item{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.sl-item .nm{font-weight:600;letter-spacing:.02em}.sl-item .ck{display:block;font-weight:400;font-size:13px;color:var(--ok)}
+.sl-item s{font-family:var(--font-data);color:var(--muted);text-decoration-color:var(--before);text-decoration-thickness:2px}
+.sl-item .to{font-family:var(--font-data);font-weight:700}
+.sl-cg{font-size:12.5px;color:var(--muted);margin-top:14px}
+.term{background:var(--ink);color:var(--paper);font-family:var(--font-data);font-size:15px;line-height:1.6;border-radius:10px;padding:0 0 16px;overflow:hidden;min-width:0}
+.term .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid color-mix(in srgb,var(--paper) 14%,transparent);font-size:12.5px;color:var(--mat-ink)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--paper) 30%,transparent)}
+.term .bar span{margin-left:8px}
+.term pre{margin:0;padding:12px 18px 0;white-space:pre-wrap;word-break:break-all;font:inherit;min-height:1em}
+.term .p{color:var(--rule)}.term .k{color:var(--mat-ink)}.term .v{color:var(--paper);font-weight:700}
+.term .g{color:color-mix(in srgb,var(--ok) 30%,var(--paper));font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ok) 60%,var(--paper));text-underline-offset:4px}
+.n{font-family:var(--font-data);font-variant-numeric:lining-nums tabular-nums}
+@keyframes strike{from{transform:rotate(-3deg) scaleX(0)}to{transform:rotate(-3deg) scaleX(1)}}
+@keyframes press{0%{opacity:0;transform:rotate(-2deg) scale(1.18)}60%{opacity:1;transform:rotate(-2deg) scale(.97)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+.play .sl-claim::after{animation:strike .55s cubic-bezier(.6,0,.2,1) .35s both}
+.play .sl-stamp{animation:press .5s cubic-bezier(.3,1.4,.5,1) 1s both}
+@media (prefers-reduced-motion:reduce){.play .sl-claim::after,.play .sl-stamp{animation:none}}
+@media print{*{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.5}
+::selection{background:var(--ink);color:var(--paper)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+.desk{background:var(--bg);background-image:repeating-linear-gradient(180deg,transparent 0 31px,color-mix(in srgb,var(--rule) 32%,transparent) 31px 32px)}
+/* nav */
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:26px}
+.brand img{width:34px;height:34px}
+.top nav a{color:var(--muted);text-decoration:none;margin-left:24px;font-size:16.5px}
+.top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.top nav a.deckln{color:var(--ink);border:1.5px solid var(--ink);padding:7px 13px;border-radius:3px}
+.top nav a.deckln:hover{background:var(--ink);color:var(--paper);text-decoration:none}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:56px;align-items:center;padding:28px 0 80px}
+.tag{font-family:var(--font-data);font-size:13.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:900;font-size:clamp(46px,5.6vw,82px);line-height:1.02;margin:18px 0 24px;letter-spacing:-.012em}
+h1 .st{display:inline-block;color:var(--after);border:5px solid var(--after);padding:0 .16em .04em;transform:rotate(-2.2deg);border-radius:8px;filter:url(#ink);margin-top:.08em}
+.sub{font-size:21px;line-height:1.5;max-width:33em;color:color-mix(in srgb,var(--ink) 86%,var(--bg));margin:0}
+.sub b{font-family:var(--font-data);font-weight:700;color:var(--ink);white-space:nowrap}
+.cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:17px;padding:13px 20px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:3px;background:transparent;transition:background .15s,color .15s,transform .15s}
+.btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-1px)}
+.btn.p{background:var(--ink);color:var(--paper)}.btn.p:hover{background:color-mix(in srgb,var(--ink) 78%,black);text-decoration:underline;text-underline-offset:4px}
+.btn svg{width:17px;height:17px}
+.paste{margin-top:28px;max-width:600px}
+.paste label{display:block;font-weight:600;font-size:16px;margin-bottom:8px}
+.paste .row{display:flex;gap:10px}
+.paste input{flex:1;min-width:0;font-family:var(--font-data);font-size:17px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:3px;background:var(--paper);color:var(--ink)}
+.paste input::placeholder{color:var(--muted)}
+.paste input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.paste .hint{margin:10px 0 0;font-size:15.5px;color:var(--muted)}
+.paste .hint.bad{color:var(--ink);font-weight:600}
+.demo-chip{display:inline-block;font-family:var(--font-data);font-size:14px;color:var(--ink);border:1px dashed var(--ink);border-radius:3px;padding:2px 8px;text-decoration:none;margin-left:4px}
+.demo-chip:hover{background:var(--ink);color:var(--paper);border-style:solid}
+.cta.sec{margin-top:22px}.cta.sec .btn{font-size:15.5px;padding:10px 15px}
+.proofline{margin-top:20px;font-size:15px;color:var(--muted)}
+.proofline code{font-family:var(--font-data);background:var(--paper);border:1px solid var(--rule);padding:2px 7px;border-radius:3px;color:var(--ink)}
+.mat{background:var(--ink);border-radius:12px;padding:44px 40px 40px;box-shadow:0 34px 70px -34px rgba(29,27,22,.75);overflow:hidden;position:relative}
+.mat .sl-slip{transform:rotate(-1.1deg)}
+.matnote{color:var(--mat-ink);font-size:13.5px;margin:16px 4px 0;line-height:1.45}
+.matnote a{color:var(--paper)}
+/* sections */
+section.band{padding:88px 0}
+.kicker{font-family:var(--font-data);font-size:13.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+h2{font-family:var(--font-display);font-weight:900;font-size:clamp(34px,3.6vw,52px);line-height:1.06;margin:12px 0 16px;max-width:17em;letter-spacing:-.008em}
+.lede{font-size:19px;max-width:40em;color:color-mix(in srgb,var(--ink) 84%,var(--bg));margin:0 0 36px}
+/* receipts */
+.receipts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.rc{padding:26px 22px 22px;border-right:1px solid var(--rule)}.rc:last-child{border-right:0}
+.rc .big{font-family:var(--font-display);font-weight:900;font-size:46px;line-height:1}
+.rc .big .of{font-family:var(--font-data);font-weight:400;font-size:22px;color:var(--muted)}
+.rc p{margin:10px 0 8px;font-size:16px;line-height:1.4}
+.rc a{font-family:var(--font-data);font-size:12.5px;color:var(--muted);word-break:break-all}
+.rc a:hover{color:var(--ink)}
+.rcnote{font-size:15px;color:var(--muted);margin:16px 0 0;max-width:62em}
+/* demo pair */
+.pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.browser{background:var(--paper);border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(29,27,22,.6)}
+.browser .bar{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:var(--rule)}
+.browser .bar span{margin-left:10px;font-family:var(--font-data);font-size:12.5px;color:var(--muted);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:3px 10px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browser video,.browser img{display:block;width:100%;height:auto}
+.cap{font-size:14.5px;color:var(--muted);margin:12px 2px 0;line-height:1.45}
+.cap b{color:var(--ink);font-weight:600}
+.cap code{word-break:break-all}
+.replay{margin:12px 0 0 18px;font-family:var(--font-data);font-size:13px;background:transparent;border:1px solid color-mix(in srgb,var(--paper) 40%,transparent);color:var(--paper);border-radius:3px;padding:5px 10px;cursor:pointer}
+.replay:hover{background:var(--paper);color:var(--ink)}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:26px 26px 24px;position:relative;min-width:0}
+.card h3{font-family:var(--font-display);font-weight:900;font-size:25px;margin:6px 0 8px;line-height:1.12}
+.card p{margin:0 0 12px;font-size:16.5px;line-height:1.5}
+.curious{font-size:13.5px;color:var(--muted);margin:10px 0 0;border-top:1px dotted var(--rule);padding-top:8px}
+.curious code{font-size:12.5px;color:var(--ink)}
+.card .chip{display:inline-block;font-family:var(--font-data);font-size:12.5px;border:1px solid var(--rule);background:var(--bg);padding:3px 8px;border-radius:3px;margin:2px 4px 2px 0;color:var(--ink)}
+.card .step{font-family:var(--font-display);font-size:14px;letter-spacing:.2em;color:var(--muted)}
+.c1{grid-column:span 4}.c2{grid-column:span 2}.c3{grid-column:span 2}.c4{grid-column:span 2}.c5{grid-column:span 2}.c6{grid-column:span 6}
+.glyph{width:44px;height:44px;display:block}
+.ladder{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin:14px 0 10px;font-family:var(--font-data);font-size:15px}
+.ladder .tr{height:12px;background:var(--bg);border:1px solid var(--rule);position:relative}
+.ladder .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.ladder .cut{color:var(--muted)}
+.shot{border:1px solid var(--rule);border-radius:4px;display:block;width:100%;height:auto;margin-top:6px}
+.c6{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:30px;align-items:center}
+.c6 .arch{display:block;border:1px solid var(--rule);border-radius:4px;overflow:hidden;max-height:330px}
+.c6 .arch img{display:block;width:100%;height:auto}
+.c6 .arch:hover{border-color:var(--ink)}
+.phone{display:flex;gap:22px;align-items:flex-start}
+.phone img{width:120px;height:auto;border:1px solid var(--rule);border-radius:14px;flex:none}
+/* honest band */
+.honest{background:var(--ink);color:var(--paper);background-image:repeating-linear-gradient(180deg,transparent 0 33px,color-mix(in srgb,var(--paper) 5%,transparent) 33px 34px)}
+.honest .kicker{color:var(--mat-ink)}.honest .lede{color:var(--mat-ink)}
+.quotes{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:10px}
+.quotes blockquote{margin:0;font-family:var(--font-display);font-size:22px;line-height:1.35;border-left:3px solid var(--rule);padding-left:20px}
+.quotes blockquote .n{font-size:.92em}
+.quotes cite{display:block;margin-top:14px;font-family:var(--font-data);font-style:normal;font-size:13px;color:var(--mat-ink)}
+.quotes cite a{color:var(--paper)}
+.honest .scale{margin-top:44px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;align-items:center;font-family:var(--font-data);font-size:15px;max-width:760px}
+.honest .scale .tr{height:14px;background:color-mix(in srgb,var(--paper) 12%,transparent);position:relative}
+.honest .scale .tr i{position:absolute;inset:0 auto 0 0;background:var(--paper)}
+.honest .scale .tr.nv i{background:var(--rule)}
+.honest .scale small{grid-column:1/-1;color:var(--mat-ink);font-family:var(--font-body);font-size:14.5px}
+/* faq */
+.faq details,.faq .lede{max-width:880px}
+.faq details{border-top:1px solid var(--rule);padding:4px 0}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;list-style:none;display:block;position:relative;padding:16px 40px 16px 0;font-family:var(--font-display);font-size:22px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-family:var(--font-data);font-size:26px;color:var(--muted)}
+.faq details[open] summary::after{content:"\2212"}
+.faq summary:hover{text-decoration:underline;text-underline-offset:5px}
+.faq details p{margin:0 0 18px;font-size:17px;max-width:46em}
+code{font-family:var(--font-data);font-size:.92em}
+/* closing */
+.close{padding:90px 0 70px;text-align:left}
+.close h2{max-width:none}
+footer{border-top:1.5px solid var(--ink);padding:26px 0 40px;font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+footer a{color:var(--ink)}footer nav a{margin-right:18px}
+.attr{font-size:14px}
+@media (max-width:1040px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-bottom:56px}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .receipts{grid-template-columns:repeat(2,minmax(0,1fr))}.rc:nth-child(2){border-right:0}.rc:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+  .c1,.c2,.c3,.c4,.c5{grid-column:span 3}.c6{grid-column:span 6;grid-template-columns:1fr}
+  .quotes{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:640px){
+  body{font-size:17px}.wrap{padding:0 18px}
+  .top nav a{display:none}.top nav a.deckln{display:inline-block;margin-left:0}
+  h1{font-size:44px}.sub{font-size:18.5px}.sub b{white-space:normal}
+  .mat{padding:22px 12px 18px;border-radius:8px}.mat .sl-slip{padding:20px 46px 18px 16px;transform:none}
+  .sl-slip::after{right:32px}.sl-slip::before{right:23px}.sl-stub{right:4px;font-size:12px}
+  .sl-claim{font-size:28px}.sl-stamp b{font-size:40px}.sl-loss{font-size:18px}.sl-title{font-size:24px}
+  .sl-item{grid-template-columns:1fr auto;font-size:15px}.sl-item s{grid-column:1}.sl-item .to{grid-row:span 1}
+  section.band{padding:60px 0}
+  .receipts{grid-template-columns:1fr}.rc{border-right:0;border-bottom:1px solid var(--rule)}.rc:last-child{border-bottom:0}
+  .c1,.c2,.c3,.c4,.c5,.c6{grid-column:span 6}
+  .ladder{font-size:13.5px;gap:6px 10px}
+  .phone{flex-direction:column}
+  .faq summary{font-size:19px}
+  .term{font-size:13px}
+}
+@media print{.top nav,.replay,.cta{display:none}.mat{box-shadow:none}section.band{break-inside:avoid}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><filter id="ink" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="3" seed="3" result="blot"/><feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="holes"/><feComposite in="rough" in2="holes" operator="in"/></filter></defs></svg>
+
+<div class="desk">
+<header class="wrap top">
+  <a class="brand" href="/"><img src="/landing/assets/icon.svg" alt="" width="34" height="34">Landed</a>
+  <nav aria-label="Page">
+    <a href="#lands">How it lands</a><a href="#honest">What it gets wrong</a><a href="#faq">Questions</a><a href="/judge">Judge tour</a><a class="deckln" href="/deck">Pitch deck</a>
+  </nav>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <div class="tag">Superteam × CoinGecko · Long Tail · Consumer Apps</div>
+    <h1>Before you sell, the slip tells you <span class="st">what lands.</span></h1>
+    <p class="sub">CoinGecko prices one real wallet's long-tail tokens at <b>$3,005.84</b>. Sold into each token's own pool, about <b>$2,773.41</b> would land, so <b>−$232.43</b> never reaches the owner. Paste any Solana wallet to see yours.</p>
+    <form class="paste" id="paste" action="/" method="get" novalidate>
+      <label for="addr">Paste a Solana wallet address</label>
+      <div class="row"><input id="addr" name="w" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a public address, 32–44 characters" aria-describedby="addrHint"><button class="btn p" type="submit">Read the slip</button></div>
+      <p class="hint" id="addrHint" aria-live="polite">Nothing to connect just to look. Or <a class="demo-chip" href="/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2">try the demo wallet</a></p>
+    </form>
+    <div class="cta sec">
+      <a class="btn" href="/judge">Judge tour · 3 min</a>
+      <a class="btn" href="/deck">Pitch deck</a>
+      <a class="btn" href="https://github.com/edycutjong/landed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/></svg>Source on GitHub</a>
+    </div>
+  </div>
+  <figure class="mat" style="margin:0">
+    <div class="sl-slip" id="heroSlip">
+      <div class="sl-stub">RECEIPT</div>
+      <p class="sl-title">Appraisal slip</p>
+      <div class="sl-meta">real wallet Evi9u…rbcM2 · priced 12 Dec 04:22 UTC</div>
+      <div class="sl-lbl">CoinGecko prices them at</div>
+      <div class="sl-claim">$3,005.84</div>
+      <div class="sl-lbl">About this would land</div>
+      <div class="sl-stamp"><small>LANDS · −7.7%</small><b>$2,773.41</b></div>
+      <div class="sl-loss"><b>−$232.43</b> never reaches you</div>
+      <div class="sl-items" aria-label="Biggest bites">
+        <div class="sl-item"><span class="nm">MOMO<span class="ck">live quote agrees within 2.8%</span></span><s>$1,208.08</s><span class="to">$1,105.68</span></div>
+        <div class="sl-item"><span class="nm">NEIL<span class="ck">live quote agrees within 6.5%</span></span><s>$799.75</s><span class="to">$731.05</span></div>
+        <div class="sl-item"><span class="nm">WEIRDCORE<span class="ck">live quote agrees within 0.3%</span></span><s>$952.81</s><span class="to">$891.52</span></div>
+      </div>
+      <div class="sl-cg">Powered by CoinGecko API · on-chain data provided by GeckoTerminal</div>
+    </div>
+    <figcaption class="matnote">Re-set from the live slip, priced 12 Dec 04:22 UTC (read off the page 04:31 UTC; figures logged in <a href="https://github.com/edycutjong/landed/blob/main/bench/slip-figures-20261212T043138Z.json">bench/slip-figures-20261212T043138Z.json</a>). Prices move, so a scan today shows different numbers.</figcaption>
+  </figure>
+</section>
+</div>
+
+<section class="band" id="receipts" aria-labelledby="rh">
+  <div class="wrap">
+    <div class="kicker">The receipts · every figure is a file</div>
+    <h2 id="rh">Measured on mainnet, then written down.</h2>
+    <div class="receipts">
+      <div class="rc"><div class="big"><span class="n" data-count="174">174</span><span class="of"> / 200</span></div><p>held-out positions where the estimate came within 10% of a live Jupiter quote</p><a href="https://github.com/edycutjong/landed/blob/main/bench/summary.json">bench/summary.json</a></div>
+      <div class="rc"><div class="big"><span class="n">2.984928</span></div><p>USDC landed on the first signed sale; the frozen model predicted <span class="n">2.984928</span>, committed before it was sent</p><a href="https://github.com/edycutjong/landed/blob/main/receipts/k3-PEPE-20261212T040155Z.receipt.json">receipts/k3-PEPE-20261212T040155Z.receipt.json</a></div>
+      <div class="rc"><div class="big"><span class="n" data-count="29">29</span></div><p>CoinGecko calls per scan (median, max <span class="n">44</span>); one scan answers every size on the sell slider</p><a href="https://github.com/edycutjong/landed/blob/main/bench/summary.json">bench/summary.json</a></div>
+      <div class="rc"><div class="big"><span class="n" data-count="292">292</span></div><p>tests in 30 files: unit, property-based, component and recorded mainnet fixtures</p><a href="https://github.com/edycutjong/landed/blob/main/bench/ci-local-20261213.txt">bench/ci-local-20261213.txt</a></div>
+    </div>
+    <p class="rcnote">The 2.984928 is about $3 of PEPE sold into USDC through the CLI, signed by the wallet owner (Δ 0% against a 2% bar). It is the one signed transaction so far; the app's own Sell and Reclaim paths have been built and simulated on mainnet, not yet signed.</p>
+  </div>
+</section>
+
+<section class="band desk" aria-labelledby="dh">
+  <div class="wrap">
+    <h2 id="dh">The slip in motion, and the sale it predicted.</h2>
+    <div class="pair">
+      <div>
+        <div class="browser">
+          <div class="bar"><i></i><i></i><i></i><span>landed-slip.vercel.app/w/Evi9u3B5…rbcM2</span></div>
+          <video src="/landing/assets/broll.mp4" poster="/landing/assets/broll-poster.jpg" width="960" height="600" muted loop playsinline autoplay preload="metadata" aria-label="A real cold scan of a public wallet on the live app: CoinGecko's figure struck, the stamp, then the sell slider swept"></video>
+        </div>
+        <p class="cap">One real take of the deployed app, cold, at 12 Dec 10:03 UTC: <b>19 tokens</b>, CoinGecko <span class="n">$3,387.80</span> struck, <span class="n">$3,182.54</span> lands. The scan wait is the one part shown faster; every figure is in <code>bench/broll-figures-20261212T100425Z.json</code>.</p>
+      </div>
+      <div>
+        <div class="term" aria-label="The K3 receipt file, selected lines">
+          <div class="bar"><i></i><i></i><i></i><span>receipts/ · the first signed sale</span></div>
+          <pre id="tape"><span class="p">$</span> cat receipts/k3-PEPE-20261212T040155Z.receipt.json
+  <span class="k">&quot;signature&quot;: </span><span class="v">&quot;3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf&quot;,</span>
+  <span class="k">&quot;kind&quot;: </span><span class="v">&quot;sell&quot;,</span>
+<span class="k">  …</span>
+  <span class="k">&quot;predictedOut&quot;: </span><span class="v">&quot;2984928&quot;,</span>
+  <span class="k">&quot;routeQuoteOut&quot;: </span><span class="v">&quot;2984928&quot;,</span>
+<span class="k">  …</span>
+  <span class="k">&quot;landedOut&quot;: </span><span class="g">&quot;2984928&quot;,</span>
+<span class="k">  …</span>
+  <span class="k">&quot;deltaPct&quot;: </span><span class="g">0,</span>
+<span class="k">  …</span>
+  <span class="k">&quot;k3&quot;: </span><span class="v">{</span>
+    <span class="k">&quot;tolerancePct&quot;: </span><span class="v">2,</span>
+    <span class="k">&quot;pass&quot;: </span><span class="g">true</span>
+  },
+<span class="k">  …</span>
+  <span class="k">&quot;time&quot;: </span><span class="v">&quot;2026-12-12T04:02:01.000Z&quot;,</span></pre>
+          <button class="replay" type="button" id="replayBtn">replay</button>
+        </div>
+        <p class="cap">Lines selected from the committed receipt, in file order, none edited. The prediction was committed as <code>3f0e44c</code> at 04:01:59 UTC; the sale's block time is 04:02:01 UTC. <a href="https://solscan.io/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf">See it on Solscan</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lands" aria-labelledby="lh">
+  <div class="wrap">
+    <div class="kicker">Struck · stamped · checked · signed</div>
+    <h2 id="lh">How a figure gets onto the slip.</h2>
+    <p class="lede">One scan reads CoinGecko, the Solana chain and a live Jupiter quote. The maths then runs in your browser, so moving the sell slider answers instantly.</p>
+    <div class="bento">
+      <article class="card c1">
+        <span class="step">I · STAMPED</span>
+        <h3>The more you sell, the more it costs.</h3>
+        <p>Landed sells each token on paper into its own pool, the way a real sale would, so a bigger sale shows a bigger cut. Same wallet, three sizes from the filmed take:</p>
+        <div class="ladder" role="img" aria-label="Sell 10%: −0.0%; sell 50%: −2.0%; sell 100%: −6.1%">
+          <span>sell 10%</span><span class="tr"><i style="width:10%"></i></span><span class="cut">−0.0%</span>
+          <span>sell 50%</span><span class="tr"><i style="width:50%"></i></span><span class="cut">−2.0%</span>
+          <span>sell 100%</span><span class="tr"><i style="width:100%"></i></span><span class="cut">−6.1%</span>
+        </div>
+        <p class="curious">For the curious: constant-product pool maths with the pool fee, into the deepest eligible pool · <code>lib/exit-model.ts</code> · CoinGecko <code>tokens/multi</code>, <code>pools/multi</code></p>
+      </article>
+      <article class="card c2">
+        <svg class="glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="9" width="34" height="26" rx="2"/><path d="M5 23h34"/><path d="M11 17h12" stroke-dasharray="2 3"/><path d="M8 25 36 19"/></svg>
+        <h3>First, the number you'd see anywhere</h3>
+        <p>CoinGecko's price times what the wallet holds. Landed writes it down, then crosses it out.</p>
+        <p class="curious">For the curious: <code>onchain/wallets/{address}/balances</code></p>
+      </article>
+      <article class="card c3">
+        <h3>Then a second opinion</h3>
+        <p>Each stamped token is priced again by a live Jupiter quote. If the two disagree by more than 10%, it comes off the stamp and gets its own line.</p>
+        <img class="shot" src="/landing/assets/buckets.webp" alt="Landed: the biggest bites on a real slip, each marked with how closely a live Jupiter quote agreed" width="1212" height="186">
+        <p class="curious">SOL, USDC and USDT count at CoinGecko's price and are not quoted.</p>
+      </article>
+      <article class="card c4">
+        <h3>Nothing hidden in the total</h3>
+        <p>Tokens that can't be sold get their own line, never inside the crossed-out figure or the stamp. <b>Reclaim</b> gets back the deposit locked in empty token accounts.</p>
+        <p class="curious">For the curious: Reclaim batches <code>closeAccount</code> over Token and Token-2022 accounts.</p>
+      </article>
+      <article class="card c5">
+        <h3>Nothing to sign until it's checked</h3>
+        <p>Before the Sell or Reclaim button turns on, the exact transaction is test-run on Solana and the result checked. Only the wallet you scanned can sign.</p>
+        <p class="curious">For the curious: v0 transaction · <code>simulateTransaction</code> · <code>lib/build-tx.ts</code></p>
+      </article>
+      <article class="card c6">
+        <div>
+          <h3>Drawn from the code as built</h3>
+          <p>Above a tear line, the read-only appraisal; below it, the gated Sell and Reclaim path. A test fails if any file, route or function in the figure goes missing.</p>
+          <p><a class="btn" href="/architecture.html">Open the full architecture</a></p>
+        </div>
+        <a class="arch" href="/architecture.html" aria-label="Open the full architecture diagram"><img src="/landing/assets/architecture.webp" alt="Landed architecture: read-only appraisal above the tear line, the gated build, simulate, sign, send, receipt path below" width="1400" height="1542" loading="lazy"></a>
+      </article>
+    </div>
+    <div class="phone" style="margin-top:34px">
+      <img src="/landing/assets/slip-phone.webp" alt="Landed: the slip on a 390 px phone" width="780" height="1688">
+      <p class="cap" style="margin-top:4px;max-width:36em"><b>Read in daylight, on a phone.</b> Dark ink on warm paper, one stamped figure, a typewriter face for the figures. Wallet Standard wallets are detected on their own; the Android Mobile Wallet Adapter is wired in but has not been tried on a device yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band honest" id="honest" aria-labelledby="hh">
+  <div class="wrap">
+    <div class="kicker">Honest by design · straight from the README</div>
+    <h2 id="hh">What it gets wrong, in its own words.</h2>
+    <p class="lede">The accuracy check was pre-registered: settings hashed and committed before the run, every row kept.</p>
+    <div class="quotes">
+      <blockquote>“It does not claim a better single estimate than the naive one.”<cite>README · Engineering Rigor</cite></blockquote>
+      <blockquote>“The tail is real: <span class="n">3</span> of <span class="n">200</span> were more than 10% above their route; the worst, BETS (Sellable), was +1,886%”<cite>README · The honest scorecard</cite></blockquote>
+      <blockquote>“22 of 50 sampled long-tail mints had no route at all”<cite>README · Limits</cite></blockquote>
+    </div>
+    <div class="scale" role="img" aria-label="Within 10% of the live quote on 200 positions: depth model 174, naive price minus fee 177">
+      <span>depth model · <span class="n">174</span> / 200</span><span class="tr"><i style="width:87%"></i></span>
+      <span>price − fee · <span class="n">177</span> / 200</span><span class="tr nv"><i style="width:88.5%"></i></span>
+      <small>The naive figure (CoinGecko's price minus the pool fee, no depth) scored higher on the same positions. What Landed adds is the number for the size you pick, the live quote check and the named lines, not a better single estimate. Rows: <a href="/proof" style="color:var(--paper)">/proof</a>.</small>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" aria-labelledby="fh">
+  <div class="wrap faq">
+    <div class="kicker">Questions a judge would ask</div>
+    <h2 id="fh">Before you paste a wallet.</h2>
+    <details><summary>Do I have to connect a wallet?</summary><p>No. Scanning needs only a public address. Sell and Reclaim need the wallet you scanned; any other wallet, or none, is watch-only and can preview a sale, built and simulated on mainnet, without signing.</p></details>
+    <details><summary>Where do the numbers come from?</summary><p>CoinGecko's on-chain endpoints for balances, prices, pools and reserves; pool fees decoded from on-chain pool state, because CoinGecko returns <code>pool_fee_percentage</code> as null on Solana; a live Jupiter quote per stamped position. The slip carries its fetch time, and each position lists its sources.</p></details>
+    <details><summary>Is the model better than price minus the fee?</summary><p>Not as a single number: 177 of 200 for the naive figure vs 174 of 200 for the depth model, published side by side. The depth model is what lets the slip answer every sell size from one scan; the live quote check is what keeps a bad estimate off the stamp.</p></details>
+    <details><summary>Has anything real been signed?</summary><p>One sale: about $3 of PEPE into USDC, signed by the wallet owner through the CLI. Predicted 2.984928 USDC, landed 2.984928. The app's own Sell and Reclaim are built and simulated through the deployed routes for public wallets; they have not been signed yet, and <a href="/proof">/proof</a> lists a transaction only once its signature is committed.</p></details>
+    <details><summary>What can't it appraise?</summary><p>Meteora DLMM pools, bonding curves and unknown DEX types stay off the stamp; tokens with no route at your size are listed under “Can't be sold” with no price. The “why is it stuck” lines were cut: coverage was 0% and 16.7% of 30 stand-in stuck tokens (small pools or no trade in 30 days) against a 70% bar.</p></details>
+    <details><summary>Why does a scan sometimes say to wait?</summary><p>The CoinGecko key is shared, so the app holds itself to 100 requests a minute and says so, with a retry time, instead of guessing. A cold scan is about 30 calls.</p></details>
+  </div>
+</section>
+
+<section class="close desk">
+  <div class="wrap">
+    <h2>Paste a wallet you know. Read what it would really pay.</h2>
+    <div class="cta">
+      <a class="btn p" href="/">Open the live app</a>
+      <a class="btn" href="/judge">Judge tour</a>
+      <a class="btn" href="/proof">Measured results</a>
+      <a class="btn" href="/integrations/coingecko">The CoinGecko integration</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="wrap">
+<footer>
+  <nav aria-label="Footer"><a href="https://github.com/edycutjong/landed">Source</a><a href="/deck">Deck</a><a href="/judge">Judge tour</a><a href="/proof">Proof</a><a href="/architecture.html">Architecture</a><a href="https://github.com/edycutjong/landed/blob/main/LICENSE">MIT licence</a></nav>
+  <span class="attr">Powered by CoinGecko API · on-chain data provided by GeckoTerminal · routes by Jupiter · Solana RPC by RPC Fast</span>
+</footer>
+</div>
+
+<script>
+(function(){
+  var f = document.getElementById('paste');
+  if (f) f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = (document.getElementById('addr').value || '').trim(), h = document.getElementById('addrHint');
+    if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)) { location.assign('/w/' + v); return; }
+    h.classList.add('bad'); h.textContent = 'That is not a Solana address: 32 to 44 letters and digits, no 0, O, I or l.';
+  });
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slip = document.getElementById('heroSlip');
+  if (!reduce && slip) { slip.classList.add('play'); setTimeout(function(){ slip.classList.remove('play'); }, 2200); }
+  if (reduce || !('IntersectionObserver' in window)) return;
+  // count-ups: the markup already holds the final value; this only replays it when seen
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    var el = e.target, end = +el.getAttribute('data-count'), t0 = null;
+    function step(t){ if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else el.textContent = end; }
+    requestAnimationFrame(step);
+  }); }, { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach(function(el){ io.observe(el); });
+  // terminal replay: the full receipt is in the markup; this re-types it, line by line
+  var tape = document.getElementById('tape'), btn = document.getElementById('replayBtn');
+  if (!tape) return;
+  var lines = tape.innerHTML.split('\n');
+  function play(){ var i = 0; tape.innerHTML = ''; (function next(){ if (i >= lines.length) return; tape.innerHTML += (i ? '\n' : '') + lines[i++]; setTimeout(next, i < 2 ? 380 : 150); })(); }
+  var tio = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { tio.disconnect(); play(); } }, { threshold: 0.4 });
+  tio.observe(tape); btn && btn.addEventListener('click', play);
+})();
+</script>
+</body>
+</html>

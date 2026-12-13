@@ -11,6 +11,8 @@ export function Masthead() {
         <Link href="/proof">Proof</Link>
         <Link href="/judge">Judge tour</Link>
         <Link href="/integrations/coingecko">CoinGecko</Link>
+        <a href="/landing">About</a>
+        <a href="/deck">Deck</a>
         <a href="https://github.com/edycutjong/landed" target="_blank" rel="noopener">
           Source
         </a>
