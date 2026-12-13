@@ -7,6 +7,7 @@
   <br/>
 
   [![Judge Tour](https://img.shields.io/badge/🧭_Judge-Tour_(3_min)-a5301f?style=for-the-badge)](https://landed.edycu.dev/judge)
+  [![Demo Video](https://img.shields.io/badge/▶_Demo-Video_(2_min)-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/ls3pDLPEx58)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://landed.edycu.dev)
   [![Proof](https://img.shields.io/badge/📊_Measured-Proof-f59e0b?style=for-the-badge)](https://landed.edycu.dev/proof)
   [![Landing](https://img.shields.io/badge/🧾_Landing-Page-c2410c?style=for-the-badge)](https://landed.edycu.dev/landing)

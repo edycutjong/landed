@@ -56,6 +56,9 @@ export default function JudgePage() {
             Nothing on this tour signs anything or asks for a wallet. Step 2 runs one live scan (a median of {calls.perScanMedian} CoinGecko calls) and step 4 one mainnet simulation;
             every other step reads committed files (Proof also shows a live scan counter).
           </p>
+          <p className="pf-note">
+            Prefer to watch first? <a href="https://youtu.be/ls3pDLPEx58">The demo video (2:05)</a> walks the same path on the live app.
+          </p>
         </header>
 
         <section className="pf-sec" aria-labelledby="path">
