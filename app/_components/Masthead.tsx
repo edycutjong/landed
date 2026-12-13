@@ -9,6 +9,7 @@ export function Masthead() {
       <nav aria-label="Site">
         <Link href="/#try">Try a wallet</Link>
         <Link href="/proof">Proof</Link>
+        <Link href="/judge">Judge tour</Link>
         <Link href="/integrations/coingecko">CoinGecko</Link>
         <a href="https://github.com/edycutjong/landed" target="_blank" rel="noopener">
           Source
