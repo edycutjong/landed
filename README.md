@@ -1,17 +1,19 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="Landed icon" width="144">
+  <img src="docs/assets/icon-animated.svg" alt="Landed icon" width="144">
   <h1>Landed 🧾</h1>
   <p><em>CoinGecko prices your wallet at one number. Selling it lands less. Landed shows the gap before you sign.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="Landed — strikes CoinGecko's price × balance and stamps what a sale would actually land: on a real wallet, $3,005.84 struck, about $2,773.41 lands, −$232.43 never reaches you" width="100%">
   <br/>
   <br/>
 
+  [![Judge Tour](https://img.shields.io/badge/🧭_Judge-Tour_(3_min)-a5301f?style=for-the-badge)](https://landed.edycu.dev/judge)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://landed.edycu.dev)
   [![Landing](https://img.shields.io/badge/🧾_Landing-Page-c2410c?style=for-the-badge)](https://landed.edycu.dev/landing)
-  [![Judge Tour](https://img.shields.io/badge/🧭_Judge-Tour_(3_min)-a5301f?style=for-the-badge)](https://landed.edycu.dev/judge)
   [![Proof](https://img.shields.io/badge/📊_Measured-Proof-f59e0b?style=for-the-badge)](https://landed.edycu.dev/proof)
   [![Pitch Deck](https://img.shields.io/badge/📑_Pitch-Deck-0f766e?style=for-the-badge)](https://landed.edycu.dev/deck)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1d1b16?style=for-the-badge)](https://landed.edycu.dev/architecture.html)
+  [![X Post](https://img.shields.io/badge/𝕏_Launch-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2131967476854644847)
+  [![dev.to](https://img.shields.io/badge/DEV-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/i-pre-registered-my-price-impact-model-the-naive-baseline-beat-it-177-to-174-1n24)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
