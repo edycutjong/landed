@@ -5,7 +5,7 @@ The live version of this page, with every number read from the committed files: 
 > CoinGecko prices your wallet at one number. Selling it lands less. Landed shows the gap before you sign.
 
 1. **[Home](https://landed.edycu.dev/)**: the saved slip of a real wallet. CoinGecko's $3,005.84 struck, about $2,773.41 stamped as what a sale would land.
-2. **[Run that wallet live](https://landed.edycu.dev/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2)** (one of ours). Cold scan median 7.4 s, p90 32.9 s (`bench/time-to-slip-20261212T153209Z.json`).
+2. **[Run that wallet live](https://landed.edycu.dev/w/Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2)** (a public wallet picked while building because it holds long-tail tokens). Cold scan median 7.4 s, p90 32.9 s (`bench/time-to-slip-20261212T153209Z.json`).
 3. **Drag "Sell how much of each token"**: every size from the same scan; "Biggest bites" shows the live Jupiter quote each position was checked against.
 4. **"Preview this sale (simulate, nothing signed)"**: the real v0 transaction, simulated on Solana mainnet. Watch-only visitors cannot sign.
 5. **[Proof](https://landed.edycu.dev/proof)**: the accuracy test, every miss, every real transaction.
@@ -21,4 +21,4 @@ The live version of this page, with every number read from the committed files: 
 
 **Reproduce (real path):** `npm run bench:reproduce` (live CoinGecko + Jupiter, your own key). CI replays recorded mainnet responses instead, and says so.
 
-**Cut, and why:** "why is it stuck" lines (coverage 0% and 16.7% against a 70% bar, `docs/KILL-TEST.md`); Meteora DLMM, bonding curves and unknown DEX types (fewer than the pre-registered 15 routed positions per size); in-app signing is listed on `/proof` only once a receipt is committed.
+**Cut, and why:** "why is it stuck" lines (found for 0% and 16.7% of 30 stand-in stuck tokens against a 70% bar, `docs/KILL-TEST.md`); Meteora DLMM, bonding curves and unknown DEX types (fewer than the pre-registered 15 routed positions per size); in-app signing is listed on `/proof` only once a receipt is committed.

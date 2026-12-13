@@ -11,7 +11,7 @@ import saved from "@/bench/slip-figures-20261212T043138Z.json";
 import tts from "@/bench/time-to-slip-20261212T153209Z.json";
 import demo from "@/seed/demo-wallets.json";
 import { explorerUrl, loadReceipts, receiptsDir } from "@/lib/proof-receipts";
-import { pct, short, signedPct, utc } from "@/lib/format";
+import { pct, short, signedPct, usd, utc } from "@/lib/format";
 
 const CLAIM = "CoinGecko prices your wallet at one number. Selling it lands less. Landed shows the gap before you sign.";
 
@@ -47,9 +47,14 @@ export default function JudgePage() {
             Read the slip, then <span className="stamp-word">check our work.</span>
           </h1>
           <p className="pf-lede jg-claim">{CLAIM}</p>
+          <p className="pf-p jg-plain">
+            In plain words: a token&rsquo;s listed price assumes you could sell any amount at that price. A small, thin market cannot pay
+            that for your whole balance, so the real sale returns less. Landed shows how much less, before you sell. A <em>wallet address</em>{" "}
+            is the public account number of a Solana wallet; anyone can look one up, and looking moves no money.
+          </p>
           <p className="pf-note">
             Nothing on this tour signs anything or asks for a wallet. Step 2 runs one live scan (a median of {calls.perScanMedian} CoinGecko calls) and step 4 one mainnet simulation;
-            every other step reads committed files.
+            every other step reads committed files (Proof also shows a live scan counter).
           </p>
         </header>
 
@@ -74,7 +79,8 @@ export default function JudgePage() {
                     Run that wallet live
                   </Link>
                 </strong>{" "}
-                (<span className="data">{short(wallet, 5)}</span>, one of ours). A cold scan took a median <span className="data">{sec(tts.cold.p50)}</span> in
+                (a public wallet we picked while building because it holds long-tail tokens: <span className="data jg-addr">{wallet}</span>). You will see the same kind of slip, priced
+                now. A cold scan took a median <span className="data">{sec(tts.cold.p50)}</span> in
                 our last timed run (p90 <span className="data">{sec(tts.cold.p90)}</span>,{" "}
                 <a href={blob("bench/time-to-slip-20261212T153209Z.json")}>bench file</a>). The numbers will have moved since the saved slip; that is the point.
               </div>
@@ -82,16 +88,17 @@ export default function JudgePage() {
             <li>
               <span className="jg-t">0:50</span>
               <div>
-                <strong>Drag &ldquo;Sell how much of each token&rdquo;.</strong> The stamp re-prices every position at the new size from the same scan: no new
-                CoinGecko call. Under <em>Biggest bites</em>, each position carries the live Jupiter quote it was checked against.
+                <strong>Drag the slider &ldquo;Sell how much of each token&rdquo;.</strong> You will see the stamped figure change: selling less loses less.
+                No new data is fetched. Under <em>Biggest bites</em>, each token shows the real price quote from Jupiter (Solana&rsquo;s main trade router) it was
+                checked against.
               </div>
             </li>
             <li>
               <span className="jg-t">1:20</span>
               <div>
-                <strong>Click &ldquo;Preview this sale (simulate, nothing signed)&rdquo;</strong> on any position. The app builds the real v0 transaction and
-                simulates it on Solana mainnet, then shows what the simulation says you would receive. Watch-only visitors can never sign; the Sign button
-                is for the scanned wallet&rsquo;s owner only.
+                <strong>Click &ldquo;Preview this sale (simulate, nothing signed)&rdquo;</strong> under any sellable token (watch-only visitors see it). You will see the amount you would
+                receive: the app builds the real sale and asks the Solana network to try it without sending it. Nothing is sent; only the wallet&rsquo;s
+                owner could sign it.
               </div>
             </li>
             <li>
@@ -110,7 +117,7 @@ export default function JudgePage() {
                   <Link href="/integrations/coingecko">Open the CoinGecko page</Link>
                 </strong>{" "}
                 (the four endpoints and what each gives the model), then the{" "}
-                <a href="/architecture.html">architecture diagram</a> (every box is a real file, checked by a test).
+                <a href="/architecture.html">architecture diagram</a> (every file, route and function in it is checked by a test).
               </div>
             </li>
           </ol>
@@ -141,12 +148,12 @@ export default function JudgePage() {
               </dd>
             </div>
             <div>
-              <dt>Worst over-promise</dt>
+              <dt>Worst over-promise (one token)</dt>
               <dd className="data">
                 {worst.symbol} {signedPct(worst.e, 0)}
               </dd>
               <dd className="pf-fact-note">
-                {K2.overPrediction.above10} of {K2.n} were more than 10% above their route; P95 over-prediction {signedPct(K2.invariant.p95)} (bar ≤ 25%).{" "}
+                We said {usd(worst.modelUsd)}; the real quote paid {usd(worst.routeUsd)}. {K2.overPrediction.above10} of {K2.n} were more than 10% too optimistic; 95% were at most {signedPct(K2.invariant.p95)} over (the pre-set limit was 25%).{" "}
                 <a href={blob("bench/positions-2026-12-11.jsonl")}>every row</a>
               </dd>
             </div>
@@ -219,8 +226,8 @@ export default function JudgePage() {
           <h2 id="cut">What is cut, and why</h2>
           <ul className="jg-cut">
             <li>
-              <strong>&ldquo;Why is it stuck&rdquo; lines.</strong> Remove-liquidity events and inbound transfers were found for 0% and 16.7% of stuck
-              positions against a 70% bar, so the feature was cut rather than guessed. <a href={blob("docs/KILL-TEST.md")}>KILL-TEST.md</a> (K5)
+              <strong>&ldquo;Why is it stuck&rdquo; lines.</strong> Remove-liquidity events and inbound transfers were found for 0% and 16.7% of 30 stand-in
+              stuck tokens (small pools or no trade in 30 days) against a 70% bar, so the feature was cut rather than guessed. <a href={blob("docs/KILL-TEST.md")}>KILL-TEST.md</a> (K5)
             </li>
             <li>
               <strong>Meteora DLMM, bonding curves and unknown DEX types</strong> are left out of the stamp: they did not reach the pre-registered 15 routed
