@@ -8,8 +8,8 @@
 
   [![Judge Tour](https://img.shields.io/badge/🧭_Judge-Tour_(3_min)-a5301f?style=for-the-badge)](https://landed.edycu.dev/judge)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://landed.edycu.dev)
-  [![Landing](https://img.shields.io/badge/🧾_Landing-Page-c2410c?style=for-the-badge)](https://landed.edycu.dev/landing)
   [![Proof](https://img.shields.io/badge/📊_Measured-Proof-f59e0b?style=for-the-badge)](https://landed.edycu.dev/proof)
+  [![Landing](https://img.shields.io/badge/🧾_Landing-Page-c2410c?style=for-the-badge)](https://landed.edycu.dev/landing)
   [![Pitch Deck](https://img.shields.io/badge/📑_Pitch-Deck-0f766e?style=for-the-badge)](https://landed.edycu.dev/deck)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-Diagram-1d1b16?style=for-the-badge)](https://landed.edycu.dev/architecture.html)
   [![X Post](https://img.shields.io/badge/𝕏_Launch-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2131967476854644847)
@@ -19,7 +19,6 @@
   <br/>
 
   [![CI](https://github.com/edycutjong/landed/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/landed/actions/workflows/ci.yml)
-  [![Release](https://img.shields.io/github/v/release/edycutjong/landed?sort=semver)](https://github.com/edycutjong/landed/releases/latest)
   [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat)](LICENSE)
   ![Next.js](https://img.shields.io/badge/Next.js_16-black?style=flat&logo=nextdotjs)
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
@@ -30,6 +29,7 @@
   ![Vercel](https://img.shields.io/badge/Vercel-000?style=flat&logo=vercel)
   [![CodeQL](https://github.com/edycutjong/landed/actions/workflows/codeql.yml/badge.svg)](https://github.com/edycutjong/landed/actions/workflows/codeql.yml)
   [![Deploy](https://github.com/edycutjong/landed/actions/workflows/deploy.yml/badge.svg)](https://github.com/edycutjong/landed/actions/workflows/deploy.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/landed?sort=semver)](https://github.com/edycutjong/landed/releases/latest)
 
 </div>
 
