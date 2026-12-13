@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I pre-registered my price-impact model. The naive baseline beat it, 177 to 174. · Landed</title>
+<meta name="description" content="A frozen, hashed constant-product model for long-tail Solana tokens, a 200-position test against live Jupiter quotes, and the no-depth baseline that won.">
+<link rel="canonical" href="https://landed.edycu.dev/blog/naive-baseline-beat-my-model">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Landed"><meta property="og:url" content="https://landed.edycu.dev/blog/naive-baseline-beat-my-model">
+<meta property="og:title" content="I pre-registered my price-impact model. The naive baseline beat it, 177 to 174."><meta property="og:description" content="A frozen, hashed constant-product model for long-tail Solana tokens, a 200-position test against live Jupiter quotes, and the no-depth baseline that won.">
+<meta property="og:image" content="https://landed.edycu.dev/og-image.png?v=20261212c"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Coustard:wght@400;900&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2ead6;--paper:#faf5e8;--ink:#1d1b16;--muted:#6b6455;--after:#a5301f;--rule:#cdbf9f}
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif}
+header,main,footer{max-width:46rem;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding-top:22px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+header a{color:var(--ink)}.brand{font-family:Coustard,Georgia,serif;font-size:24px;text-decoration:none}
+h1{font-family:Coustard,Georgia,serif;font-weight:900;font-size:clamp(30px,5vw,44px);line-height:1.1;margin:34px 0 8px;text-wrap:balance}
+.meta{color:var(--muted);font-size:15px;margin:0 0 26px}
+h2{font-family:Coustard,Georgia,serif;font-weight:400;font-size:28px;line-height:1.2;margin:38px 0 10px}
+a{color:var(--after);text-underline-offset:2px}strong{font-weight:600}
+code{font-family:"Anonymous Pro","Courier New",monospace;font-size:.92em;background:rgba(205,191,159,.3);padding:1px 4px;border-radius:2px;overflow-wrap:anywhere}
+pre{background:var(--ink);color:#f2ead6;padding:16px 18px;border-radius:3px;overflow-x:auto;font-size:15px;line-height:1.5}@media (max-width:600px){pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}}
+pre code{background:none;padding:0;color:inherit}
+img{max-width:100%;height:auto;border:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--rule);margin-top:44px;padding-top:16px;padding-bottom:40px}
+</style></head><body>
+<header><a class="brand" href="/">Landed</a><nav><a href="/judge">Judge tour</a> · <a href="/proof">Proof</a> · <a href="https://github.com/edycutjong/landed">Source</a></nav></header>
+<main><article>
+<h1>I pre-registered my price-impact model. The naive baseline beat it, 177 to 174.</h1>
+<p class="meta">edycutjong · 13 Dec 2026 · also on dev.to</p>
+<img src="/blog/naive-baseline-beat-my-model/cover.png" alt="Landed: CoinGecko prices a real wallet's tokens at $3,005.84 (struck); about $2,773.41 would land; −$232.43 never reaches you." width="2000" height="840">
+<p>A wallet app shows a number for every token you hold: price × balance. For a long-tail Solana token that number is not what a sale pays. The pool is shallow, the fee comes off, and some positions have no route at all. You find out at the swap screen.</p>
+<p>I built <a href="https://landed.edycu.dev">Landed</a> to show that gap before you sign: paste a Solana wallet, and it strikes CoinGecko's price × balance and stamps what a sale would actually land, per token, at the size you pick. On one real wallet: <strong>CoinGecko prices its long-tail tokens at $3,005.84; about $2,773.41 would land; −$232.43 never reaches you.</strong></p>
+<p>This post is not about the UI. It is about the test I wrote to find out whether my model was any good, and what happened when the simplest possible baseline beat it.</p>
+<p>Live app: <a href="https://landed.edycu.dev">landed.edycu.dev</a> · judge tour: <a href="https://landed.edycu.dev/judge">landed.edycu.dev/judge</a> · source (MIT): <a href="https://github.com/edycutjong/landed">github.com/edycutjong/landed</a></p>
+<h2>The model: constant product, from CoinGecko's pool data</h2>
+<p>For each token, Landed reads the pool's reserves and spot price from CoinGecko's on-chain endpoints, reads the pool fee from on-chain state (more on that below), and runs the constant-product formula with the fee taken on the way in. This is the core formula, from <code>lib/exit-model.ts</code>:</p>
+<pre><code class="language-ts">/** Received-side tokens for selling `delta` (UI units). Strictly below y; increasing in delta. */
+export function outTokens(delta: number, side: Pick&lt;Side, &quot;y&quot; | &quot;xVirt&quot; | &quot;f&quot;&gt;): number {
+  if (!(delta &gt; 0)) return 0;
+  const d = delta * (1 - side.f);
+  // y · (d / (x′ + d)): the ratio is ≤ 1 under IEEE rounding, so the output can never exceed the reserve
+  return side.y * (d / (side.xVirt + d));
+}
+</code></pre>
+<p><code>x′</code> is a virtual reserve derived from the received-side reserve and the pool's spot price, so the same function works for concentrated-liquidity pools near the current price. Because it is a closed form, one scan answers every size on the sell slider: drag from 100% to 10% and nothing is fetched again. A cold scan costs a median of <strong>29 CoinGecko calls</strong> (max 44, over 15 benched scans).</p>
+<h2>Pre-registering the test, with a hash</h2>
+<p>A model like this is easy to tune until it agrees with whatever you test it on. So before the accuracy run, I froze the model and hashed it. <code>bench/PREDICTION.md</code> records:</p>
+<pre><code>config-hash: 7d576c603aecc1518a2d651883d2f9e4afaffab110c8401364c9f96150b5cd21
+</code></pre>
+<p>The hash covers the formula, the eligibility rule, the bucket thresholds, the DEX class table and the band function. The bench script refuses to run the test on any other hash (<code>scripts/bench.ts</code>):</p>
+<pre><code class="language-ts">const hash = configHash();
+const want = predictedHash();
+if (!want || want !== hash) throw new Error(`config hash ${hash} does not match bench/PREDICTION.md (${want}) — refusing to run K2`);
+</code></pre>
+<p>The test itself was written down before the run: held-out wallets the model was never tuned on, the 40 largest eligible positions per wallet, the first 200 with a live Jupiter route. A position "agrees" if the model is within 10% of Jupiter's quote at the full balance. Pass bar: 160 of 200. Plus a pre-registered invariant: the P95 over-prediction must stay at or below +25%, because promising more than lands is the failure that hurts a user.</p>
+<h2>The result: it passed</h2>
+<p><strong>174 of 200 (87.0%) within 10% of a live route quote.</strong> P95 over-prediction <strong>+3.4%</strong>, well inside the bar. At 25% of the balance, 190 of 199 (95.5%).</p>
+<p>And the parts that are less flattering, which are on the same page:</p>
+<ul>
+<li>Counting the 60 sampled positions that had no route at all as misses, it is <strong>174 of 260 (66.9%)</strong>.</li>
+<li>The tail is real: 3 of 200 were more than 10% above their route. The worst, BETS, was <strong>+1,886%</strong>: the model said $31.54, the route paid $1.59.</li>
+<li>19 of the 23 under-predictions came from one held-out wallet, mostly PumpSwap pools.</li>
+</ul>
+<h2>The baseline that beat it</h2>
+<p>I also scored a naive estimate on the same 200 positions: CoinGecko's price × balance, minus the pool fee. No depth at all. That baseline scored <strong>177 of 200 (88.5%)</strong>. Three more than the model.</p>
+<p>I cut it every way I could think of: Sellable positions, positions where the model predicts a haircut above 5%, stale pools, DEX class, route pool, PumpSwap. At full size the depth model does not beat the naive estimate in any of those slices (by individual DEX it is ahead on Raydium, 72 vs 69 of 76, and behind on PumpSwap, 64 vs 69 of 84). On positions with a predicted haircut above 5% the naive estimate did better (42 vs 39 of 62).</p>
+<p>My reading, which is a hypothesis and not something this bench measured: for most long-tail positions people actually hold, the balance is small next to the pool, so depth barely moves the number, and errors in the pool data (a different pool than the one Jupiter routes through, a stale reserve) matter more.</p>
+<p>So the README does not claim a better number. It says what the model adds that the naive figure cannot: the figure at the size <em>you</em> choose from one scan, a live route check on every stamped position, and a named line for everything that cannot be sold. That route check is also how the slip protects itself from the BETS case:</p>
+<pre><code class="language-ts">a.errorVsQuote = routeOut &gt; 0 ? (outFull - routeOut) / routeOut : null;
+a.routeBadge = &quot;route-checked&quot;;
+if (a.errorVsQuote === null || Math.abs(a.errorVsQuote) &gt; ROUTE_DISAGREE) return { ...a, excludedReason: &quot;route-disagrees&quot; };
+</code></pre>
+<p>When the pool maths and Jupiter's live quote disagree by more than 10%, the position comes off the stamp and is listed separately with its reason. The model is a first guess; the quote is the check.</p>
+<h2>The wall: <code>pool_fee_percentage</code> is null on Solana</h2>
+<p>CoinGecko's pool endpoint has a <code>pool_fee_percentage</code> field. On Solana it was null on all 94 pools whose response the day-0 probe recorded, and on all 149 recorded pools since. So the fee is read from on-chain state instead: the pool account, its config account, or PumpSwap's global config. Where it cannot be read, Raydium AMM v4 and PumpSwap pools get a labelled exchange default, and any other pool is left out rather than guessed. Every position's drawer on the slip says which source its fee came from. The full write-up for the CoinGecko team is in <code>docs/CG-FRICTION.md</code>.</p>
+<h2>One real sale</h2>
+<p>A benchmark compares the model to a quote. A user cares about what lands in the wallet. Before any app signing, the wallet owner signed one small sale (about $3 of PEPE into USDC) through the project's CLI, with the frozen model's prediction committed first. Predicted <strong>2.984928 USDC</strong>, landed <strong>2.984928 USDC</strong>, Δ 0% against a 2% bar (<a href="https://solscan.io/tx/3VoWecZubpJjsCXKqLCaKT8Nze2qfe2kivYgEketaLXH4NCw2hTC3io7tbXHmEHfgHbdFSWF6iYwmHYMAd696npf">the transaction</a>). One small sale is a check that the pipeline lands what it predicts, not a statistic.</p>
+<p>In the app, Sell and Reclaim (closing empty token accounts to get their rent back) build a v0 transaction, simulate exactly those bytes on mainnet, and only then turn the Sign button on. Anyone can preview a sale without a wallet: it is built and simulated, never signed.</p>
+<h2>What it does not do</h2>
+<ul>
+<li>It does not split a sale across pools; it sells into the deepest eligible pool. Jupiter may split.</li>
+<li>Meteora DLMM, bonding curves and unknown DEX types are not in the stamp: they did not reach the pre-registered 15 routed positions per size.</li>
+<li>A "why is this token stuck" explanation was planned and cut: the on-chain history needed for it was available for 0% and 16.7% of 30 stand-in stuck tokens (small pools, or no trade in 30 days) against a 70% bar.</li>
+</ul>
+<h2>Try it</h2>
+<p>Paste any public Solana address at <a href="https://landed.edycu.dev">landed.edycu.dev</a>; no wallet is needed to look. Every number above is in a committed file you can open: <a href="https://github.com/edycutjong/landed/tree/main/bench"><code>bench/</code></a>, <a href="https://github.com/edycutjong/landed/tree/main/receipts"><code>receipts/</code></a>, and the error spread on <a href="https://landed.edycu.dev/proof">/proof</a>. If you think the naive baseline should have been something else, the bench is one command: <code>npm run bench:reproduce</code>.</p>
+<p><em>Built for the Superteam Earn Long Tail hackathon. On-chain data provided by GeckoTerminal, powered by CoinGecko API.</em></p>
+</article></main>
+<footer>On-chain data provided by GeckoTerminal · Powered by CoinGecko API · <a href="https://github.com/edycutjong/landed">github.com/edycutjong/landed</a> (MIT)</footer>
+</body></html>
