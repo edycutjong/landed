@@ -1,0 +1,45 @@
+{
+  "tool": "scripts/smoke-live.ts",
+  "base": "https://landed.edycu.dev",
+  "at": "2026-12-13T04:35:21.258Z",
+  "wallet": "Evi9u3B5E5FhkPecKwn8EJ7GuMWghSBv8aR8sBurbcM2",
+  "ok": true,
+  "checks": [
+    {
+      "name": "GET /",
+      "ok": true,
+      "detail": "200, 30843 bytes, contains \"What would land.\": true",
+      "ms": 874
+    },
+    {
+      "name": "GET /proof",
+      "ok": true,
+      "detail": "200, 52893 bytes, contains \"The number behind\": true",
+      "ms": 537
+    },
+    {
+      "name": "GET /integrations/coingecko",
+      "ok": true,
+      "detail": "200, 45984 bytes, contains \"What CoinGecko does\": true",
+      "ms": 312
+    },
+    {
+      "name": "GET /w/not-an-address",
+      "ok": true,
+      "detail": "404",
+      "ms": 621
+    },
+    {
+      "name": "GET /api/scan Evi9u3…",
+      "ok": true,
+      "detail": "200, 138 positions of 138 holdings, 9 CoinGecko calls, serverMs 3182, fetched 2026-12-13T04:35:17.108Z",
+      "ms": 4184
+    },
+    {
+      "name": "POST /api/send with unsigned junk",
+      "ok": true,
+      "detail": "400 (must be a 4xx refusal)",
+      "ms": 615
+    }
+  ]
+}
