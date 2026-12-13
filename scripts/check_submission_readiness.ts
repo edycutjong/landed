@@ -110,8 +110,8 @@ function main() {
   const rc = loadReceipts(join(ROOT, "receipts"));
   const sell = rc.some((r) => r.kind === "sell");
   const rec = rc.some((r) => r.kind === "reclaim");
-  add("real signed Sell receipt in receipts/", sell ? "PASS" : "PENDING", sell ? "" : "the human signs it (HUMAN-TODO)");
-  add("real signed Reclaim receipt in receipts/", rec ? "PASS" : "PENDING", rec ? "" : "the human signs it (HUMAN-TODO)");
+  add("real signed Sell receipt in receipts/", sell ? "PASS" : "PENDING", sell ? "" : "the human signs it in the app");
+  add("real signed Reclaim receipt in receipts/", rec ? "PASS" : "PENDING", rec ? "" : "the human signs it in the app");
   const shipped = [...readme.matchAll(/solscan\.io\/tx\/([1-9A-HJ-NP-Za-km-z]+)/g)].map((m) => m[1]);
   const known = new Set(rc.map((r) => r.signature));
   const unknown = shipped.filter((s) => !known.has(s));
