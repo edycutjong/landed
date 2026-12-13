@@ -25,3 +25,5 @@ id.json
 test-results/
 playwright-report/
 .vitest/
+.lighthouseci/
+/blob-report/

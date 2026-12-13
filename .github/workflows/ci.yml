@@ -1,59 +1,139 @@
-# CI for Landed. Every job is guarded to run only when the repository is public: GitHub Actions is dormant while it is private,
-# and the same commands were run by hand before that (README "Tests and CI"). None of these jobs needs a secret: the
-# tests and the Playwright test run on recorded fixtures (a HAR of real mainnet responses), never on live keys.
+# CI/CD for Landed — six stages. No job needs a secret: the unit tests and the Playwright run use recorded fixtures
+# (a HAR of real mainnet responses), never live keys, so CI never spends CoinGecko credits or touches a wallet.
+#
+#   Stage 1 Quality ──┐
+#                     ├─→ Stage 3 Build ─→ Stage 4 E2E (+ fresh clone) ─→ Stage 5 Performance ─→ Stage 6 Deploy gate
+#   Stage 2 Security ─┘
+#
+# Production deploys run in deploy.yml, only after this workflow succeeds on main (GitHub Deployment "production").
 name: ci
+
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    if: github.event.repository.private == false
+  # ── STAGE 1: Code quality (parallel with Stage 2) ─────────────────────────────────────────────────────────────────
+  quality:
+    name: "Stage 1 · Quality (Node ${{ matrix.node-version }})"
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Next 16 needs Node >= 20.9; the app is developed and deployed on 22. Full matrix on main, one Node on PRs.
+        node-version: ${{ github.event_name == 'pull_request' && fromJSON('[22]') || fromJSON('[22, 24]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: "${{ matrix.node-version }}", cache: npm }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npx tsx scripts/proof-data.ts --check
+      - name: Lint (eslint)
+        run: npm run lint
+      - name: Type check (next typegen + tsc)
+        run: npm run typecheck
+      - name: Unit + property tests with coverage (vitest, fast-check)
+        run: npm run test:coverage
+      - name: /proof data matches the committed bench files
+        run: npx tsx scripts/proof-data.ts --check
+      - name: Upload coverage report
+        if: matrix.node-version == 22
+        uses: actions/upload-artifact@v4
+        with: { name: coverage, path: coverage/, retention-days: 7 }
 
+  # ── STAGE 2: Security (parallel with Stage 1) ─────────────────────────────────────────────────────────────────────
   secrets:
-    if: github.event.repository.private == false
+    name: "Stage 2 · Secret scan (full history)"
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: key-like strings in tracked files
+      - name: Key-like strings in tracked files
         run: |
           set -e
           if git grep -nIE 'CG-[A-Za-z0-9]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(COINGECKO_API_KEY|SOLANA_RPC_TOKEN|UPSTASH_REDIS_REST_TOKEN|LANDED_KEY_SALT)=[^ ]{6,}' -- . ':!package-lock.json' ':!scripts/check_submission_readiness.ts' ':!.github'; then
             echo "key-like string found"; exit 1
           fi
-      - uses: gitleaks/gitleaks-action@v2
+      - name: gitleaks (every commit)
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  e2e:
-    if: github.event.repository.private == false
+  dependency-audit:
+    name: "Stage 2 · Dependency audit"
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # Advisory: the open advisories sit under @solana/web3.js and @solana/spl-token (bigint-buffer, jayson) with no
+      # non-breaking upgrade; see .github/SECURITY.md. Critical advisories fail the job.
+      - name: npm audit (production deps, fail on critical)
+        run: npm audit --omit=dev --audit-level=critical
+      - name: npm audit (production deps, high and above, report only)
+        run: npm audit --omit=dev --audit-level=high || echo "::warning::high advisories in upstream Solana libraries (see .github/SECURITY.md)"
+      - name: License compliance (no GPL-3.0 / AGPL-3.0 in production deps)
+        run: npx --yes license-checker@25.0.1 --production --failOn "GPL-3.0;AGPL-3.0" --summary
+
+  # ── STAGE 3: Build ────────────────────────────────────────────────────────────────────────────────────────────────
+  build:
+    name: "Stage 3 · Build + bundle budget"
+    needs: [quality, secrets, dependency-audit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Next.js production build
+        run: npm run build
+      - name: Client bundle budget (.next/static, warn 1600 KB, fail 2000 KB)
+        run: |
+          KB=$(du -sk .next/static | cut -f1)
+          echo "client static assets: ${KB} KB" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$KB" -gt 2000 ]; then echo "::error::bundle ${KB} KB > 2000 KB"; exit 1; fi
+          if [ "$KB" -gt 1600 ]; then echo "::warning::bundle ${KB} KB > 1600 KB"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: .next/
+          include-hidden-files: true
+          retention-days: 1
+
+  # ── STAGE 4: E2E ──────────────────────────────────────────────────────────────────────────────────────────────────
+  e2e:
+    name: "Stage 4 · E2E (Playwright, recorded mainnet fixtures)"
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: next-build, path: .next/ }
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
       - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report, path: "test-results/", retention-days: 7 }
 
   clean-clone:
-    if: github.event.repository.private == false
+    name: "Stage 4 · Fresh clone (.env.example only)"
+    needs: [build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-node@v4
@@ -63,8 +143,48 @@ jobs:
           set -e
           git clone --depth 1 "https://github.com/${{ github.repository }}.git" "$RUNNER_TEMP/clone"
           cd "$RUNNER_TEMP/clone"
+          git fetch --depth 1 origin "${{ github.sha }}" && git checkout -q "${{ github.sha }}"
           npm ci
           cp .env.example .env.local
           npx playwright install --with-deps chromium
           npm run build
           npm run e2e
+
+  # ── STAGE 5: Performance ──────────────────────────────────────────────────────────────────────────────────────────
+  performance:
+    name: "Stage 5 · Lighthouse CI"
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: next-build, path: .next/ }
+      # Pages that render without a scan (no keys in CI, so no CoinGecko call is made). Accessibility < 0.9 fails.
+      - name: lhci autorun (scoped @lhci/cli from devDependencies)
+        run: npm run lighthouse
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: lighthouse, path: ".lighthouseci/", include-hidden-files: true, retention-days: 7 }
+
+  # ── STAGE 6: Deploy gate ──────────────────────────────────────────────────────────────────────────────────────────
+  deploy-gate:
+    name: "Stage 6 · Deploy gate"
+    needs: [quality, secrets, dependency-audit, build, e2e, clean-clone, performance]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All gates passed
+        run: |
+          {
+            echo "### All CI gates passed for \`${GITHUB_SHA::7}\`"
+            echo "- Stage 1 quality: eslint, tsc, vitest + coverage, /proof data check (Node 22 and 24)"
+            echo "- Stage 2 security: key grep, gitleaks over every commit, npm audit, licence check"
+            echo "- Stage 3 build: next build, client bundle budget"
+            echo "- Stage 4 E2E: Playwright on recorded mainnet fixtures, and a fresh clone with .env.example only"
+            echo "- Stage 5 performance: Lighthouse CI (accessibility >= 0.9 is a hard gate)"
+            if [ "${{ github.event_name }}" = push ] && [ "${{ github.ref }}" = refs/heads/main ]; then
+              echo "- Stage 6: deploy.yml now deploys this commit to production (https://landed.edycu.dev)"
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"

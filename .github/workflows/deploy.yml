@@ -1,0 +1,59 @@
+# Continuous deployment: after the ci workflow passes on main, deploy that exact commit to Vercel production and record
+# it as a GitHub Deployment in the "production" environment (https://landed.edycu.dev). Vercel's own git auto-deploy for
+# main is switched off in vercel.json, so production only ever serves commits that passed all six CI stages.
+# workflow_dispatch redeploys main by hand (e.g. after new receipts are committed).
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    if: >-
+      ${{ !github.event.repository.private &&
+          (github.event_name == 'workflow_dispatch' ||
+           (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://landed.edycu.dev
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: vercel deploy --prod (built on Vercel with the project's server-side env)
+        run: |
+          set -euo pipefail
+          URL=$(npx --yes vercel@53 deploy --prod --yes --token "$VERCEL_TOKEN" --meta githubCommitSha="$SHA" 2>deploy.log) || { cat deploy.log; exit 1; }
+          echo "deployment: $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Production answers on both domains
+        run: |
+          set -euo pipefail
+          for host in landed.edycu.dev landed-slip.vercel.app; do
+            for path in / /judge /proof /integrations/coingecko /architecture.html; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host$path")
+              echo "$code https://$host$path" | tee -a "$GITHUB_STEP_SUMMARY"
+              [ "$code" = 200 ] || exit 1
+            done
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/w/not-an-address")
+            echo "$code https://$host/w/not-an-address (expect 404)" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$code" = 404 ] || exit 1
+          done
