@@ -30,7 +30,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--rule);margin
 <main><article>
 <h1>I pre-registered my price-impact model. The naive baseline beat it, 177 to 174.</h1>
 <p class="meta">edycutjong · 13 Dec 2026 · also on dev.to</p>
-<img src="/blog/naive-baseline-beat-my-model/cover.png" alt="Landed: CoinGecko prices a real wallet's tokens at $3,005.84 (struck); about $2,773.41 would land; −$232.43 never reaches you." width="2000" height="840">
+<img src="/blog/naive-baseline-beat-my-model/cover.webp" fetchpriority="high" decoding="async" alt="Landed: CoinGecko prices a real wallet's long-tail tokens at $3,005.84 (struck); about $2,773.41 would land; −$232.43 never reaches you." width="2000" height="840">
 <p>A wallet app shows a number for every token you hold: price × balance. For a long-tail Solana token that number is not what a sale pays. The pool is shallow, the fee comes off, and some positions have no route at all. You find out at the swap screen.</p>
 <p>I built <a href="https://landed.edycu.dev">Landed</a> to show that gap before you sign: paste a Solana wallet, and it strikes CoinGecko's price × balance and stamps what a sale would actually land, per token, at the size you pick. On one real wallet: <strong>CoinGecko prices its long-tail tokens at $3,005.84; about $2,773.41 would land; −$232.43 never reaches you.</strong></p>
 <p>This post is not about the UI. It is about the test I wrote to find out whether my model was any good, and what happened when the simplest possible baseline beat it.</p>
