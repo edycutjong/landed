@@ -16,6 +16,7 @@
   [![X Post](https://img.shields.io/badge/𝕏_Launch-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2131967476854644847)
   [![dev.to](https://img.shields.io/badge/DEV-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/i-pre-registered-my-price-impact-model-the-naive-baseline-beat-it-177-to-174-1n24)
   [![Built for Long Tail](https://img.shields.io/badge/Superteam_Earn-Long_Tail-8b5cf6?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
+  [![Track](https://img.shields.io/badge/🏁_Track-Consumer_Apps-b45309?style=for-the-badge)](https://superteam.fun/earn/hackathon/long-tail/)
 
   <br/>
 
